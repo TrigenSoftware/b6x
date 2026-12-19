@@ -31,7 +31,8 @@
   "sideEffects": false,
   "exports": {
     "./package.json": "./package.json",
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./components/*": "./src/components/*/index.ts"
   },
   "publishConfig": {
     "exports": {
@@ -39,6 +40,10 @@
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "./components/*": {
+        "types": "./dist/components/*/index.d.ts",
+        "default": "./dist/components/*/index.js"
       }
     },
     "directory": "package",
@@ -74,7 +79,8 @@
     "react": "^19.0.0"
   },
   "dependencies": {
-    "@b6x/common": "workspace:^"
+    "@b6x/common": "workspace:^",
+    "clsx": "^2.1.1"
   },
   "devDependencies": {
     "@size-limit/preset-small-lib": "catalog:",

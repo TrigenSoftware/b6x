@@ -28,3 +28,25 @@ npm i @b6x/nanoviews
 # or
 yarn add @b6x/nanoviews
 ```
+
+## Usage
+
+```ts
+import { component$ } from 'nanoviews'
+import { Button } from '@b6x/nanoviews/components/Button'
+import styles from './SaveButton.module.css'
+
+export const SaveButton = component$(({ $saving, onSave }) => (
+  Button({
+    class: styles.root,
+    busy: $saving,
+    onClick: onSave
+  })(
+    'Save'
+  )
+))
+```
+
+Every component has an entry of its own, `@b6x/nanoviews/components/<Name>`. The root, `@b6x/nanoviews`, holds what the components are built of, such as `onBusy`, for the controls you write yourself.
+
+The bundler must support CSS Modules, see [Styles](https://github.com/TrigenSoftware/b6x#styles).

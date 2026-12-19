@@ -16,7 +16,7 @@
 b6x, short for "basics", is a set of styleless base UI components for React and Nanoviews. A component brings its markup, behavior, accessibility and only the styles it needs to work. The look is up to the application.
 
 > [!NOTE]
-> Work in progress: there are no components yet.
+> Work in progress: the components are coming one by one, and their API may change.
 
 ## Packages
 
@@ -41,9 +41,23 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 [nanoviews-npm]: https://img.shields.io/npm/v/%40b6x%2Fnanoviews.svg
 [nanoviews-npm-url]: https://www.npmjs.com/package/@b6x/nanoviews
 
+## Components
+
+| Component | Description |
+|-----------|-------------|
+| `Button` | A button, or with `as` a link styled as one, with `start` and `end` slots and a `busy` state that keeps focus and refuses a press. |
+
 ## Styles
 
-The packages ship their [CSS Modules](https://github.com/css-modules/css-modules) as they are written, and each component imports its own. The bundler of the application processes them together with the application's styles, so only the styles of the components in use get into the bundle.
+The packages ship their [CSS Modules](https://github.com/css-modules/css-modules) as they are written, and each component imports its own. The bundler of the application processes them together with the application's styles, so only the styles of the components in use get into the bundle. The selectors have no specificity, so any class of the application overrides them.
+
+An inner element has its name in the `data-part` attribute to style it by, such as the `start` of a `Button`:
+
+```css
+.button > [data-part=start] {
+  margin-inline-start: -4px;
+}
+```
 
 The bundler must support CSS Modules, as Vite does out of the box. Node.js cannot import CSS, so for server rendering with Vite keep the packages out of the externals:
 

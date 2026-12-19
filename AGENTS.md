@@ -1,0 +1,66 @@
+# AGENTS.md
+
+Working notes for agents (and humans) contributing to this monorepo.
+
+## What matters here
+
+b6x is a set of base UI components that applications build their own kits on. A base component is right when an application draws its own on top of it without undoing anything.
+
+| Package | Holds |
+|---------|-------|
+| `@b6x/common` | What knows no framework: the CSS Modules of the components and the logic they share |
+| `@b6x/react` | The components for React |
+| `@b6x/nanoviews` | The same components for Nanoviews |
+
+## What is base
+
+The test: would every application write it again, whatever its design? Then it is base. Would a designer change it? Then it is the application's.
+
+**Base:**
+
+- the native element and its safe defaults, such as `type="button"`;
+- behavior: what a press, a key or a state does, and what it refuses;
+- accessibility: roles, states, names, focus;
+- the layout the component cannot do without, such as the centred contents of a button;
+- a slot whose place the component keeps, such as `start` and `end` of a button: a bare wrapper, there only when it is filled, and a prop in both packages, not a `slot$` of Nanoviews;
+- the cursor: it tells what a press will do, `pointer`, `default` when disabled, `progress` when busy.
+
+**The application's:**
+
+- colors, sizes, spacing, radii, type, shadows, motion, and every token of them;
+- variants, roles and sizes: `primary`, `danger`, `sm`;
+- what fills a slot, the gaps round it, and any wrapper of the children: the base renders them as they come;
+- the look of a state. The base renders `disabled`, `aria-disabled`, `aria-pressed` or `aria-expanded`, and the application draws them.
+
+What the browser gives is kept until the component brings something better: the focus ring stays where it is.
+
+When a component moves here from an application, what stays behind is as much a decision as what moves. In doubt, leave it out: adding it later breaks nobody.
+
+## Entries
+
+An import names what it takes: no entry gathers the components.
+
+- A component: `@b6x/react/components/Button`, `@b6x/nanoviews/components/Button`. Its folder, `src/components/<Name>` with an `index.ts`, is the entry, with nothing to add to `package.json`.
+- The hooks of React, once there are any: `@b6x/react/hooks`, one entry for all of them.
+- Everything else an application may need for a control of its own, neither a component nor a hook, such as `onBusy`: the root, `@b6x/react`. `src/index.ts` names the modules of `shared/` that are public, never a component or a hook. Once a clear group forms there, it gets an entry of its own.
+- The shared code of `@b6x/common`: its root. The CSS Modules: `@b6x/common/components/<Name>/<Name>.module.css`.
+- `exports` points at `src`, and `publishConfig.exports` at `dist`: a new entry goes to both.
+- Every entry with code has a limit of its own in size-limit.
+
+## Styles
+
+- The CSS Module of a component lives in `packages/common/src/components/<Name>/<Name>.module.css`, and both frameworks import it from there.
+- Every selector stands in `:where()`, at no specificity, so a class of the application wins whichever stylesheet loads last.
+- No tokens and no custom properties for the look: there is nothing to theme.
+- What the application has to write in its stylesheet works with both CSS transformers of Vite, PostCSS and Lightning CSS. Lightning CSS cannot import a class from another file, so the application never selects a class of the base.
+- A part, an inner element the application may draw, carries its name in `data-part`, after its prop if it has one, and the stylesheets of both the base and the application select it: `.root > [data-part=start]`. It has no class, and the component no `startClassName`.
+- A state is what HTML or ARIA already says: `:disabled`, `[open]`, `[aria-expanded=true]`. Only a state they have no word for gets a `data-*` attribute of its own, bare or with a value: `data-hiding`, `data-side=top`. No state is said twice.
+
+## Components
+
+- The React and the Nanoviews component are twins: the same name, props, behavior, stories and specs. A change reaches both, or none.
+- What both would write the same goes to `@b6x/common`.
+- What adds a few bytes is a prop. What pulls in another component or a dependency is a component of its own, so that only those who use it pay for it.
+- A component passes on every prop it does not consume, its consumer's handlers included: one it must intercept is called when it lets the event through.
+- An attribute the component derives from its own prop, such as `aria-disabled` from `busy`, stands after the spread and is typed `never`.
+- The types let in only what works. A case they must refuse is checked in both packages.

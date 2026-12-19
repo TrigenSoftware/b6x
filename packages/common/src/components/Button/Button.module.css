@@ -1,0 +1,27 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+:where(.root) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+:where(.root:disabled) {
+  cursor: default;
+}
+
+/* Busy: it keeps its look and says with the cursor why it takes no press */
+:where(.root[aria-disabled=true]) {
+  cursor: progress;
+}
+
+:where(.root > [data-part=start], .root > [data-part=end]) {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* What it holds may render nothing: then it takes no gap either */
+:where(.root > [data-part=start]:empty, .root > [data-part=end]:empty) {
+  display: none;
+}

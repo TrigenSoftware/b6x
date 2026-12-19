@@ -30,7 +30,7 @@
   "exports": {
     "./package.json": "./package.json",
     ".": "./src/index.ts",
-    "./*.css": "./src/*.css"
+    "./components/*.css": "./src/components/*.css"
   },
   "publishConfig": {
     "exports": {
@@ -39,7 +39,7 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
-      "./*.css": "./dist/*.css"
+      "./components/*.css": "./dist/components/*.css"
     },
     "directory": "package",
     "linkDirectory": false

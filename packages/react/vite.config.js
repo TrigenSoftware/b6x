@@ -7,8 +7,6 @@ export default defineConfig({
   plugins: [react()],
   test: {
     setupFiles: './test/setup.ts',
-    // Until the first spec
-    passWithNoTests: true,
     browser: {
       enabled: true,
       provider: playwright(),

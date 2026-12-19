@@ -5,8 +5,6 @@ import { playwright } from '@vitest/browser-playwright'
 export default defineConfig({
   test: {
     setupFiles: './test/setup.ts',
-    // Until the first spec
-    passWithNoTests: true,
     browser: {
       enabled: true,
       provider: playwright(),

@@ -28,3 +28,26 @@ npm i @b6x/react
 # or
 yarn add @b6x/react
 ```
+
+## Usage
+
+```tsx
+import { Button } from '@b6x/react/components/Button'
+import styles from './SaveButton.module.css'
+
+export function SaveButton({ saving, onSave }) {
+  return (
+    <Button
+      className={styles.root}
+      busy={saving}
+      onClick={onSave}
+    >
+      Save
+    </Button>
+  )
+}
+```
+
+Every component has an entry of its own, `@b6x/react/components/<Name>`. The root, `@b6x/react`, holds what the components are built of, such as `onBusy`, for the controls you write yourself.
+
+The bundler must support CSS Modules, see [Styles](https://github.com/TrigenSoftware/b6x#styles).
