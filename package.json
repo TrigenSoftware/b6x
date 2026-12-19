@@ -1,0 +1,54 @@
+{
+  "name": "b6x",
+  "type": "module",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Styleless base UI components for React and Nanoviews.",
+  "author": "dangreen",
+  "license": "MIT",
+  "funding": "https://ko-fi.com/dangreen",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TrigenSoftware/b6x.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TrigenSoftware/b6x/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "clear": "pnpm -r --no-sort --filter './packages/*' clear",
+    "build": "pnpm -r --no-sort --filter './packages/*' build",
+    "build:storybook": "pnpm -r --no-sort --if-present --filter './packages/*' build:storybook",
+    "lint": "pnpm -r --no-sort --if-present --filter './packages/*' lint",
+    "format": "pnpm -r --no-sort --if-present --filter './packages/*' format",
+    "test:install-deps": "playwright install chromium",
+    "test:unit": "pnpm -r --no-sort --if-present --filter './packages/*' test:unit",
+    "test:size": "pnpm -r --no-sort --if-present --filter './packages/*' test:size",
+    "test:types": "pnpm -r --no-sort --if-present --filter './packages/*' test:types",
+    "test": "run -p lint test:unit test:types",
+    "commit": "cz",
+    "updateGitHooks": "simple-git-hooks"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/config-pnpm-scopes": "^21.3.0",
+    "@commitlint/cz-commitlint": "^21.3.0",
+    "@trigen/oxlint": "^12.0.0",
+    "@trigen/oxlint-config": "^12.4.2",
+    "@trigen/scripts": "^12.0.0",
+    "@trigen/stylelint-config": "^12.4.0",
+    "clean-publish": "^7.1.0",
+    "commitizen": "^4.3.2",
+    "del-cli": "^8.0.1",
+    "nano-staged": "^1.0.2",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "playwright": "catalog:",
+    "simple-git-hooks": "^2.14.0",
+    "stylelint": "^18.2.0",
+    "typescript": "catalog:"
+  }
+}

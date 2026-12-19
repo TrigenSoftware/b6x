@@ -1,0 +1,23 @@
+packages:
+  - packages/*
+autoInstallPeers: false
+allowBuilds:
+  esbuild: true
+  simple-git-hooks: true
+catalog:
+  '@size-limit/preset-small-lib': ^14.3.0
+  '@testing-library/dom': ^10.4.2
+  '@testing-library/jest-dom': ^8.0.0
+  '@vitest/browser': ^5.1.2
+  '@vitest/browser-playwright': ^5.1.2
+  '@vitest/coverage-v8': ^5.1.2
+  playwright: ^1.66.1
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  size-limit: ^14.3.0
+  # @nanoviews/storybook-vite works with Storybook 10 only
+  storybook: ^10.6.11
+  typescript: ^7.1.2
+  vite: ^8.4.4
+  vitest: ^5.1.2
+workspaceConcurrency: 0

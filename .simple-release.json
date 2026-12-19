@@ -1,0 +1,14 @@
+{
+  "project": ["@simple-release/pnpm@4.0.0#PnpmWorkspacesProject", {
+    "mode": "fixed"
+  }],
+  "releaser": {
+    "verbose": true
+  },
+  "pullRequest": {
+    "draft": true
+  },
+  "publish": {
+    "access": "public"
+  }
+}
