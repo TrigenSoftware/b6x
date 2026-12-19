@@ -1,0 +1,56 @@
+# b6x
+
+[![ESM-only package][package]][package-url]
+[![Build status][build]][build-url]
+[![Coverage status][coverage]][coverage-url]
+
+[package]: https://img.shields.io/badge/package-ESM--only-ffe536.svg
+[package-url]: https://nodejs.org/api/esm.html
+
+[build]: https://img.shields.io/github/actions/workflow/status/TrigenSoftware/b6x/tests.yml?branch=main
+[build-url]: https://github.com/TrigenSoftware/b6x/actions
+
+[coverage]: https://img.shields.io/codecov/c/github/TrigenSoftware/b6x.svg
+[coverage-url]: https://app.codecov.io/gh/TrigenSoftware/b6x
+
+b6x, short for "basics", is a set of styleless base UI components for React and Nanoviews. A component brings its markup, behavior, accessibility and only the styles it needs to work. The look is up to the application.
+
+> [!NOTE]
+> Work in progress: there are no components yet.
+
+## Packages
+
+| Package | Description | Version |
+|---------|-------------|---------|
+| [`@b6x/common`](packages/common#readme) | Framework-agnostic code and styles shared by the components. | [![NPM version][common-npm]][common-npm-url] |
+| [`@b6x/react`](packages/react#readme) | Components for React. | [![NPM version][react-npm]][react-npm-url] |
+| [`@b6x/nanoviews`](packages/nanoviews#readme) | Components for [Nanoviews](https://github.com/TrigenSoftware/nanoviews). | [![NPM version][nanoviews-npm]][nanoviews-npm-url] |
+
+<!-- common -->
+
+[common-npm]: https://img.shields.io/npm/v/%40b6x%2Fcommon.svg
+[common-npm-url]: https://www.npmjs.com/package/@b6x/common
+
+<!-- react -->
+
+[react-npm]: https://img.shields.io/npm/v/%40b6x%2Freact.svg
+[react-npm-url]: https://www.npmjs.com/package/@b6x/react
+
+<!-- nanoviews -->
+
+[nanoviews-npm]: https://img.shields.io/npm/v/%40b6x%2Fnanoviews.svg
+[nanoviews-npm-url]: https://www.npmjs.com/package/@b6x/nanoviews
+
+## Styles
+
+The packages ship their [CSS Modules](https://github.com/css-modules/css-modules) as they are written, and each component imports its own. The bundler of the application processes them together with the application's styles, so only the styles of the components in use get into the bundle.
+
+The bundler must support CSS Modules, as Vite does out of the box. Node.js cannot import CSS, so for server rendering with Vite keep the packages out of the externals:
+
+```js
+export default defineConfig({
+  ssr: {
+    noExternal: [/^@b6x\//]
+  }
+})
+```

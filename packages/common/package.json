@@ -1,0 +1,84 @@
+{
+  "name": "@b6x/common",
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Framework-agnostic code and styles shared by b6x components.",
+  "author": "dangreen",
+  "license": "MIT",
+  "homepage": "https://github.com/TrigenSoftware/b6x/tree/main/packages/common#readme",
+  "funding": "https://ko-fi.com/dangreen",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TrigenSoftware/b6x.git",
+    "directory": "packages/common"
+  },
+  "bugs": {
+    "url": "https://github.com/TrigenSoftware/b6x/issues"
+  },
+  "keywords": [
+    "b6x",
+    "ui",
+    "components",
+    "styleless",
+    "headless",
+    "css-modules"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "sideEffects": false,
+  "exports": {
+    "./package.json": "./package.json",
+    ".": "./src/index.ts",
+    "./*.css": "./src/*.css"
+  },
+  "publishConfig": {
+    "exports": {
+      "./package.json": "./package.json",
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./*.css": "./dist/*.css"
+    },
+    "directory": "package",
+    "linkDirectory": false
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clear:package": "del ./package",
+    "clear:dist": "del ./dist",
+    "clear": "del ./package ./dist ./coverage",
+    "prepublishOnly": "run build clear:package clean-publish",
+    "postpublish": "pnpm clear:package",
+    "build:scripts": "tsc -p ./tsconfig.build.json",
+    "build:styles": "node ../../scripts/copy-styles.js",
+    "build": "run clear:dist build:scripts build:styles",
+    "lint:scripts": "oxlint",
+    "lint:styles": "stylelint 'src/**/*.css' --allow-empty-input",
+    "lint": "run -p lint:scripts lint:styles",
+    "format:scripts": "oxlint --fix",
+    "format:styles": "stylelint 'src/**/*.css' --allow-empty-input --fix",
+    "format": "run -p format:scripts format:styles",
+    "test:unit": "vitest run --coverage",
+    "test:unit:watch": "vitest watch",
+    "test:size": "size-limit",
+    "test:types": "tsc --noEmit",
+    "test": "run -p lint test:unit test:types"
+  },
+  "devDependencies": {
+    "@size-limit/preset-small-lib": "catalog:",
+    "@testing-library/dom": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "@vitest/browser": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "playwright": "catalog:",
+    "size-limit": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

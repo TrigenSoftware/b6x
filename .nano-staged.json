@@ -1,0 +1,4 @@
+{
+  "*.{c,m,}{js,ts}{x,}": "oxlint --fix",
+  "*.css": "stylelint --fix"
+}
