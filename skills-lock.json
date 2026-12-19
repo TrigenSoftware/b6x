@@ -1,0 +1,166 @@
+{
+  "skills": {
+    "browserstack-mcp": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "30588298b80745aaad443633684a25162a044db02045c00b162ff5b38d13d733",
+      "skillPath": "skills/browserstack-mcp/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "chrome-mcp": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "4bc291d04a8ce596a7c42994b320006686113079bf4daea4c01d7469bbd539ef",
+      "skillPath": "skills/chrome-mcp/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "code-design": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "c446b86f2c11853197ec87b31b801c4f4c3e09151c79ceec324651a4397b2797",
+      "skillPath": "skills/code-design/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "conventional-commit-message": {
+      "commit": "ee5e3a7c1bb5932c70b545912472c679737691bd",
+      "computedHash": "ca7c5705c61159b955cd3022f035c839bdded58e06b8641dd875df34e3919a44",
+      "skillPath": "skills/conventional-commit-message/SKILL.md",
+      "source": "conventional-changelog/conventional-changelog",
+      "sourceType": "github"
+    },
+    "css-mixin": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "259c18375f9077ddff9577305707fcf1d0d9ca3cbe74a4fcb8dc2ad7a51d70ef",
+      "skillPath": "skills/css-mixin/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "design-system": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "ddf55d044a3a675970fe72f61dc776edba1132e16b8270db5df1696d0ec88541",
+      "skillPath": "skills/design-system/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "form-states": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "ae0796ddb085a8a5dbc45842fe4a983a43aa4156168fced9fc88e28514f72fd7",
+      "skillPath": "skills/form-states/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "item-by-item": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "253d748d76016b26442216a1330518d01c53559d128e7272e36686f824b04918",
+      "skillPath": "skills/item-by-item/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "layout-stability": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "2c0b72ce174b1eae74d7fc16b9e97557aa0a1ada7b45291b3a5a048de5ef0b07",
+      "skillPath": "skills/layout-stability/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "nanoviews-component": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "7a640148d82fe61fe090b056637794c3c3e2c6cbd4d42478d8547433f8c5904b",
+      "skillPath": "skills/nanoviews-component/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "native-overlays": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "f313d5934cebf28a0fd5224432970576dff9e517cb4afab19808a6c78fbebbe6",
+      "skillPath": "skills/native-overlays/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "project": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "f65b13f8967ff4b941a01510f9299c1d196414cab668db978d47280c9dbff1b2",
+      "skillPath": "skills/project/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "react-component": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "28a1d90fff3d4abe1331f938927da367eb20f0ca27eda889e4ebae75ff485c99",
+      "skillPath": "skills/react-component/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "setup-simple-release-action": {
+      "commit": "4636f4bc62637092a84be237943e5b17727c30ba",
+      "computedHash": "02e15fb3450852478391bda06e55f1cf3258bb6206994519059b473e7369c99a",
+      "skillPath": "skills/setup-simple-release-action/SKILL.md",
+      "source": "TrigenSoftware/simple-release",
+      "sourceType": "github"
+    },
+    "simple-release-action": {
+      "commit": "4636f4bc62637092a84be237943e5b17727c30ba",
+      "computedHash": "e30793cc93aa7e2ba0a31c31a5e9eee343c20b9caeba05d0a45c1f60567b3942",
+      "skillPath": "skills/simple-release-action/SKILL.md",
+      "source": "TrigenSoftware/simple-release",
+      "sourceType": "github"
+    },
+    "size-limit": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "3946f8c0b4b52655219446b4122c67d62a08e6daf8231e41746b92169e24dbf2",
+      "skillPath": "skills/size-limit/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "skill-efficiency": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "2374f23bacc167a201bcf2c2988861afd01f625d0636e39b40babf1d45fcceaf",
+      "skillPath": "skills/skill-efficiency/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "storybook": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "3b20ef92111a4f06190d9cb62ee1c160bc2448a750218b62b851a263cdddddc0",
+      "skillPath": "skills/storybook/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "tree-shaking": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "8ea125bbd65cc163b69e639a95b76495bba340fd79378de3cd7c7a434e2fb2e8",
+      "skillPath": "skills/tree-shaking/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "ui-component": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "f8e821ba9836ea7db4231ecc14acc2d8913b893abcee5443f5f243b3ca1e4801",
+      "skillPath": "skills/ui-component/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "ui-verification": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "6947830c9a284c1fdf6abd7d92d70cdf05279f365d62a7be894504ecfc0bf5da",
+      "skillPath": "skills/ui-verification/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "unit-tests": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "4e4ee9669e143611b1c9d6fd7a00ad4c9cd33b96c71ee7a0c0ad8d7355f34b1d",
+      "skillPath": "skills/unit-tests/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "work-efficiency": {
+      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
+      "computedHash": "68c3c99c9627484bb9a54bf47f806acda98ea800bc35d9c23ec80f3f18ee0640",
+      "skillPath": "skills/work-efficiency/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
