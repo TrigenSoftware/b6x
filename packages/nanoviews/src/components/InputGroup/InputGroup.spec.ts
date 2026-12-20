@@ -1,0 +1,231 @@
+import {
+  describe,
+  expect,
+  it,
+  vi
+} from 'vitest'
+import { userEvent } from 'vitest/browser'
+import {
+  render,
+  screen
+} from '@nanoviews/testing-library'
+import { signal } from 'nanoviews/store'
+import {
+  button,
+  p,
+  span,
+  show_
+} from 'nanoviews'
+import { svg } from 'nanoviews/svg'
+import { TextInput } from '../TextInput/index.ts'
+import { InputGroup } from './InputGroup.ts'
+
+describe('nanoviews', () => {
+  describe('InputGroup', () => {
+    it('should render start and end around the control', () => {
+      render(InputGroup({
+        'data-testid': 'group',
+        start: '@',
+        end: '.com'
+      })(
+        TextInput({
+          'aria-label': 'Site'
+        })
+      ))
+
+      const [start, control, end] = screen.getByTestId('group').children
+
+      expect(start).toHaveAttribute('data-part', 'start')
+      expect(start).toHaveTextContent('@')
+      expect(control).toBe(screen.getByRole('textbox'))
+      expect(end).toHaveAttribute('data-part', 'end')
+      expect(end).toHaveTextContent('.com')
+    })
+
+    it('should render the control alone without start and end', () => {
+      render(InputGroup({
+        'data-testid': 'group'
+      })(
+        TextInput({
+          'aria-label': 'Site'
+        })
+      ))
+
+      expect(screen.getByTestId('group').children).toHaveLength(1)
+    })
+
+    it('should draw nothing of a slot that holds nothing', () => {
+      const $shown = signal(false)
+
+      render(InputGroup({
+        'data-testid': 'group',
+        end: show_($shown, () => 'x')
+      })(
+        TextInput({
+          'aria-label': 'Search'
+        })
+      ))
+
+      const slot = screen.getByTestId('group').querySelector('[data-part=end]')
+
+      expect(slot).not.toBeVisible()
+
+      $shown(true)
+
+      expect(slot).toBeVisible()
+    })
+
+    it('should give way to a class of the application loaded before it', () => {
+      const style = document.createElement('style')
+
+      style.textContent = '.custom { display: grid }'
+      document.head.prepend(style)
+      render(InputGroup({
+        class: 'custom',
+        'data-testid': 'group'
+      })(
+        TextInput({
+          'aria-label': 'Site'
+        })
+      ))
+
+      expect(getComputedStyle(screen.getByTestId('group'))).toMatchObject({
+        display: 'grid',
+        isolation: 'isolate'
+      })
+
+      style.remove()
+    })
+
+    it('should take the place of its control', () => {
+      render(() => (
+        p()(
+          'Site',
+          TextInput({
+            'aria-label': 'Alone'
+          }),
+          InputGroup({
+            start: svg({
+              width: '12',
+              height: '12'
+            }),
+            end: button()('x')
+          })(
+            TextInput({
+              'aria-label': 'Grouped'
+            })
+          )
+        )
+      ))
+
+      const alone = screen.getByRole('textbox', {
+        name: 'Alone'
+      }).getBoundingClientRect()
+      const grouped = screen.getByRole('textbox', {
+        name: 'Grouped'
+      }).getBoundingClientRect()
+
+      expect(grouped.width).toBe(alone.width)
+      expect(grouped.bottom).toBeCloseTo(alone.bottom, 0)
+    })
+
+    it('should lay start and end in the middle of the edges of the control', () => {
+      render(InputGroup({
+        start: span({
+          style: {
+            blockSize: '12px'
+          },
+          'data-testid': 'icon'
+        })('@'),
+        end: 'kg'
+      })(
+        TextInput({
+          style: {
+            blockSize: '80px'
+          },
+          'aria-label': 'Weight'
+        })
+      ))
+
+      const control = screen.getByRole('textbox').getBoundingClientRect()
+      const icon = screen.getByTestId('icon').getBoundingClientRect()
+      const start = screen.getByTestId('icon').parentElement!.getBoundingClientRect()
+      const end = screen.getByText('kg').getBoundingClientRect()
+      const center = control.x + control.width / 2
+
+      expect(icon.y + icon.height / 2).toBeCloseTo(control.y + control.height / 2, 0)
+      expect(start.left).toBe(control.left)
+      expect(start.right).toBeLessThan(center)
+      expect(end.left).toBeGreaterThan(center)
+      expect(end.right).toBe(control.right)
+    })
+
+    it('should size the control by its own width', () => {
+      const $width = signal('400px')
+
+      render(InputGroup({
+        style: () => ({
+          inlineSize: $width()
+        }),
+        start: '@'
+      })(
+        TextInput({
+          'aria-label': 'Site'
+        })
+      ))
+
+      const control = screen.getByRole('textbox')
+
+      expect(control.offsetWidth).toBe(400)
+
+      $width('90px')
+
+      expect(control.offsetWidth).toBe(90)
+    })
+
+    it('should give a press on an icon to the control', async () => {
+      render(InputGroup({
+        start: span({
+          'data-testid': 'icon'
+        })('@')
+      })(
+        TextInput({
+          'aria-label': 'Site'
+        })
+      ))
+
+      const icon = screen.getByTestId('icon').getBoundingClientRect()
+      const control = screen.getByRole('textbox')
+
+      await userEvent.click(control, {
+        position: {
+          x: icon.x + icon.width / 2 - control.getBoundingClientRect().x,
+          y: icon.y + icon.height / 2 - control.getBoundingClientRect().y
+        }
+      })
+
+      expect(control).toHaveFocus()
+    })
+
+    it('should give a press on a button to the button, over a positioned control too', async () => {
+      const onClick = vi.fn()
+
+      render(InputGroup({
+        end: button({
+          type: 'button',
+          onClick
+        })('Clear')
+      })(
+        TextInput({
+          style: {
+            position: 'relative'
+          },
+          'aria-label': 'Search'
+        })
+      ))
+      await userEvent.click(screen.getByRole('button'))
+
+      expect(onClick).toHaveBeenCalledOnce()
+    })
+  })
+})

@@ -29,7 +29,7 @@ The test: would every application write it again, whatever its design? Then it i
 
 - colors, sizes, spacing, radii, type, shadows, motion, and every token of them;
 - variants, roles and sizes: `primary`, `danger`, `sm`;
-- what fills a slot, the gaps round it, and any wrapper of the children: the base renders them as they come;
+- what fills a slot, the gaps round it, the padding a control keeps for what lies over it, and any wrapper of the children: the base renders them as they come;
 - the look of a state. The base renders `disabled`, `aria-disabled`, `aria-pressed` or `aria-expanded`, and the application draws them.
 
 What the browser gives is kept until the component brings something better: the focus ring stays where it is, and so does the native look of a field or a checkbox. `appearance: none` goes with the mark that takes its place, and both are the application's.
@@ -54,6 +54,7 @@ An import names what it takes: no entry gathers the components.
 - No tokens and no custom properties for the look: there is nothing to theme.
 - What the application has to write in its stylesheet works with both CSS transformers of Vite, PostCSS and Lightning CSS. Lightning CSS cannot import a class from another file, so the application never selects a class of the base.
 - A part, an inner element the application may draw, carries its name in `data-part`, after its prop if it has one, and the stylesheets of both the base and the application select it: `.root > [data-part=start]`. It has no class, and the component no `startClassName`.
+- A `z-index` inside a component stays inside it: its root has `isolation: isolate`.
 - A state is what HTML or ARIA already says: `:disabled`, `[open]`, `[aria-expanded=true]`. Only a state they have no word for gets a `data-*` attribute of its own, bare or with a value: `data-hiding`, `data-side=top`. No state is said twice.
 
 ## Components
@@ -61,7 +62,7 @@ An import names what it takes: no entry gathers the components.
 - The React and the Nanoviews component are twins: the same name, props, behavior, stories and specs. A change reaches both, or none.
 - Where one framework has a word for a state and the other has none, the component brings the same word to the other, not a prop of its own: a mixed checkbox is `Indeterminate` in `checked`, which Nanoviews exports itself and the React `Checkbox` exports beside it.
 - What both would write the same goes to `@b6x/common`.
-- The root of a control is the control itself, with no label or wrapper around it: the class, the props and `ref` go to it. What stands over it, such as an icon in a field, is a component of its own.
+- The root of a control is the control itself, with no label or wrapper around it: the class, the props and `ref` go to it. What lies over it, such as an icon in a field, is a component of its own, `InputGroup`, which takes the place of the control in a line and in a layout.
 - `busy` means the same in every control: it keeps focus and its Tab stop, renders `aria-disabled` and refuses what would change it. A button, a checkbox and a radio refuse the press. A text field is read-only, and lets no handler hear of a value the browser still writes.
 - What adds a few bytes is a prop. What pulls in another component or a dependency is a component of its own, so that only those who use it pay for it.
 - What can be built outside on the native props is not a prop, however few its bytes: a control has no `onValueChange` beside `onChange`. It is a hook or a function, so that only those who import it pay for it.

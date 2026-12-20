@@ -1,0 +1,40 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+
+/* As wide as its control, until the application gives it a width: then the control follows it */
+:where(.root) {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+}
+
+/* One cell for all: what lies over the control takes no place beside it */
+:where(.root > *) {
+  grid-area: 1 / 1;
+}
+
+/* Over the control, a positioned one too. With `order` the group's baseline is the control's, not an icon's */
+:where(.root > [data-part=start], .root > [data-part=end]) {
+  pointer-events: none;
+  display: flex;
+  z-index: 1;
+  align-items: center;
+  order: 1;
+}
+
+:where(.root > [data-part=start]) {
+  justify-self: start;
+}
+
+:where(.root > [data-part=end]) {
+  justify-self: end;
+}
+
+/* What it holds may render nothing: then nothing is drawn of it either */
+:where(.root > [data-part=start]:empty, .root > [data-part=end]:empty) {
+  display: none;
+}
+
+/* A press falls through to the control, unless it is on what takes one itself */
+:where(.root > [data-part] :is(a, button, input, label, select, summary, textarea, [tabindex])) {
+  pointer-events: auto;
+}

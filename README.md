@@ -48,6 +48,7 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 | `Button` | A button, or with `as` a link styled as one, with `start` and `end` slots and a `busy` state that keeps focus and refuses a press. |
 | `TextInput` | A line of text or a number. While `busy` it is read-only and keeps focus. |
 | `TextArea` | Lines of text. While `busy` it is read-only and keeps focus. |
+| `InputGroup` | A control with something laid over its edges, in `start` and `end`: a press on an icon lands in the control, and a button takes its own. |
 | `Checkbox` | A checkbox, which may be mixed, with `Indeterminate` in `checked`: React imports it from the entry of the component, Nanoviews from `nanoviews`. While `busy` it keeps focus and refuses a press. |
 | `Radio` | A radio of the group its `name` makes. While `busy` it keeps focus and refuses a press. |
 
@@ -64,6 +65,18 @@ An inner element has its name in the `data-part` attribute to style it by, such 
 ```css
 .button > [data-part=start] {
   margin-inline-start: -4px;
+}
+```
+
+The base lays a part where it belongs, and the application gives it room, since it knows the sizes. So a field in an `InputGroup` has a padding for what lies over it:
+
+```css
+.search > [data-part=start] {
+  margin-inline-start: 12px;
+}
+
+.search:has(> [data-part=start]) > input {
+  padding-inline-start: 40px;
 }
 ```
 
