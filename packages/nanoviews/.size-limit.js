@@ -19,14 +19,14 @@ export default [
     name: 'TextInput',
     path: 'dist/components/TextInput/index.js',
     import: '*',
-    limit: '450 B',
+    limit: '400 B',
     modifyRolldownConfig
   },
   {
     name: 'TextArea',
     path: 'dist/components/TextArea/index.js',
     import: '*',
-    limit: '450 B',
+    limit: '400 B',
     modifyRolldownConfig
   },
   {

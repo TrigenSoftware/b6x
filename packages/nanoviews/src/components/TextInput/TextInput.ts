@@ -13,7 +13,6 @@ import {
   type BusyProps,
   onBusy
 } from '../../shared/busy.ts'
-import { onBusyInput } from '../../shared/value.ts'
 
 export interface TextInputProps extends Omit<Attributes<'input'>, 'type' | keyof BusyProps>, BusyProps {
   type?: Signalish<TextInputType | undefined>
@@ -28,7 +27,6 @@ export interface TextInputProps extends Omit<Attributes<'input'>, 'type' | keyof
 export const TextInput = /* @__PURE__ */ component$(({
   class: className,
   type = 'text',
-  value,
   busy,
   disabled,
   readOnly,
@@ -42,11 +40,10 @@ export const TextInput = /* @__PURE__ */ component$(({
     input({
       class: [styles.root, className],
       type,
-      value,
       disabled,
       ...props,
       readOnly: () => $get(readOnly) || $busy(),
-      onInputCapture: onBusyInput($busy, value, onInputCapture),
+      onInputCapture: onBusy($busy, onInputCapture),
       onChangeCapture: onBusy($busy, onChangeCapture),
       'aria-disabled': $busy
     })

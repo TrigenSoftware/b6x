@@ -105,6 +105,19 @@ describe('nanoviews', () => {
 
         expect(screen.getByRole('checkbox')).not.toBePartiallyChecked()
       })
+
+      it('should be ticked by a press, ticked before it was mixed too', () => {
+        const $checked = signal<boolean | typeof Indeterminate>(true)
+
+        render(Checkbox({
+          'aria-label': 'All',
+          checked: $checked
+        }))
+        $checked(Indeterminate)
+        fireEvent.click(screen.getByRole('checkbox'))
+
+        expect($checked()).toBe(true)
+      })
     })
 
     describe('busy', () => {

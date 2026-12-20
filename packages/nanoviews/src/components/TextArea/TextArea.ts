@@ -9,7 +9,6 @@ import {
   type BusyProps,
   onBusy
 } from '../../shared/busy.ts'
-import { onBusyInput } from '../../shared/value.ts'
 
 export interface TextAreaProps extends Omit<Attributes<'textarea'>, keyof BusyProps>, BusyProps {}
 
@@ -21,7 +20,6 @@ export interface TextAreaProps extends Omit<Attributes<'textarea'>, keyof BusyPr
  */
 export const TextArea = /* @__PURE__ */ component$(({
   class: className,
-  value,
   busy,
   disabled,
   readOnly,
@@ -34,11 +32,10 @@ export const TextArea = /* @__PURE__ */ component$(({
   return (
     textarea({
       class: [styles.root, className],
-      value,
       disabled,
       ...props,
       readOnly: () => $get(readOnly) || $busy(),
-      onInputCapture: onBusyInput($busy, value, onInputCapture),
+      onInputCapture: onBusy($busy, onInputCapture),
       onChangeCapture: onBusy($busy, onChangeCapture),
       'aria-disabled': $busy
     })
