@@ -75,7 +75,7 @@
     "storybook": "storybook dev -p 6006 --no-open"
   },
   "peerDependencies": {
-    "nanoviews": ">=1.2.1"
+    "nanoviews": ">=1.2.2"
   },
   "dependencies": {
     "@b6x/common": "workspace:^"
@@ -90,7 +90,7 @@
     "@vitest/browser": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "nanoviews": "^1.2.1",
+    "nanoviews": "^1.2.2",
     "playwright": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
