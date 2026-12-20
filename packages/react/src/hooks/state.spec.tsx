@@ -13,6 +13,7 @@ import {
 } from '@testing-library/react'
 import { Checkbox } from '../components/Checkbox/index.ts'
 import { Radio } from '../components/Radio/index.ts'
+import { Select } from '../components/Select/index.ts'
 import { TextArea } from '../components/TextArea/index.ts'
 import { TextInput } from '../components/TextInput/index.ts'
 import {
@@ -108,13 +109,13 @@ describe('react', () => {
 
             return (
               <>
-                <select
+                <Select
                   aria-label='Sort'
                   {...sortProps}
                 >
                   <option value='new'>New</option>
                   <option value='old'>Old</option>
-                </select>
+                </Select>
                 <output>
                   {sort}
                 </output>

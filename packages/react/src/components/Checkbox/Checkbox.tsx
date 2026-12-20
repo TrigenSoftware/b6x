@@ -8,6 +8,7 @@ import clsx from 'clsx'
 import styles from '@b6x/common/components/Checkbox/Checkbox.module.css'
 import {
   type BusyProps,
+  isBusy,
   onBusy
 } from '../../shared/busy.ts'
 
@@ -39,7 +40,7 @@ export function Checkbox({
 }: CheckboxProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const indeterminate = checked === Indeterminate
-  const busy = (busyProp && !disabled) || undefined
+  const busy = isBusy(busyProp, disabled)
 
   // The element has one ref, and it is taken: the consumer's gets the same element
   useImperativeHandle(ref, () => inputRef.current!, [])

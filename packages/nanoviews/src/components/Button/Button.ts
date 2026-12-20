@@ -1,4 +1,3 @@
-import { $get } from 'nanoviews/store'
 import {
   type Child,
   type PolymorphicProps,
@@ -9,6 +8,7 @@ import {
 import styles from '@b6x/common/components/Button/Button.module.css'
 import {
   type BusyProps,
+  isBusy,
   onBusy
 } from '../../shared/busy.ts'
 
@@ -44,7 +44,7 @@ export const Button = /* @__PURE__ */ polymorphic$(({
   onAuxClickCapture,
   ...props
 }: ButtonProps, children) => {
-  const $busy = () => ($get(busy) && !$get(disabled)) || undefined
+  const $busy = isBusy(busy, disabled)
 
   return (
     as({

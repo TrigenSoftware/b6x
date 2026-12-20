@@ -48,11 +48,12 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 | `Button` | A button, or with `as` a link styled as one, with `start` and `end` slots and a `busy` state that keeps focus and refuses a press. |
 | `TextInput` | A line of text or a number. While `busy` it is read-only and keeps focus. |
 | `TextArea` | Lines of text. While `busy` it is read-only and keeps focus. |
+| `Select` | One option of a list that a press opens: the native `<select>`. While `busy` it keeps focus and refuses a press and the keys that would change it or open its list. |
 | `InputGroup` | A control with something laid over its edges, in `start` and `end`: a press on an icon lands in the control, and a button takes its own. |
 | `Checkbox` | A checkbox, which may be mixed, with `Indeterminate` in `checked`: React imports it from the entry of the component, Nanoviews from `nanoviews`. While `busy` it keeps focus and refuses a press. |
 | `Radio` | A radio of the group its `name` makes. While `busy` it keeps focus and refuses a press. |
 
-The controls keep the native look of the browser until the application draws its own, `appearance: none` included.
+The controls keep the native look of the browser until the application draws its own, `appearance: none` included. An arrow of its own for a `Select` goes over it in the `end` of an `InputGroup`, and a press on it opens the list.
 
 For React there are also [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/react#hooks) that hold the state of a control. In Nanoviews a signal in `value` or `checked` does it.
 

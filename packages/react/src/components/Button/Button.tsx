@@ -8,6 +8,7 @@ import styles from '@b6x/common/components/Button/Button.module.css'
 import type { AsElementProps } from '../../shared/types.ts'
 import {
   type BusyProps,
+  isBusy,
   onBusy
 } from '../../shared/busy.ts'
 
@@ -46,7 +47,7 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const busy = (busyProp && !disabled) || undefined
+  const busy = isBusy(busyProp, disabled)
 
   return (
     <Component

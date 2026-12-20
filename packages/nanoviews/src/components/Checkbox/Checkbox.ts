@@ -1,4 +1,3 @@
-import { $get } from 'nanoviews/store'
 import {
   type Attributes,
   component$,
@@ -7,6 +6,7 @@ import {
 import styles from '@b6x/common/components/Checkbox/Checkbox.module.css'
 import {
   type BusyProps,
+  isBusy,
   onBusy
 } from '../../shared/busy.ts'
 
@@ -24,7 +24,7 @@ export const Checkbox = /* @__PURE__ */ component$(({
   onClickCapture,
   ...props
 }: CheckboxProps) => {
-  const $busy = () => ($get(busy) && !$get(disabled)) || undefined
+  const $busy = isBusy(busy, disabled)
 
   return (
     input({

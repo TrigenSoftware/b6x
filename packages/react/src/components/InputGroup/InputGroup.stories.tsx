@@ -5,6 +5,7 @@ import type {
 import { useRef } from 'react'
 import { useTextState } from '../../hooks/index.ts'
 import { Button } from '../Button/index.ts'
+import { Select } from '../Select/index.ts'
 import { TextInput } from '../TextInput/index.ts'
 import { InputGroup } from './InputGroup.tsx'
 
@@ -45,6 +46,25 @@ export const End: Story = {
         inputMode='decimal'
         aria-label='Weight, kg'
       />
+    </InputGroup>
+  )
+}
+
+/** An arrow of the application's own in place of the browser's: a press on it opens the list */
+export const Arrow: Story = {
+  render: () => (
+    <InputGroup end={<span aria-hidden>▾</span>}>
+      <Select
+        style={{
+          appearance: 'none',
+          paddingInlineEnd: 20
+        }}
+        aria-label='Sort by'
+      >
+        <option value='new'>Newest first</option>
+        <option value='old'>Oldest first</option>
+        <option value='name'>By name</option>
+      </Select>
     </InputGroup>
   )
 }

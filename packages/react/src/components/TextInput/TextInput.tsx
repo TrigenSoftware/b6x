@@ -4,6 +4,7 @@ import clsx from 'clsx'
 import styles from '@b6x/common/components/TextInput/TextInput.module.css'
 import {
   type BusyProps,
+  isBusy,
   onBusy
 } from '../../shared/busy.ts'
 
@@ -27,7 +28,7 @@ export function TextInput({
   onChange,
   ...props
 }: TextInputProps) {
-  const busy = (busyProp && !disabled) || undefined
+  const busy = isBusy(busyProp, disabled)
 
   return (
     <input

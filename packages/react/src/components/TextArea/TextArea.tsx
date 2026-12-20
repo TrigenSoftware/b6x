@@ -3,6 +3,7 @@ import clsx from 'clsx'
 import styles from '@b6x/common/components/TextArea/TextArea.module.css'
 import {
   type BusyProps,
+  isBusy,
   onBusy
 } from '../../shared/busy.ts'
 
@@ -23,7 +24,7 @@ export function TextArea({
   onChange,
   ...props
 }: TextAreaProps) {
-  const busy = (busyProp && !disabled) || undefined
+  const busy = isBusy(busyProp, disabled)
 
   return (
     <textarea

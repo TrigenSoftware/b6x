@@ -44,6 +44,7 @@ An import names what it takes: no entry gathers the components.
 - The hooks of React: `@b6x/react/hooks`, one entry for all of them, `src/hooks/index.ts`.
 - Everything else an application may need for a control of its own, neither a component nor a hook, such as `onBusy`: the root, `@b6x/react`. `src/index.ts` names the modules of `shared/` that are public, never a component or a hook. Once a clear group forms there, it gets an entry of its own.
 - The shared code of `@b6x/common`: its root. The CSS Modules: `@b6x/common/components/<Name>/<Name>.module.css`.
+- What a root exports stands outside the folders of the components, in the module whose topic it fits: `isSelectKey` is about an event, so it is in `src/events.ts`. A module starts with a topic, not with one function.
 - `exports` points at `src`, and `publishConfig.exports` at `dist`: a new entry goes to both.
 - Every entry with code has a limit of its own in size-limit.
 
@@ -63,7 +64,7 @@ An import names what it takes: no entry gathers the components.
 - Where one framework has a word for a state and the other has none, the component brings the same word to the other, not a prop of its own: a mixed checkbox is `Indeterminate` in `checked`, which Nanoviews exports itself and the React `Checkbox` exports beside it.
 - What both would write the same goes to `@b6x/common`.
 - The root of a control is the control itself, with no label or wrapper around it: the class, the props and `ref` go to it. What lies over it, such as an icon in a field, is a component of its own, `InputGroup`, which takes the place of the control in a line and in a layout.
-- `busy` means the same in every control: it keeps focus and its Tab stop, renders `aria-disabled` and refuses what would change it. A button, a checkbox and a radio refuse the press. A text field is read-only, and lets no handler hear of a value the browser still writes.
+- `busy` means the same in every control: it keeps focus and its Tab stop, renders `aria-disabled` and refuses what would change it. A button, a checkbox and a radio refuse the press. A text field is read-only. A select, which cannot be, refuses the press and the keys that would change it or open its list. Neither of the two lets a handler hear of a value the browser still writes.
 - What adds a few bytes is a prop. What pulls in another component or a dependency is a component of its own, so that only those who use it pay for it.
 - What can be built outside on the native props is not a prop, however few its bytes: a control has no `onValueChange` beside `onChange`. It is a hook or a function, so that only those who import it pay for it.
 - A component passes on every prop it does not consume, its consumer's handlers included: one it must intercept is called when it lets the event through.

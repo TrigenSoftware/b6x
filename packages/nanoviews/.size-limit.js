@@ -5,7 +5,7 @@ export default [
     name: 'Root',
     path: 'dist/index.js',
     import: '*',
-    limit: '250 B',
+    limit: '300 B',
     modifyRolldownConfig
   },
   {
@@ -27,6 +27,13 @@ export default [
     path: 'dist/components/TextArea/index.js',
     import: '*',
     limit: '400 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Select',
+    path: 'dist/components/Select/index.js',
+    import: '*',
+    limit: '500 B',
     modifyRolldownConfig
   },
   {

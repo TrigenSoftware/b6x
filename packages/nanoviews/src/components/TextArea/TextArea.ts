@@ -7,6 +7,7 @@ import {
 import styles from '@b6x/common/components/TextArea/TextArea.module.css'
 import {
   type BusyProps,
+  isBusy,
   onBusy
 } from '../../shared/busy.ts'
 
@@ -27,7 +28,7 @@ export const TextArea = /* @__PURE__ */ component$(({
   onChangeCapture,
   ...props
 }: TextAreaProps) => {
-  const $busy = () => ($get(busy) && !$get(disabled)) || undefined
+  const $busy = isBusy(busy, disabled)
 
   return (
     textarea({

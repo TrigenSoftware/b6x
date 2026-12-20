@@ -11,6 +11,7 @@ import {
 import styles from '@b6x/common/components/TextInput/TextInput.module.css'
 import {
   type BusyProps,
+  isBusy,
   onBusy
 } from '../../shared/busy.ts'
 
@@ -34,7 +35,7 @@ export const TextInput = /* @__PURE__ */ component$(({
   onChangeCapture,
   ...props
 }: TextInputProps) => {
-  const $busy = () => ($get(busy) && !$get(disabled)) || undefined
+  const $busy = isBusy(busy, disabled)
 
   return (
     input({
