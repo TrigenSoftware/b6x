@@ -14,5 +14,33 @@ export default [
     import: '*',
     limit: '450 B',
     modifyRolldownConfig
+  },
+  {
+    name: 'TextInput',
+    path: 'dist/components/TextInput/index.js',
+    import: '*',
+    limit: '450 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'TextArea',
+    path: 'dist/components/TextArea/index.js',
+    import: '*',
+    limit: '450 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Checkbox',
+    path: 'dist/components/Checkbox/index.js',
+    import: '*',
+    limit: '350 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Radio',
+    path: 'dist/components/Radio/index.js',
+    import: '*',
+    limit: '350 B',
+    modifyRolldownConfig
   }
 ]

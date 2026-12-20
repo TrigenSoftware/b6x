@@ -46,6 +46,12 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 | Component | Description |
 |-----------|-------------|
 | `Button` | A button, or with `as` a link styled as one, with `start` and `end` slots and a `busy` state that keeps focus and refuses a press. |
+| `TextInput` | A line of text or a number. While `busy` it is read-only and keeps focus. |
+| `TextArea` | Lines of text. While `busy` it is read-only and keeps focus. |
+| `Checkbox` | A checkbox, which may be mixed, with `Indeterminate` in `checked`: React imports it from the entry of the component, Nanoviews from `nanoviews`. While `busy` it keeps focus and refuses a press. |
+| `Radio` | A radio of the group its `name` makes. While `busy` it keeps focus and refuses a press. |
+
+The controls keep the native look of the browser until the application draws its own, `appearance: none` included.
 
 ## Styles
 

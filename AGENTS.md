@@ -32,7 +32,7 @@ The test: would every application write it again, whatever its design? Then it i
 - what fills a slot, the gaps round it, and any wrapper of the children: the base renders them as they come;
 - the look of a state. The base renders `disabled`, `aria-disabled`, `aria-pressed` or `aria-expanded`, and the application draws them.
 
-What the browser gives is kept until the component brings something better: the focus ring stays where it is.
+What the browser gives is kept until the component brings something better: the focus ring stays where it is, and so does the native look of a field or a checkbox. `appearance: none` goes with the mark that takes its place, and both are the application's.
 
 When a component moves here from an application, what stays behind is as much a decision as what moves. In doubt, leave it out: adding it later breaks nobody.
 
@@ -59,8 +59,12 @@ An import names what it takes: no entry gathers the components.
 ## Components
 
 - The React and the Nanoviews component are twins: the same name, props, behavior, stories and specs. A change reaches both, or none.
+- Where one framework has a word for a state and the other has none, the component brings the same word to the other, not a prop of its own: a mixed checkbox is `Indeterminate` in `checked`, which Nanoviews exports itself and the React `Checkbox` exports beside it.
 - What both would write the same goes to `@b6x/common`.
+- The root of a control is the control itself, with no label or wrapper around it: the class, the props and `ref` go to it. What stands over it, such as an icon in a field, is a component of its own.
+- `busy` means the same in every control: it keeps focus and its Tab stop, renders `aria-disabled` and refuses what would change it. A button, a checkbox and a radio refuse the press. A text field is read-only, and lets no handler hear of a value the browser still writes.
 - What adds a few bytes is a prop. What pulls in another component or a dependency is a component of its own, so that only those who use it pay for it.
+- What can be built outside on the native props is not a prop, however few its bytes: a control has no `onValueChange` beside `onChange`. It is a hook or a function, so that only those who import it pay for it.
 - A component passes on every prop it does not consume, its consumer's handlers included: one it must intercept is called when it lets the event through.
 - An attribute the component derives from its own prop, such as `aria-disabled` from `busy`, stands after the spread and is typed `never`.
 - The types let in only what works. A case they must refuse is checked in both packages.

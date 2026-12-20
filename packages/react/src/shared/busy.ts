@@ -17,7 +17,10 @@ export interface BusyProps {
 }
 
 /**
- * A handler of the capture phase that refuses the event while the control is busy.
+ * A handler that refuses the event while the control is busy. A press is refused in the capture
+ * phase, before any handler hears of it. A change of a value is refused in the bubble phase, in
+ * place of the control's own `onInput` and `onChange`: stopped earlier, the event would not reach
+ * React, which puts the value of a controlled field back.
  * @param busy - Whether the control is busy.
  * @param handler - The consumer's own handler, for when it is not.
  * @returns The handler to put on the element.
