@@ -1,8 +1,11 @@
 /* Out of `:where()`, unlike the look: these two hold whatever the application writes */
 
-/* A `display` of the application's would show a closed dialog too */
+/* A `display` of the application's would show a closed dialog too, and a transition of `all` with
+   `allow-discrete` would bring it back, empty, once it has left */
+
 .root:not([open]) {
   display: none;
+  transition: none;
 }
 
 /* The page behind a modal does not scroll. Its scrollbar goes, and the room of it stays, measured

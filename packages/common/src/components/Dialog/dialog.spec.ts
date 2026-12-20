@@ -236,6 +236,21 @@ describe('common', () => {
             expect(get('dialog')).not.toHaveAttribute('data-hiding')
           })
 
+          it('should not come back once it has left, whatever the transitions of the application', async () => {
+            append(`
+              <style>.all { transition: all 100ms allow-discrete } .all[data-hiding] { opacity: 0 }</style>
+              <dialog id="dialog" class="${styles.root} all"></dialog>
+            `)
+
+            const dialog = get('dialog')
+
+            showDialog(dialog)
+            hideDialog(dialog)
+            await closed(dialog)
+
+            expect(getComputedStyle(dialog).display).toBe('none')
+          })
+
           it('should wait for its backdrop', async () => {
             append(`${STYLES}<dialog id="dialog" class="late"></dialog>`)
             showDialog(get('dialog'))
