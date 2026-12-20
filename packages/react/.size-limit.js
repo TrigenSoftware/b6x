@@ -84,5 +84,12 @@ export default [
     import: '*',
     limit: '1.35 kB',
     modifyRolldownConfig
+  },
+  {
+    name: 'Popover',
+    path: 'dist/components/Popover/index.js',
+    import: '*',
+    limit: '1.35 kB',
+    modifyRolldownConfig
   }
 ]

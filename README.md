@@ -55,6 +55,7 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 | `VisuallyHidden` | Words for assistive technologies alone, or with `as` a label or a heading that is heard and not seen. With `inline` they go on from the visible words before them: "Next" and ", 2 plants". |
 | `Status` | A message announced as it comes, without moving focus, such as "Saving…". It is in the page before its message, so that a message it comes with is heard too. |
 | `Dialog` | A modal dialog, the native `<dialog>` with its `open` in the hands of its owner. The page behind it is out of reach and does not scroll, focus goes back to what opened it, and it waits for its way out. |
+| `Popover` | What opens over the page at a control and leaves the page in reach, such as a filter or the actions of a row: the native popover with its `open` in the hands of its owner. It stands at its `anchor`, tells when it is asked to close, gives focus back, and waits for its way out. |
 
 The controls keep the native look of the browser until the application draws its own, `appearance: none` included. An arrow of its own for a `Select` goes over it in the `end` of an `InputGroup`, and a press on it opens the list.
 
@@ -108,6 +109,68 @@ Its motion is the application's. A dialog leaves while it is still open, with `d
 - Focus starts on the control with `autoFocus`, or else on the first one. With `autoFocus` on the dialog it starts on the dialog itself, so a field at its top does not raise the on-screen keyboard.
 - A question that waits for an answer is the same dialog with `role='alertdialog'`, and its text in `aria-describedby`.
 - The page keeps the room of the scrollbar that goes. What is fixed to its right edge keeps it with `margin-right: var(--dialogSizeScrollbar, 0)`.
+
+### Popover
+
+`anchor` is what it stands by, usually the button that opens it. Its owner alone opens and closes it: `onCancel` says that it is asked to close, by Escape, the back gesture, a press outside or focus that goes outside:
+
+```tsx
+<Button
+  ref={buttonRef}
+  onClick={() => setOpen(!open)}
+  aria-expanded={open}
+>
+  Filter
+</Button>
+<Popover
+  className={styles.popover}
+  open={open}
+  anchor={buttonRef}
+  onCancel={() => setOpen(false)}
+  role='group'
+  aria-label='Filter'
+/>
+```
+
+In Nanoviews `anchor` is a signal, and the same signal is the `ref` of the button.
+
+It stands under its anchor, from the start of it, and turns over where the window has no room. Another place is the application's, and so is the gap:
+
+```css
+.popover {
+  position-area: block-start;
+  inset-block-end: 8px;
+}
+```
+
+A gap by `inset` and not by `margin`: a browser that has no anchor positioning, such as Safari 18, leaves the popover in the middle of the window, and a margin would take it to the edge.
+
+Its motion is the application's too. The way out is under `[data-hiding]`, as that of a dialog, and the way in is an animation:
+
+```css
+.popover {
+  animation: fade-in 200ms;
+}
+
+.popover[data-hiding] {
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+```
+
+A way in by `@starting-style` plays twice in Safari 27, which starts it again at the end of any transition of an element that turns over at the edge of the window.
+
+- What it shows stays until `onClose`, which comes after its way out: cleared together with `open`, it would go from a popover still in sight.
+- Focus stays where it is as it opens, unless a control in it has `autoFocus`.
+- Put it right after its button in the page, so that Tab goes from the button into it.
+- With no `onCancel` nothing asks to close it, and Escape is left to a dialog around it.
+- Its role and its name are the application's: what is in it decides them.
 
 ## Styles
 

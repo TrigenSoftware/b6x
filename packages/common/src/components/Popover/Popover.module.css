@@ -1,0 +1,17 @@
+/* Under its anchor, from the start of it, and where the window has no room, over it or from its end.
+   With no anchor, or in a browser that cannot place by one, such as Safari 18, the browser leaves it
+   in the middle of the window */
+
+:where(.root) {
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+}
+
+/* Out of `:where()`, as it holds whatever the application writes: a `display` of the application's
+   would show a closed popover too, and a transition of `all` with `allow-discrete` would bring it
+   back, empty, once it has left */
+
+.root:not(:popover-open) {
+  display: none;
+  transition: none;
+}

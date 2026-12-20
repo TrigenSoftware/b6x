@@ -3,28 +3,22 @@ import type {
   PressEvent
 } from '../../events.types.ts'
 import { refuseEvent } from '../../events.ts'
-
-interface Opening {
-  /** What had focus as the dialog opened */
-  opener: Element | null
-  /** The opening of the dialog that held it, if any */
-  parent: Opening | undefined
-}
+import {
+  rememberFocus,
+  returnFocus
+} from '../../focus.ts'
+import {
+  isHiding,
+  startHiding,
+  stopHiding
+} from '../../hiding.ts'
 
 // The stylesheet of the component gives the first the value of the second while it locks the page
 const SCROLLBAR = '--dialogSizeScrollbar'
 const SCROLLBAR_MEASURED = '--dialogSizeScrollbarMeasured'
-let openings: WeakMap<Element, Opening> | undefined
-// What runs as a dialog leaves
-let leavings: WeakMap<HTMLDialogElement, Animation[]> | undefined
-
-function isHiding(dialog: HTMLDialogElement) {
-  return 'hiding' in dialog.dataset
-}
 
 function stay(dialog: HTMLDialogElement) {
-  leavings?.delete(dialog)
-  delete dialog.dataset.hiding
+  stopHiding(dialog)
   dialog.removeEventListener('click', refuseEvent, true)
 }
 
@@ -44,14 +38,8 @@ export function showDialog(dialog: HTMLDialogElement) {
   const { offsetWidth } = root
   // By another dialog, which has measured it
   const locked = getComputedStyle(root).getPropertyValue(SCROLLBAR)
-  const opener = document.activeElement
-  const parent = opener?.closest('dialog')
 
-  openings ??= new WeakMap()
-  openings.set(dialog, {
-    opener,
-    parent: parent ? openings.get(parent) : undefined
-  })
+  rememberFocus(dialog)
   dialog.showModal()
 
   if (!locked) {
@@ -62,8 +50,8 @@ export function showDialog(dialog: HTMLDialogElement) {
 }
 
 /**
- * Close a dialog at once and give focus back to what had it. The browser gives it to the opener
- * alone, and an opener may have gone with a dialog of its own: focus goes to what opened that one.
+ * Close a dialog at once and give focus back to what had it: the browser gives it to the opener
+ * alone, which may have gone.
  * @param dialog - The dialog to close.
  */
 export function closeDialog(dialog: HTMLDialogElement) {
@@ -73,62 +61,19 @@ export function closeDialog(dialog: HTMLDialogElement) {
 
   dialog.close()
   stay(dialog)
-
-  let opening = openings?.get(dialog)
-
-  while (opening) {
-    const {
-      opener,
-      parent
-    } = opening
-
-    if (opener instanceof HTMLElement) {
-      opener.focus({
-        preventScroll: true
-      })
-    }
-
-    // What is in the closed dialog still counts as focused for a moment
-    opening = document.activeElement === opener && !dialog.contains(opener) ? undefined : parent
-  }
+  returnFocus(dialog)
 }
 
 /**
- * Send a dialog out: it stays open with `data-hiding`, and closes once the transitions and the
- * animations that the attribute starts have run, its backdrop's and its contents' too. With none it
- * closes at once. Closed first, it would be gone before they run: only Chrome keeps a closed dialog
- * over the page. On its way out it refuses a press, the second of a double one among them.
+ * Send a dialog out: it stays open with `data-hiding` while the motion of that runs, and then closes.
+ * On its way out it refuses a press, the second of a double one among them.
  * @param dialog - The dialog to hide.
  */
 export function hideDialog(dialog: HTMLDialogElement) {
-  if (!dialog.open || isHiding(dialog)) {
-    return
+  if (dialog.open && !isHiding(dialog)) {
+    dialog.addEventListener('click', refuseEvent, true)
+    startHiding(dialog, () => closeDialog(dialog))
   }
-
-  const options = {
-    subtree: true
-  }
-  const running = dialog.getAnimations(options)
-
-  dialog.dataset.hiding = ''
-  dialog.addEventListener('click', refuseEvent, true)
-
-  // What ran before, such as a spinner, may never end
-  const leaving = dialog.getAnimations(options).filter(animation => !running.includes(animation))
-
-  if (!leaving.length) {
-    closeDialog(dialog)
-    return
-  }
-
-  leavings ??= new WeakMap()
-  leavings.set(dialog, leaving)
-  void Promise.allSettled(leaving.map(({ finished }) => finished)).then(() => {
-    // Not one that has turned back since
-    if (leavings!.get(dialog) === leaving) {
-      closeDialog(dialog)
-    }
-  })
 }
 
 /**
