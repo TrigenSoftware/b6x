@@ -63,5 +63,19 @@ export default [
     import: '*',
     limit: '450 B',
     modifyRolldownConfig
+  },
+  {
+    name: 'VisuallyHidden',
+    path: 'dist/components/VisuallyHidden/index.js',
+    import: '*',
+    limit: '400 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Status',
+    path: 'dist/components/Status/index.js',
+    import: '*',
+    limit: '300 B',
+    modifyRolldownConfig
   }
 ]

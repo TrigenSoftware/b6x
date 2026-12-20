@@ -52,8 +52,16 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 | `InputGroup` | A control with something laid over its edges, in `start` and `end`: a press on an icon lands in the control, and a button takes its own. |
 | `Checkbox` | A checkbox, which may be mixed, with `Indeterminate` in `checked`: React imports it from the entry of the component, Nanoviews from `nanoviews`. While `busy` it keeps focus and refuses a press. |
 | `Radio` | A radio of the group its `name` makes. While `busy` it keeps focus and refuses a press. |
+| `VisuallyHidden` | Words for assistive technologies alone, or with `as` a label or a heading that is heard and not seen. With `inline` they go on from the visible words before them: "Next" and ", 2 plants". |
+| `Status` | A message announced as it comes, without moving focus, such as "Saving…". It is in the page before its message, so that a message it comes with is heard too. |
 
 The controls keep the native look of the browser until the application draws its own, `appearance: none` included. An arrow of its own for a `Select` goes over it in the `end` of an `InputGroup`, and a press on it opens the list.
+
+`busy` alone is not heard everywhere: on macOS, iOS and Android a change in the state of the control in focus reaches no screen reader. So a form says what it waits for in a `Status`. One that is heard and not seen is a `VisuallyHidden` with the `Status` in `as`:
+
+```tsx
+<VisuallyHidden as={Status}>{saving && 'Saving…'}</VisuallyHidden>
+```
 
 For React there are also [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/react#hooks) that hold the state of a control. In Nanoviews a signal in `value` or `checked` does it.
 

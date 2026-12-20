@@ -66,6 +66,7 @@ An import names what it takes: no entry gathers the components.
 - The root of a control is the control itself, with no label or wrapper around it: the class, the props and `ref` go to it. What lies over it, such as an icon in a field, is a component of its own, `InputGroup`, which takes the place of the control in a line and in a layout.
 - `busy` means the same in every control: it keeps focus and its Tab stop, renders `aria-disabled` and refuses what would change it. A button, a checkbox and a radio refuse the press. A text field is read-only. A select, which cannot be, refuses the press and the keys that would change it or open its list. Neither of the two lets a handler hear of a value the browser still writes.
 - What adds a few bytes is a prop. What pulls in another component or a dependency is a component of its own, so that only those who use it pay for it.
+- Two components in one element are put together with `as`, not made into a third: a status that is heard and not seen is `VisuallyHidden` with `as` `Status`.
 - What can be built outside on the native props is not a prop, however few its bytes: a control has no `onValueChange` beside `onChange`. It is a hook or a function, so that only those who import it pay for it.
 - A component passes on every prop it does not consume, its consumer's handlers included: one it must intercept is called when it lets the event through.
 - An attribute the component derives from its own prop, such as `aria-disabled` from `busy`, stands after the spread and is typed `never`.

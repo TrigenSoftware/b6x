@@ -1,0 +1,22 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+:where(.root) {
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Out of the flow and clipped to nothing: it moves nothing around it */
+:where(.root:not(.inline)) {
+  position: absolute;
+  margin: -1px;
+  border: 0;
+  padding: 0;
+  block-size: 1px;
+  inline-size: 1px;
+  overflow: hidden;
+}
+
+/* Text of no size that stays in the line, and adds no height to it */
+:where(.inline) {
+  line-height: 0;
+  font-size: 0;
+}
