@@ -12,6 +12,7 @@ import {
 import { signal } from 'nanoviews/store'
 import {
   button,
+  input,
   p,
   span,
   show_
@@ -227,6 +228,70 @@ describe('nanoviews', () => {
         await userEvent.click(screen.getByRole('button'))
 
         expect(onClick).toHaveBeenCalledOnce()
+      })
+
+      it('should leave focus in the control when a button is pressed', async () => {
+        const onClick = vi.fn()
+        const onBlur = vi.fn()
+        const Clear = () => button({
+          type: 'button',
+          onClick
+        })('x')
+
+        render(InputGroup({
+          start: Clear(),
+          end: Clear()
+        })(
+          TextInput({
+            'aria-label': 'Search',
+            onBlur
+          })
+        ))
+
+        const [start, end] = screen.getAllByRole('button')
+
+        screen.getByRole('textbox').focus()
+        await userEvent.click(start)
+        await userEvent.click(end)
+
+        expect(onClick).toHaveBeenCalledTimes(2)
+        expect(onBlur).not.toHaveBeenCalled()
+        expect(screen.getByRole('textbox')).toHaveFocus()
+      })
+
+      it('should let the keyboard take focus to a button', async () => {
+        render(InputGroup({
+          end: button({
+            type: 'button'
+          })('Clear')
+        })(
+          TextInput({
+            'aria-label': 'Search'
+          })
+        ))
+        screen.getByRole('textbox').focus()
+        await userEvent.keyboard('{Tab}')
+
+        expect(screen.getByRole('button')).toHaveFocus()
+      })
+
+      it('should give focus to another control in it', async () => {
+        render(InputGroup({
+          start: input({
+            'aria-label': 'Code'
+          })
+        })(
+          TextInput({
+            'aria-label': 'Phone'
+          })
+        ))
+        await userEvent.click(screen.getByRole('textbox', {
+          name: 'Code'
+        }))
+
+        expect(screen.getByRole('textbox', {
+          name: 'Code'
+        })).toHaveFocus()
       })
     })
   })

@@ -1,0 +1,471 @@
+import {
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi
+} from 'vitest'
+import { userEvent } from 'vitest/browser'
+import {
+  fireEvent,
+  render,
+  screen
+} from '@testing-library/react'
+import {
+  type ButtonProps,
+  Button
+} from '../Button/index.ts'
+import { Checkbox } from '../Checkbox/index.ts'
+import type { Dialog } from '../Dialog/index.ts'
+import { InputGroup } from '../InputGroup/index.ts'
+import { Select } from '../Select/index.ts'
+import {
+  type TextInputProps,
+  TextInput
+} from '../TextInput/index.ts'
+import { VisuallyHidden } from '../VisuallyHidden/index.ts'
+import {
+  type FormButtonProps,
+  type FormControlProps,
+  Form,
+  FormButton,
+  FormControl,
+  FormField,
+  FormFieldset,
+  FormHint,
+  FormLabel,
+  FormMessage
+} from './Form.tsx'
+
+describe('react', () => {
+  describe('components', () => {
+    describe('Form', () => {
+      describe('Form', () => {
+        it('should submit', () => {
+          const onSubmit = vi.fn(event => event.preventDefault())
+
+          render(
+            <Form
+              aria-label='Sign in'
+              onSubmit={onSubmit}
+            />
+          )
+          screen.getByRole<HTMLFormElement>('form').requestSubmit()
+
+          expect(onSubmit).toHaveBeenCalledOnce()
+        })
+
+        it('should refuse a submit while busy', () => {
+          const onSubmit = vi.fn()
+          const onSubmitCapture = vi.fn()
+
+          render(
+            <Form
+              busy
+              aria-label='Sign in'
+              onSubmit={onSubmit}
+              onSubmitCapture={onSubmitCapture}
+            />
+          )
+
+          const form = screen.getByRole('form')
+
+          // `false` says that the default action, which would leave the page, is cancelled
+          expect(fireEvent.submit(form)).toBe(false)
+          expect(onSubmit).not.toHaveBeenCalled()
+          expect(onSubmitCapture).not.toHaveBeenCalled()
+        })
+
+        it('should make its controls and buttons busy while it is', () => {
+          const renderForm = (busy: boolean) => (
+            <Form busy={busy}>
+              <FormControl
+                as={TextInput}
+                aria-label='Email'
+              />
+              <FormButton
+                as={Button}
+                type='submit'
+              >
+                Save
+              </FormButton>
+              <Button>Cancel</Button>
+            </Form>
+          )
+          const { rerender } = render(renderForm(false))
+          const control = screen.getByRole('textbox')
+          const save = screen.getByRole('button', {
+            name: 'Save'
+          })
+          const cancel = screen.getByRole('button', {
+            name: 'Cancel'
+          })
+
+          expect(control).not.toHaveAttribute('aria-disabled')
+          expect(save).not.toHaveAttribute('aria-disabled')
+
+          rerender(renderForm(true))
+
+          expect(control).toHaveAttribute('aria-disabled', 'true')
+          expect(control).toHaveAttribute('readonly')
+          expect(save).toHaveAttribute('aria-disabled', 'true')
+          expect(cancel).not.toHaveAttribute('aria-disabled')
+        })
+      })
+
+      describe('FormField', () => {
+        it('should name and describe its control', () => {
+          render(
+            <FormField id='email'>
+              <FormLabel>Email</FormLabel>
+              <FormControl as={TextInput}/>
+              <FormHint>Only to sign in</FormHint>
+              <FormMessage>No such email</FormMessage>
+            </FormField>
+          )
+
+          const control = screen.getByRole('textbox', {
+            name: 'Email'
+          })
+
+          expect(control.id).toBe('email')
+          expect(control).toHaveAccessibleDescription('Only to sign in No such email')
+        })
+
+        it('should leave the control with no description without a hint and a message', () => {
+          render(
+            <FormField id='email'>
+              <FormLabel>Email</FormLabel>
+              <FormControl as={TextInput}/>
+            </FormField>
+          )
+
+          expect(screen.getByRole('textbox')).not.toHaveAccessibleDescription()
+        })
+
+        it('should wire a control inside an InputGroup', () => {
+          render(
+            <FormField id='weight'>
+              <FormLabel>Weight</FormLabel>
+              <InputGroup end='kg'>
+                <FormControl as={TextInput}/>
+              </InputGroup>
+              <FormHint>With the pot</FormHint>
+            </FormField>
+          )
+
+          expect(screen.getByRole('textbox', {
+            name: 'Weight'
+          })).toHaveAccessibleDescription('With the pot')
+        })
+
+        it('should leave a control that is not a part of it alone', () => {
+          render(
+            <Form busy>
+              <FormField id='phone'>
+                <FormLabel>Phone</FormLabel>
+                <Select aria-label='Country'/>
+                <FormControl as={TextInput}/>
+              </FormField>
+            </Form>
+          )
+
+          const other = screen.getByRole('combobox')
+
+          expect(other).not.toHaveAttribute('id')
+          expect(other).not.toHaveAttribute('aria-describedby')
+          expect(other).not.toHaveAttribute('aria-disabled')
+        })
+      })
+
+      describe('FormFieldset', () => {
+        it('should describe each of its controls', () => {
+          render(
+            <FormFieldset id='letters'>
+              <legend>Letters</legend>
+              <FormHint>Once a week</FormHint>
+              <FormControl
+                id='plants'
+                as={Checkbox}
+                aria-label='Plants'
+              />
+              <FormControl
+                as={Checkbox}
+                aria-label='News'
+              />
+              <FormMessage>Choose one</FormMessage>
+            </FormFieldset>
+          )
+
+          const [plants, news] = screen.getAllByRole('checkbox')
+
+          expect(screen.getByRole('group', {
+            name: 'Letters'
+          }).id).toBe('letters')
+          expect(plants.id).toBe('plants')
+          expect(plants).toHaveAccessibleDescription('Once a week Choose one')
+          expect(news).not.toHaveAttribute('id')
+          expect(news).toHaveAccessibleDescription('Once a week Choose one')
+        })
+
+        it('should leave the control of a field in it to the field', () => {
+          render(
+            <FormFieldset id='letters'>
+              <FormHint>Once a week</FormHint>
+              <FormField id='email'>
+                <FormControl as={TextInput}/>
+                <FormHint>Only for letters</FormHint>
+              </FormField>
+            </FormFieldset>
+          )
+
+          const control = screen.getByRole('textbox')
+
+          expect(control.id).toBe('email')
+          expect(control).toHaveAccessibleDescription('Only for letters')
+        })
+
+        it('should be no wider than its container', () => {
+          render(
+            <div
+              style={{
+                inlineSize: 100
+              }}
+            >
+              <FormFieldset
+                id='letters'
+                style={{
+                  overflowX: 'auto'
+                }}
+              >
+                {'a'.repeat(100)}
+              </FormFieldset>
+            </div>
+          )
+
+          const { width } = screen.getByRole('group').getBoundingClientRect()
+
+          expect(width).toBeLessThanOrEqual(100)
+        })
+      })
+
+      describe('FormLabel', () => {
+        it('should give a press to the control', async () => {
+          render(
+            <FormField id='email'>
+              <FormLabel>Email</FormLabel>
+              <FormControl as={TextInput}/>
+            </FormField>
+          )
+          await userEvent.click(screen.getByText('Email'))
+
+          expect(screen.getByRole('textbox')).toHaveFocus()
+        })
+
+        it('should refuse a press while the form is busy', async () => {
+          const onClick = vi.fn()
+
+          render(
+            <Form busy>
+              <FormField id='sort'>
+                <FormLabel onClick={onClick}>Sort by</FormLabel>
+                <FormControl as={Select}/>
+                <FormButton as={Button}>Save</FormButton>
+              </FormField>
+            </Form>
+          )
+          screen.getByRole('button').focus()
+          await userEvent.click(screen.getByText('Sort by'), {
+            force: true
+          })
+
+          expect(onClick).not.toHaveBeenCalled()
+          expect(screen.getByRole('button')).toHaveFocus()
+        })
+
+        it('should be heard and not seen in a VisuallyHidden', () => {
+          render(
+            <FormField id='search'>
+              <VisuallyHidden as={FormLabel}>Search</VisuallyHidden>
+              <FormControl as={TextInput}/>
+            </FormField>
+          )
+
+          expect(screen.getByRole('textbox', {
+            name: 'Search'
+          })).toBeVisible()
+        })
+      })
+
+      describe('FormControl', () => {
+        it('should give the control its own props', () => {
+          const ref = vi.fn()
+
+          render(
+            <FormControl
+              ref={ref}
+              className='custom'
+              id='sort'
+              as={Select}
+              defaultValue='old'
+              aria-label='Sort by'
+              aria-invalid
+            >
+              <option value='new'>Newest first</option>
+              <option value='old'>Oldest first</option>
+            </FormControl>
+          )
+
+          const control = screen.getByRole('combobox')
+
+          expect(control.id).toBe('sort')
+          expect(control).toHaveClass('custom')
+          expect(control).toHaveValue('old')
+          expect(control).toBeInvalid()
+          expect(control).not.toHaveAttribute('aria-describedby')
+          expect(ref).toHaveBeenCalledWith(control)
+        })
+
+        it('should be busy by itself', () => {
+          render(
+            <Form>
+              <FormControl
+                busy
+                as={TextInput}
+                aria-label='City'
+              />
+            </Form>
+          )
+
+          expect(screen.getByRole('textbox')).toHaveAttribute('aria-disabled', 'true')
+        })
+
+        it('should add its own description after that of the field', () => {
+          render(
+            <FormField id='password'>
+              <FormControl
+                as={TextInput}
+                aria-describedby='rules'
+              />
+              <div id='rules'>8 characters</div>
+              <FormHint>Not an old one</FormHint>
+            </FormField>
+          )
+
+          expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Not an old one 8 characters')
+        })
+
+        it('should take only a control that can be busy', () => {
+          expectTypeOf<FormControlProps<typeof TextInput>['as']>().toEqualTypeOf<typeof TextInput>()
+          expectTypeOf<FormControlProps<typeof Dialog>['as']>().toBeNever()
+          expectTypeOf<FormControlProps<typeof VisuallyHidden>['as']>().toBeNever()
+        })
+
+        it('should take the props of the control', () => {
+          expectTypeOf<FormControlProps<typeof TextInput>['type']>().toEqualTypeOf<TextInputProps['type']>()
+          expectTypeOf<FormControlProps<typeof TextInput>>().not.toHaveProperty('start')
+        })
+      })
+
+      describe('FormButton', () => {
+        it('should refuse a press while the form is busy', async () => {
+          const onClick = vi.fn()
+
+          render(
+            <Form busy>
+              <FormButton
+                as={Button}
+                onClick={onClick}
+              >
+                Clear
+              </FormButton>
+            </Form>
+          )
+          await userEvent.click(screen.getByRole('button'), {
+            force: true
+          })
+
+          expect(onClick).not.toHaveBeenCalled()
+        })
+
+        it('should be busy by itself', () => {
+          render(
+            <Form>
+              <FormButton
+                busy
+                as={Button}
+              >
+                Locate
+              </FormButton>
+            </Form>
+          )
+
+          expect(screen.getByRole('button')).toHaveAttribute('aria-disabled', 'true')
+        })
+
+        it('should take neither the id nor the description of a field', () => {
+          render(
+            <FormField id='city'>
+              <FormControl as={TextInput}/>
+              <FormButton as={Button}>Clear</FormButton>
+            </FormField>
+          )
+
+          expect(screen.getByRole('button')).not.toHaveAttribute('id')
+          expect(screen.getByRole('button')).not.toHaveAttribute('aria-describedby')
+        })
+
+        it('should take the props of a polymorphic button', () => {
+          expectTypeOf<FormButtonProps<typeof Button>['type']>().toEqualTypeOf<ButtonProps['type']>()
+        })
+      })
+
+      describe('FormMessage', () => {
+        it('should be a live region before its message comes', () => {
+          const renderMessage = (message?: string) => (
+            <FormMessage data-testid='message'>
+              {message}
+            </FormMessage>
+          )
+          const { rerender } = render(renderMessage())
+          const region = screen.getByTestId('message')
+
+          expect(region).toHaveAttribute('aria-live', 'polite')
+          expect(region).toBeEmptyDOMElement()
+
+          rerender(renderMessage('No such email'))
+
+          expect(screen.getByTestId('message')).toBe(region)
+          expect(region).toHaveTextContent('No such email')
+        })
+
+        it('should take no place in the layout while it is empty', () => {
+          const renderField = (message?: string) => (
+            <FormField
+              id='email'
+              style={{
+                display: 'grid',
+                gap: 10
+              }}
+              data-testid='field'
+            >
+              <FormControl as={TextInput}/>
+              <FormMessage>
+                {message}
+              </FormMessage>
+            </FormField>
+          )
+          const { rerender } = render(renderField())
+          const field = screen.getByTestId('field')
+          const control = screen.getByRole('textbox')
+
+          expect(field.offsetHeight).toBe(control.offsetHeight)
+
+          rerender(renderField('No such email'))
+
+          expect(field.offsetHeight).toBeGreaterThan(control.offsetHeight + 10)
+        })
+      })
+    })
+  })
+})

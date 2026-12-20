@@ -49,11 +49,12 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 | `TextInput` | A line of text or a number. While `busy` it is read-only and keeps focus. |
 | `TextArea` | Lines of text. While `busy` it is read-only and keeps focus. |
 | `Select` | One option of a list that a press opens: the native `<select>`. While `busy` it keeps focus and refuses a press and the keys that would change it or open its list. |
-| `InputGroup` | A control with something laid over its edges, in `start` and `end`: a press on an icon lands in the control, and a button takes its own. |
+| `InputGroup` | A control with something laid over its edges, in `start` and `end`: a press on an icon lands in the control, and a button takes its own and leaves focus in the control. |
 | `Checkbox` | A checkbox, which may be mixed, with `Indeterminate` in `checked`: React imports it from the entry of the component, Nanoviews from `nanoviews`. While `busy` it keeps focus and refuses a press. |
 | `Radio` | A radio of the group its `name` makes. While `busy` it keeps focus and refuses a press. |
 | `VisuallyHidden` | Words for assistive technologies alone, or with `as` a label or a heading that is heard and not seen. With `inline` they go on from the visible words before them: "Next" and ", 2 plants". |
 | `Status` | A message announced as it comes, without moving focus, such as "Saving…". It is in the page before its message, so that a message it comes with is heard too. |
+| `Form` | A form, and the parts that join a control to its label, its hint and its message: `FormField`, `FormFieldset`, `FormLabel`, `FormControl`, `FormButton`, `FormHint` and `FormMessage`. While the form is `busy` it refuses another submit, and so are its controls and buttons. |
 | `Dialog` | A modal dialog, the native `<dialog>` with its `open` in the hands of its owner. The page behind it is out of reach and does not scroll, focus goes back to what opened it, and it waits for its way out. |
 | `Popover` | What opens over the page at a control and leaves the page in reach, such as a filter or the actions of a row: the native popover with its `open` in the hands of its owner. It stands at its `anchor`, tells when it is asked to close, gives focus back, and waits for its way out. |
 
@@ -66,6 +67,48 @@ The controls keep the native look of the browser until the application draws its
 ```
 
 For React there are also [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/react#hooks) that hold the state of a control. In Nanoviews a signal in `value` or `checked` does it.
+
+### Form
+
+A `FormField` joins one control to its words by its `id`, and a `FormFieldset` does it for a few controls that answer one question. `FormControl` renders the control given in `as`, and `FormButton` the button:
+
+```tsx
+<Form
+  busy={saving}
+  onSubmit={onSubmit}
+>
+  <FormField id='email'>
+    <FormLabel>Email</FormLabel>
+    <FormControl
+      as={TextInput}
+      type='email'
+      aria-invalid={Boolean(error)}
+    />
+    <FormHint>Only to sign in</FormHint>
+    <FormMessage>{error}</FormMessage>
+  </FormField>
+  <FormFieldset id='letters'>
+    <legend>Letters</legend>
+    <label><FormControl as={Checkbox}/> News</label>
+    <FormMessage/>
+  </FormFieldset>
+  <Button onClick={onCancel}>Cancel</Button>
+  <FormButton
+    as={Button}
+    type='submit'
+  >
+    Save
+  </FormButton>
+  <VisuallyHidden as={Status}>{saving && 'Saving…'}</VisuallyHidden>
+</Form>
+```
+
+- Only `FormControl` and `FormButton` are busy with the form. A button that stays live, such as Cancel, is a plain `Button`.
+- The `id` of a `FormField` is that of its control, so it has one `FormControl`. Another control beside it, such as the code of a country, is a plain one with a name of its own.
+- Render `FormMessage` without a message too: it is announced as it comes when its place is in the page before it. Empty, it takes no room.
+- A part stands anywhere in its field, in an `InputGroup` too. A button there that changes the field, such as Clear, is a `FormButton`.
+- More words for a control, such as the rules of a password, go in its own `aria-describedby`, and are read after the hint and the message.
+- The base checks no value. `aria-invalid` is the application's, or comes from its form library, and it is what a stylesheet marks a field by: `.field:has([aria-invalid=true])`.
 
 ### Dialog
 

@@ -1,0 +1,11 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+
+/* The browser keeps a fieldset as wide as the longest line in it, which would run past a narrow form */
+:where(.fieldset) {
+  min-inline-size: 0;
+}
+
+/* Empty, it stays in the page, so that its message is announced, and opens no gap in the application's layout */
+:where(.message:empty) {
+  position: absolute;
+}

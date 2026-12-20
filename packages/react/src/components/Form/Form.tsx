@@ -1,0 +1,271 @@
+import {
+  type JSX,
+  type ComponentPropsWithRef,
+  type ElementType,
+  createContext,
+  use
+} from 'react'
+import clsx from 'clsx'
+import {
+  getDescribedBy,
+  getHintId,
+  getMessageId
+} from '@b6x/common/components/Form'
+import styles from '@b6x/common/components/Form/Form.module.css'
+import { onBusy } from '../../shared/busy.ts'
+
+interface FormFieldState {
+  /**
+   * What the ids of the hint and of the message derive from.
+   */
+  id?: string
+  /**
+   * The id of the control. A fieldset has many, so it gives none.
+   */
+  controlId?: string
+}
+
+/**
+ * The props of a part that renders the control given in `as`: a component that takes `busy`. The
+ * props of a polymorphic one are known once its element is, `Button<'button'>`, or when the last of
+ * its overloads is not generic, as that of `Button` here.
+ */
+type FormAsProps<T extends ElementType, P = ComponentPropsWithRef<T>> = {
+  as: string extends keyof P ? never : 'busy' extends keyof P ? T : never
+} & Omit<P, 'as'>
+
+interface AnyControlProps extends Omit<ComponentPropsWithRef<'input'>, 'ref'> {
+  as: ElementType
+  busy?: boolean
+}
+
+const FormBusyContext = /* @__PURE__ */ createContext<boolean | undefined>(undefined)
+const FormFieldContext = /* @__PURE__ */ createContext<FormFieldState>({})
+
+export interface FormProps extends ComponentPropsWithRef<'form'> {
+  /**
+   * Its submit is in flight: every `FormControl` and `FormButton` in it is busy too.
+   */
+  busy?: boolean
+}
+
+/**
+ * A form. While `busy` it refuses another submit, and so do its parts whatever would change what is
+ * being sent. A button that stays live, such as Cancel, is a plain `Button`.
+ */
+export function Form({
+  busy,
+  onSubmitCapture,
+  children,
+  ...props
+}: FormProps) {
+  return (
+    <form
+      {...props}
+      onSubmitCapture={onBusy(busy, onSubmitCapture)}
+    >
+      <FormBusyContext value={busy}>
+        {children}
+      </FormBusyContext>
+    </form>
+  )
+}
+
+export interface FormFieldProps extends ComponentPropsWithRef<'div'> {
+  /**
+   * The id of its control, not of the field itself. Those of its hint and its message derive from it.
+   */
+  id: string
+}
+
+/**
+ * One control of a form with its `FormLabel`, `FormHint` and `FormMessage`. They find each other by
+ * its `id`, in any order and wherever they stand in it.
+ */
+export function FormField({
+  id,
+  children,
+  ...props
+}: FormFieldProps) {
+  return (
+    <div {...props}>
+      <FormFieldContext
+        value={{
+          id,
+          controlId: id
+        }}
+      >
+        {children}
+      </FormFieldContext>
+    </div>
+  )
+}
+
+export interface FormFieldsetProps extends ComponentPropsWithRef<'fieldset'> {
+  /**
+   * The ids of its hint and its message derive from it.
+   */
+  id: string
+}
+
+/**
+ * Controls of a form that answer one question, such as a group of radios, under a `<legend>`. Each of
+ * them is described by the `FormHint` and the `FormMessage` of the fieldset, since some screen readers
+ * leave the description of a group unread.
+ */
+export function FormFieldset({
+  className,
+  id,
+  children,
+  ...props
+}: FormFieldsetProps) {
+  return (
+    <fieldset
+      className={clsx(styles.fieldset, className)}
+      id={id}
+      {...props}
+    >
+      <FormFieldContext
+        value={{
+          id
+        }}
+      >
+        {children}
+      </FormFieldContext>
+    </fieldset>
+  )
+}
+
+export interface FormLabelProps extends Omit<ComponentPropsWithRef<'label'>, 'htmlFor'> {}
+
+/**
+ * The label of the control of its `FormField`. While the form is busy it refuses a press, which on an
+ * iPhone would open the list of a busy select.
+ */
+export function FormLabel({
+  onMouseDownCapture,
+  onClickCapture,
+  children,
+  ...props
+}: FormLabelProps) {
+  const busy = use(FormBusyContext)
+  const { controlId } = use(FormFieldContext)
+
+  return (
+    <label
+      {...props}
+      htmlFor={controlId}
+      onMouseDownCapture={onBusy(busy, onMouseDownCapture)}
+      onClickCapture={onBusy(busy, onClickCapture)}
+    >
+      {children}
+    </label>
+  )
+}
+
+export type FormControlProps<T extends ElementType> = FormAsProps<T>
+
+/**
+ * A control of a form, the one given in `as`. It is busy while the form is, or by its own `busy`. In
+ * a `FormField` it takes the id that the label points at, and there it is the only one. In a field
+ * and in a `FormFieldset` it is described by the hint and the message, and then by its own
+ * `aria-describedby`.
+ */
+export function FormControl<T extends ElementType>(props: FormControlProps<T>): JSX.Element
+
+export function FormControl({
+  as: Component,
+  id,
+  busy,
+  'aria-describedby': describedBy,
+  children,
+  ...props
+}: AnyControlProps) {
+  const formBusy = use(FormBusyContext)
+  const field = use(FormFieldContext)
+
+  return (
+    <Component
+      {...props}
+      id={field.controlId ?? id}
+      busy={formBusy || busy}
+      aria-describedby={getDescribedBy(field.id, describedBy)}
+    >
+      {children}
+    </Component>
+  )
+}
+
+export type FormButtonProps<T extends ElementType> = FormAsProps<T>
+
+/**
+ * A button of a form, the one given in `as`, that must not be pressed while the form is busy: the one
+ * that submits it, or one that changes a field, such as Clear in an `InputGroup`.
+ */
+export function FormButton<T extends ElementType>(props: FormButtonProps<T>): JSX.Element
+
+export function FormButton({
+  as: Component,
+  busy,
+  children,
+  ...props
+}: AnyControlProps) {
+  const formBusy = use(FormBusyContext)
+
+  return (
+    <Component
+      {...props}
+      busy={formBusy || busy}
+    >
+      {children}
+    </Component>
+  )
+}
+
+export interface FormHintProps extends Omit<ComponentPropsWithRef<'div'>, 'id'> {}
+
+/**
+ * What to know before filling in the control of its field, or the controls of its fieldset: read with
+ * each as its description.
+ */
+export function FormHint({
+  children,
+  ...props
+}: FormHintProps) {
+  const { id } = use(FormFieldContext)
+
+  return (
+    <div
+      {...props}
+      id={getHintId(id)}
+    >
+      {children}
+    </div>
+  )
+}
+
+export interface FormMessageProps extends Omit<ComponentPropsWithRef<'div'>, 'id'> {}
+
+/**
+ * What a field or a fieldset has to say of what is in it, such as an error: announced as it comes, and
+ * read with the control as its description. Render it without a message too: one that comes into the
+ * page together with its words may go unheard. Empty, it takes no place in the layout.
+ */
+export function FormMessage({
+  className,
+  children,
+  ...props
+}: FormMessageProps) {
+  const { id } = use(FormFieldContext)
+
+  return (
+    <div
+      className={clsx(styles.message, className)}
+      aria-live='polite'
+      {...props}
+      id={getMessageId(id)}
+    >
+      {children}
+    </div>
+  )
+}

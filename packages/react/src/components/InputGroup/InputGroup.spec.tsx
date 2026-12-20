@@ -221,6 +221,68 @@ describe('react', () => {
 
         expect(onClick).toHaveBeenCalledOnce()
       })
+
+      it('should leave focus in the control when a button is pressed', async () => {
+        const onClick = vi.fn()
+        const onBlur = vi.fn()
+        const button = (
+          <button
+            type='button'
+            onClick={onClick}
+          >
+            x
+          </button>
+        )
+
+        render(
+          <InputGroup
+            start={button}
+            end={button}
+          >
+            <TextInput
+              aria-label='Search'
+              onBlur={onBlur}
+            />
+          </InputGroup>
+        )
+
+        const [start, end] = screen.getAllByRole('button')
+
+        screen.getByRole('textbox').focus()
+        await userEvent.click(start)
+        await userEvent.click(end)
+
+        expect(onClick).toHaveBeenCalledTimes(2)
+        expect(onBlur).not.toHaveBeenCalled()
+        expect(screen.getByRole('textbox')).toHaveFocus()
+      })
+
+      it('should let the keyboard take focus to a button', async () => {
+        render(
+          <InputGroup end={<button type='button'>Clear</button>}>
+            <TextInput aria-label='Search'/>
+          </InputGroup>
+        )
+        screen.getByRole('textbox').focus()
+        await userEvent.keyboard('{Tab}')
+
+        expect(screen.getByRole('button')).toHaveFocus()
+      })
+
+      it('should give focus to another control in it', async () => {
+        render(
+          <InputGroup start={<input aria-label='Code'/>}>
+            <TextInput aria-label='Phone'/>
+          </InputGroup>
+        )
+        await userEvent.click(screen.getByRole('textbox', {
+          name: 'Code'
+        }))
+
+        expect(screen.getByRole('textbox', {
+          name: 'Code'
+        })).toHaveFocus()
+      })
     })
   })
 })

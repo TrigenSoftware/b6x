@@ -34,7 +34,11 @@ The test: would every application write it again, whatever its design? Then it i
 
 What the browser gives is kept until the component brings something better: the focus ring stays where it is, and so does the native look of a field or a checkbox. `appearance: none` goes with the mark that takes its place, and both are the application's.
 
-When a component moves here from an application, what stays behind is as much a decision as what moves. In doubt, leave it out: adding it later breaks nobody.
+When a component moves here from an application, what stays behind is as much a decision as what moves:
+
+- List everything it does, from its code and its uses, and put the test to each item. Each that stays behind has a reason of its own.
+- "The application can wrap it" is no such reason: a wrapper that every application would write the same is base.
+- In doubt after that, leave it out: adding it later breaks nobody.
 
 ## Entries
 
@@ -65,6 +69,9 @@ An import names what it takes: no entry gathers the components.
 - What both would write the same goes to `@b6x/common`.
 - The root of a control is the control itself, with no label or wrapper around it: the class, the props and `ref` go to it. What lies over it, such as an icon in a field, is a component of its own, `InputGroup`, which takes the place of the control in a line and in a layout.
 - `busy` means the same in every control: it keeps focus and its Tab stop, renders `aria-disabled` and refuses what would change it. A button, a checkbox and a radio refuse the press. A text field is read-only. A select, which cannot be, refuses the press and the keys that would change it or open its list. Neither of the two lets a handler hear of a value the browser still writes.
+- What takes something from the form round it says so by its name: `FormControl` and `FormButton` hand `busy` to what they render, and a plain control or button knows nothing of a form.
+- No part tells its root that it is there. The ids flow from the root, and an `aria-describedby` names a part whether it is in the page or not, since the browser passes over an id of nothing.
+- In React a component that is polymorphic and may stand in the `as` of another has a last overload that is not generic, as `Button` does: it is the one its props are read from.
 - A state in the hands of the owner is as the owner says: a dialog that the browser closes while its `open` stays `true` opens again.
 - What stands over the page at a control is a `Popover`, which is `manual` and never `auto`: the browser takes an `auto` one out of the top layer before its way out, and in Safari Escape closes the dialog around it too.
 - `onCancel` is the word for being asked to close. A dialog then leaves by itself unless its owner prevents that, as the native one does. A popover only asks, as the page under it goes on and its owner has to know at once.

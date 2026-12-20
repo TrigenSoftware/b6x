@@ -32,6 +32,8 @@ export type ButtonProps<T extends ElementType = 'button'> = AsElementProps<T, Ba
  * second press of a double one leaves focus where the first sent it.
  */
 export function Button<T extends ElementType = 'button'>(props: ButtonProps<T>): JSX.Element
+// The last overload is the one that the types of a component that renders this one in `as` read
+export function Button(props: ButtonProps): JSX.Element
 
 export function Button({
   className,

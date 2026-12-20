@@ -2,6 +2,7 @@ import type {
   ComponentPropsWithRef,
   ReactNode
 } from 'react'
+import { keepFocus } from '@b6x/common'
 import clsx from 'clsx'
 import styles from '@b6x/common/components/InputGroup/InputGroup.module.css'
 
@@ -21,8 +22,9 @@ export interface InputGroupProps extends ComponentPropsWithRef<'span'> {
 /**
  * A control with something laid over its edges. The control is its only child and stays the field,
  * with its own look and states: a press on an icon lands in it, and a button takes its own. The room
- * for what lies there is the application's, a padding of the control. A button that goes away with
- * what it acts on, such as one that clears a search, gives focus to the control first.
+ * for what lies there is the application's, a padding of the control. A press on a button leaves focus
+ * in the control, and the keyboard takes it to the button. So one that goes away with what it acts on,
+ * such as one that clears a search, gives focus to the control first.
  */
 export function InputGroup({
   className,
@@ -37,13 +39,21 @@ export function InputGroup({
       {...props}
     >
       {start && (
-        <span data-part='start'>
+        // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- it only keeps focus when a button in it is pressed
+        <span
+          data-part='start'
+          onMouseDown={keepFocus}
+        >
           {start}
         </span>
       )}
       {children}
       {end && (
-        <span data-part='end'>
+        // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- it only keeps focus when a button in it is pressed
+        <span
+          data-part='end'
+          onMouseDown={keepFocus}
+        >
           {end}
         </span>
       )}

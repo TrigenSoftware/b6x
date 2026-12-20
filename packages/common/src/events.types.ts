@@ -34,3 +34,11 @@ export interface PressEvent {
   clientX: number
   clientY: number
 }
+
+/**
+ * What tells what a press is about to give focus to: a DOM event and a React one both have it.
+ */
+export interface FocusingEvent {
+  target: EventTarget | null
+  preventDefault(): void
+}

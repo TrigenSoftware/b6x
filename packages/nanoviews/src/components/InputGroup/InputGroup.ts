@@ -4,6 +4,7 @@ import {
   component$,
   span
 } from 'nanoviews'
+import { keepFocus } from '@b6x/common'
 import styles from '@b6x/common/components/InputGroup/InputGroup.module.css'
 
 export interface InputGroupProps extends Attributes<'span'> {
@@ -22,8 +23,9 @@ export interface InputGroupProps extends Attributes<'span'> {
 /**
  * A control with something laid over its edges. The control is its only child and stays the field,
  * with its own look and states: a press on an icon lands in it, and a button takes its own. The room
- * for what lies there is the application's, a padding of the control. A button that goes away with
- * what it acts on, such as one that clears a search, gives focus to the control first.
+ * for what lies there is the application's, a padding of the control. A press on a button leaves focus
+ * in the control, and the keyboard takes it to the button. So one that goes away with what it acts on,
+ * such as one that clears a search, gives focus to the control first.
  */
 export const InputGroup = /* @__PURE__ */ component$(({
   class: className,
@@ -36,13 +38,15 @@ export const InputGroup = /* @__PURE__ */ component$(({
     ...props
   })(
     start && span({
-      'data-part': 'start'
+      'data-part': 'start',
+      onMouseDown: keepFocus
     })(
       start
     ),
     ...children,
     end && span({
-      'data-part': 'end'
+      'data-part': 'end',
+      onMouseDown: keepFocus
     })(
       end
     )

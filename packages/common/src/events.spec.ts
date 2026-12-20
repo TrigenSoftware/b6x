@@ -6,6 +6,7 @@ import {
 } from 'vitest'
 import {
   isSelectKey,
+  keepFocus,
   refuseEvent
 } from './events.ts'
 
@@ -102,6 +103,34 @@ describe('common', () => {
         ]
 
         expect(keys.filter(key => isSelectKeyPress(key))).toEqual([])
+      })
+    })
+
+    describe('keepFocus', () => {
+      const press = (html: string, selector: string) => {
+        const slot = document.createElement('span')
+        const event = new MouseEvent('mousedown', {
+          bubbles: true,
+          cancelable: true
+        })
+
+        slot.innerHTML = html
+        slot.addEventListener('mousedown', keepFocus)
+        slot.querySelector(selector)!.dispatchEvent(event)
+
+        return event
+      }
+
+      it('should keep a press on a button from giving it focus', () => {
+        expect(press('<button>x</button>', 'button').defaultPrevented).toBe(true)
+      })
+
+      it('should keep a press on what is in a button from giving it focus', () => {
+        expect(press('<button><svg></svg></button>', 'svg').defaultPrevented).toBe(true)
+      })
+
+      it('should leave a press on anything else alone', () => {
+        expect(press('<select></select>', 'select').defaultPrevented).toBe(false)
       })
     })
   })

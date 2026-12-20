@@ -91,5 +91,19 @@ export default [
     import: '*',
     limit: '1.35 kB',
     modifyRolldownConfig
+  },
+  {
+    name: 'Form',
+    path: 'dist/components/Form/index.js',
+    import: '*',
+    limit: '850 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'FormMessage',
+    path: 'dist/components/Form/index.js',
+    import: '{ FormMessage }',
+    limit: '350 B',
+    modifyRolldownConfig
   }
 ]

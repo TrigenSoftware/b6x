@@ -16,5 +16,11 @@
     "path": "dist/components/Popover/index.js",
     "import": "*",
     "limit": "850 B"
+  },
+  {
+    "name": "Form",
+    "path": "dist/components/Form/index.js",
+    "import": "*",
+    "limit": "250 B"
   }
 ]
