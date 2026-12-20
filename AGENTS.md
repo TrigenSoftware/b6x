@@ -41,7 +41,7 @@ When a component moves here from an application, what stays behind is as much a 
 An import names what it takes: no entry gathers the components.
 
 - A component: `@b6x/react/components/Button`, `@b6x/nanoviews/components/Button`. Its folder, `src/components/<Name>` with an `index.ts`, is the entry, with nothing to add to `package.json`.
-- The hooks of React, once there are any: `@b6x/react/hooks`, one entry for all of them.
+- The hooks of React: `@b6x/react/hooks`, one entry for all of them, `src/hooks/index.ts`.
 - Everything else an application may need for a control of its own, neither a component nor a hook, such as `onBusy`: the root, `@b6x/react`. `src/index.ts` names the modules of `shared/` that are public, never a component or a hook. Once a clear group forms there, it gets an entry of its own.
 - The shared code of `@b6x/common`: its root. The CSS Modules: `@b6x/common/components/<Name>/<Name>.module.css`.
 - `exports` points at `src`, and `publishConfig.exports` at `dist`: a new entry goes to both.
@@ -68,3 +68,10 @@ An import names what it takes: no entry gathers the components.
 - A component passes on every prop it does not consume, its consumer's handlers included: one it must intercept is called when it lets the event through.
 - An attribute the component derives from its own prop, such as `aria-disabled` from `busy`, stands after the spread and is typed `never`.
 - The types let in only what works. A case they must refuse is checked in both packages.
+
+## Hooks
+
+- Only React has them. What a hook does for React, a signal does in Nanoviews: one in `value` or `checked` holds the state of a control.
+- A hook of a state is named by the kind of the value, not by the component: `useTextState` serves an input, a text area and a select. The names pair with the fields of nano_kit forms, `useTextField` and `useTextState`.
+- It returns what `useState` does, then the props of the control: `[value, setValue, props]`. A group of controls has one state, and a function in place of the props: `getProps(value)`.
+- The props are the native ones, and only those the state needs.

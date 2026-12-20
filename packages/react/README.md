@@ -50,4 +50,30 @@ export function SaveButton({ saving, onSave }) {
 
 Every component has an entry of its own, `@b6x/react/components/<Name>`. The root, `@b6x/react`, holds what the components are built of, such as `onBusy`, for the controls you write yourself.
 
+## Hooks
+
+A control takes its native props, `value` or `checked` and `onChange`. For a state of its own, outside of any form library, there are hooks in `@b6x/react/hooks`. Each gives what `useState` does and the props of the control:
+
+```tsx
+import { TextInput } from '@b6x/react/components/TextInput'
+import { Radio } from '@b6x/react/components/Radio'
+import { useRadioState, useTextState } from '@b6x/react/hooks'
+
+const [search, setSearch, searchProps] = useTextState('')
+const [size, setSize, getSizeProps] = useRadioState<'S' | 'M'>('S')
+
+<TextInput {...searchProps} aria-label='Search'/>
+<Radio {...getSizeProps('S')} name='size' aria-label='Small'/>
+<Radio {...getSizeProps('M')} name='size' aria-label='Medium'/>
+```
+
+| Hook | State |
+|------|-------|
+| `useTextState` | The text of a `TextInput`, a `TextArea` or a `<select>`. |
+| `useNumberState` | The number of a `TextInput`, `undefined` while there is none in it. Its props set `type='number'`. |
+| `useCheckboxState` | Whether a `Checkbox` is ticked. |
+| `useRadioState` | The chosen value of a group of `Radio`. In place of the props it gives a function that makes them for the radio of a value. |
+
+## Styles
+
 The bundler must support CSS Modules, see [Styles](https://github.com/TrigenSoftware/b6x#styles).

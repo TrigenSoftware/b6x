@@ -53,6 +53,8 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 
 The controls keep the native look of the browser until the application draws its own, `appearance: none` included.
 
+For React there are also [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/react#hooks) that hold the state of a control. In Nanoviews a signal in `value` or `checked` does it.
+
 ## Styles
 
 The packages ship their [CSS Modules](https://github.com/css-modules/css-modules) as they are written, and each component imports its own. The bundler of the application processes them together with the application's styles, so only the styles of the components in use get into the bundle. The selectors have no specificity, so any class of the application overrides them.

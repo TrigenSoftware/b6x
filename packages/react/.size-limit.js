@@ -9,6 +9,13 @@ export default [
     modifyRolldownConfig
   },
   {
+    name: 'Hooks',
+    path: 'dist/hooks/index.js',
+    import: '*',
+    limit: '350 B',
+    modifyRolldownConfig
+  },
+  {
     name: 'Button',
     path: 'dist/components/Button/index.js',
     import: '*',
