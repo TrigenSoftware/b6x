@@ -43,7 +43,7 @@ An import names what it takes: no entry gathers the components.
 - A component: `@b6x/react/components/Button`, `@b6x/nanoviews/components/Button`. Its folder, `src/components/<Name>` with an `index.ts`, is the entry, with nothing to add to `package.json`.
 - The hooks of React: `@b6x/react/hooks`, one entry for all of them, `src/hooks/index.ts`.
 - Everything else an application may need for a control of its own, neither a component nor a hook, such as `onBusy`: the root, `@b6x/react`. `src/index.ts` names the modules of `shared/` that are public, never a component or a hook. Once a clear group forms there, it gets an entry of its own.
-- The shared code of `@b6x/common`: its root. The CSS Modules: `@b6x/common/components/<Name>/<Name>.module.css`.
+- The shared code of `@b6x/common`: its root. What is about one component alone is in the folder of that component, with an `index.ts`, and has the entry of it: `@b6x/common/components/Dialog`. The CSS Modules: `@b6x/common/components/<Name>/<Name>.module.css`.
 - What a root exports stands outside the folders of the components, in the module whose topic it fits: `isSelectKey` is about an event, so it is in `src/events.ts`. A module starts with a topic, not with one function.
 - `exports` points at `src`, and `publishConfig.exports` at `dist`: a new entry goes to both.
 - Every entry with code has a limit of its own in size-limit.
@@ -51,7 +51,7 @@ An import names what it takes: no entry gathers the components.
 ## Styles
 
 - The CSS Module of a component lives in `packages/common/src/components/<Name>/<Name>.module.css`, and both frameworks import it from there.
-- Every selector stands in `:where()`, at no specificity, so a class of the application wins whichever stylesheet loads last.
+- Every selector stands in `:where()`, at no specificity, so a class of the application wins whichever stylesheet loads last. Only what must hold whatever the application writes stands outside it: a closed dialog is hidden, and the page under an open one does not scroll.
 - No tokens and no custom properties for the look: there is nothing to theme.
 - What the application has to write in its stylesheet works with both CSS transformers of Vite, PostCSS and Lightning CSS. Lightning CSS cannot import a class from another file, so the application never selects a class of the base.
 - A part, an inner element the application may draw, carries its name in `data-part`, after its prop if it has one, and the stylesheets of both the base and the application select it: `.root > [data-part=start]`. It has no class, and the component no `startClassName`.
@@ -65,6 +65,8 @@ An import names what it takes: no entry gathers the components.
 - What both would write the same goes to `@b6x/common`.
 - The root of a control is the control itself, with no label or wrapper around it: the class, the props and `ref` go to it. What lies over it, such as an icon in a field, is a component of its own, `InputGroup`, which takes the place of the control in a line and in a layout.
 - `busy` means the same in every control: it keeps focus and its Tab stop, renders `aria-disabled` and refuses what would change it. A button, a checkbox and a radio refuse the press. A text field is read-only. A select, which cannot be, refuses the press and the keys that would change it or open its list. Neither of the two lets a handler hear of a value the browser still writes.
+- A state in the hands of the owner is as the owner says: a dialog that the browser closes while its `open` stays `true` opens again.
+- A way out is drawn by the application under `[data-hiding]`. The base sets it while the element is still open, waits for the transitions and the animations it starts, and then closes. It takes no duration, and with no motion it closes at once. The native event, `onClose`, comes after the way out.
 - What adds a few bytes is a prop. What pulls in another component or a dependency is a component of its own, so that only those who use it pay for it.
 - Two components in one element are put together with `as`, not made into a third: a status that is heard and not seen is `VisuallyHidden` with `as` `Status`.
 - What can be built outside on the native props is not a prop, however few its bytes: a control has no `onValueChange` beside `onChange`. It is a hook or a function, so that only those who import it pay for it.

@@ -7,7 +7,12 @@ export default defineConfig({
     setupFiles: './test/setup.ts',
     browser: {
       enabled: true,
-      provider: playwright(),
+      provider: playwright({
+        launchOptions: {
+          // A dialog measures the scrollbar of the page
+          ignoreDefaultArgs: ['--hide-scrollbars']
+        }
+      }),
       headless: true,
       screenshotFailures: true,
       screenshotDirectory: './__screenshots__',

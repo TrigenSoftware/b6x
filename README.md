@@ -54,6 +54,7 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 | `Radio` | A radio of the group its `name` makes. While `busy` it keeps focus and refuses a press. |
 | `VisuallyHidden` | Words for assistive technologies alone, or with `as` a label or a heading that is heard and not seen. With `inline` they go on from the visible words before them: "Next" and ", 2 plants". |
 | `Status` | A message announced as it comes, without moving focus, such as "Saving…". It is in the page before its message, so that a message it comes with is heard too. |
+| `Dialog` | A modal dialog, the native `<dialog>` with its `open` in the hands of its owner. The page behind it is out of reach and does not scroll, focus goes back to what opened it, and it waits for its way out. |
 
 The controls keep the native look of the browser until the application draws its own, `appearance: none` included. An arrow of its own for a `Select` goes over it in the `end` of an `InputGroup`, and a press on it opens the list.
 
@@ -64,6 +65,49 @@ The controls keep the native look of the browser until the application draws its
 ```
 
 For React there are also [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/react#hooks) that hold the state of a control. In Nanoviews a signal in `value` or `checked` does it.
+
+### Dialog
+
+Its owner opens and closes it with `open`. `onCancel` says that it is asked to close, by Escape for one, and may prevent it. `onClose` says that it has closed, whoever closed it:
+
+```tsx
+<Dialog
+  className={styles.dialog}
+  open={open}
+  onClose={() => setOpen(false)}
+  aria-labelledby='add-title'
+>
+  <h2 id='add-title'>Add a plant</h2>
+</Dialog>
+```
+
+`closedby`, or `closedBy` in Nanoviews, is what closes it besides its owner: with `closerequest`, the default, Escape and the back gesture, with `any` a press on the backdrop too, and with `none` nothing, as while a save is in flight.
+
+Its motion is the application's. A dialog leaves while it is still open, with `data-hiding`, and closes once the transitions and the animations which that starts have run:
+
+```css
+.dialog,
+.dialog::backdrop {
+  transition: opacity 200ms;
+}
+
+.dialog[data-hiding],
+.dialog[data-hiding]::backdrop {
+  opacity: 0;
+}
+
+@starting-style {
+  .dialog[open],
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+```
+
+- What it shows stays until `onClose`: cleared together with `open`, it would go from a dialog still in sight.
+- Focus starts on the control with `autoFocus`, or else on the first one. With `autoFocus` on the dialog it starts on the dialog itself, so a field at its top does not raise the on-screen keyboard.
+- A question that waits for an answer is the same dialog with `role='alertdialog'`, and its text in `aria-describedby`.
+- The page keeps the room of the scrollbar that goes. What is fixed to its right edge keeps it with `margin-right: var(--dialogSizeScrollbar, 0)`.
 
 ## Styles
 

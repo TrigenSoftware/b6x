@@ -1,0 +1,147 @@
+import {
+  type ComponentPropsWithRef,
+  type MouseEvent,
+  type SyntheticEvent,
+  useImperativeHandle,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState
+} from 'react'
+import clsx from 'clsx'
+import {
+  cancelDialog,
+  closeDialog,
+  focusDialog,
+  hideDialog,
+  isOnBackdrop,
+  showDialog
+} from '@b6x/common/components/Dialog'
+import styles from '@b6x/common/components/Dialog/Dialog.module.css'
+
+export interface DialogProps extends Omit<ComponentPropsWithRef<'dialog'>, 'open' | 'closedby' | 'autoFocus'> {
+  /**
+   * Whether it is open. One that closes itself while this stays `true` comes back.
+   */
+  open: boolean
+  /**
+   * What closes it besides its owner: `closerequest`, the default, is Escape and the back gesture,
+   * `any` is a press on the backdrop too, and `none` is nothing, as while a save that cannot be
+   * called back is in flight.
+   */
+  closedby?: 'any' | 'closerequest' | 'none'
+  /**
+   * Focus starts on the dialog itself. Without it, on the control with `autoFocus`, or else on the
+   * first one.
+   */
+  autoFocus?: boolean
+  /**
+   * Set while it leaves, for its motion.
+   */
+  'data-hiding'?: never
+  /**
+   * It is asked to close, by Escape, the back gesture or a press on the backdrop: prevented, it
+   * stays.
+   */
+  onCancel?(event: SyntheticEvent<HTMLDialogElement>): void
+  /**
+   * It has closed, its way out included, whoever closed it, and focus is back with its opener.
+   */
+  onClose?(event: SyntheticEvent<HTMLDialogElement>): void
+}
+
+/**
+ * A modal dialog: the native `<dialog>` with its `open` in the hands of its owner. The page behind it
+ * is out of reach and does not scroll, and focus goes back to what opened it. As it closes, however
+ * it does, it first leaves: it is still open, with `data-hiding`, until the transitions that the
+ * application puts on that have run. Its contents are there only while it is, and mount into an open
+ * dialog. Give it a name, `aria-labelledby` or `aria-label`.
+ */
+export function Dialog({
+  ref,
+  className,
+  open,
+  closedby = 'closerequest',
+  autoFocus,
+  onCancel,
+  onClose,
+  onMouseDown,
+  onClick,
+  children,
+  ...props
+}: DialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const backdropRef = useRef(false)
+  const [shown, setShown] = useState(false)
+  const [closes, onClosed] = useReducer((count: number) => count + 1, 0)
+  const onCloseCallback = (event: SyntheticEvent<HTMLDialogElement>) => {
+    const { currentTarget: dialog } = event
+
+    // In React the event of a dialog inside this one comes here too. One that finds the dialog open
+    // is late: it has been opened again since
+    if (event.target === dialog && !dialog.open) {
+      onClose?.(event)
+      onClosed()
+    }
+  }
+  const onMouseDownCallback = (event: MouseEvent<HTMLDialogElement>) => {
+    onMouseDown?.(event)
+    backdropRef.current = isOnBackdrop(event.currentTarget, event)
+  }
+  const onClickCallback = (event: MouseEvent<HTMLDialogElement>) => {
+    onClick?.(event)
+
+    // Not the end of a selection dragged out of the dialog, nor the second press of a double one on
+    // what opened it. The browser's own `any` takes the latter, and Safari has none
+    if (closedby === 'any' && backdropRef.current && isOnBackdrop(event.currentTarget, event) && event.detail < 2) {
+      event.currentTarget.dispatchEvent(new Event('cancel', {
+        cancelable: true
+      }))
+    }
+  }
+
+  // The element has one ref, and it is taken: the consumer's gets the same element
+  useImperativeHandle(ref, () => dialogRef.current!, [])
+
+  // After every close too: one that closed itself while its owner keeps it open comes back
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current!
+
+    if (open) {
+      showDialog(dialog)
+    } else {
+      hideDialog(dialog)
+    }
+
+    setShown(dialog.open)
+  }, [open, closes])
+
+  useLayoutEffect(() => {
+    if (shown && !autoFocus) {
+      focusDialog(dialogRef.current!)
+    }
+  }, [shown, autoFocus])
+
+  // Taken out of the page open, it would take focus along
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current!
+
+    return () => closeDialog(dialog)
+  }, [])
+
+  return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a press on the backdrop closes it, and so does Escape
+    <dialog
+      className={clsx(styles.root, className)}
+      {...props}
+      ref={dialogRef}
+      closedby={closedby === 'none' ? closedby : undefined}
+      onCancel={event => cancelDialog(event.currentTarget, event, closedby === 'none', onCancel)}
+      onClose={onCloseCallback}
+      onMouseDown={onMouseDownCallback}
+      onClick={onClickCallback}
+    >
+      {shown && children}
+    </dialog>
+  )
+}

@@ -1,0 +1,348 @@
+import type {
+  Meta,
+  StoryObj
+} from '@nanoviews/storybook-vite'
+import { fn } from 'storybook/test'
+import {
+  $get,
+  signal
+} from 'nanoviews/store'
+import {
+  form,
+  fragment,
+  h2,
+  label,
+  p,
+  style
+} from 'nanoviews'
+import { Button } from '../Button/index.ts'
+import { TextInput } from '../TextInput/index.ts'
+import { Dialog } from './Dialog.ts'
+
+// The motion is the application's: the first styles of its way in, and `data-hiding` for its way out
+const FADE = `
+  .fade,
+  .fade::backdrop {
+    transition: 200ms ease-out;
+    transition-property: opacity, translate;
+  }
+
+  .fade[data-hiding],
+  .fade[data-hiding]::backdrop {
+    opacity: 0;
+  }
+
+  .fade[data-hiding] {
+    translate: 0 16px;
+  }
+
+  @starting-style {
+    .fade[open],
+    .fade[open]::backdrop {
+      opacity: 0;
+    }
+
+    .fade[open] {
+      translate: 0 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade,
+    .fade::backdrop {
+      transition: none;
+    }
+  }
+`
+const SHEET = `
+  .sheet {
+    box-sizing: border-box;
+    margin-block-end: 0;
+    border-width: 1px 0 0;
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+
+  .sheet,
+  .sheet::backdrop {
+    transition: 300ms ease-out;
+    transition-property: opacity, translate;
+  }
+
+  .sheet[data-hiding] {
+    translate: 0 100%;
+  }
+
+  .sheet[data-hiding]::backdrop {
+    opacity: 0;
+  }
+
+  @starting-style {
+    .sheet[open] {
+      translate: 0 100%;
+    }
+
+    .sheet[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet,
+    .sheet::backdrop {
+      transition: none;
+    }
+  }
+`
+const meta: Meta<{
+  class?: string
+  open: boolean
+  closedBy: 'any' | 'closerequest' | 'none'
+  onCancel(): void
+  onClose(): void
+}> = {
+  title: 'Components/Dialog',
+  parameters: {
+    layout: 'centered'
+  },
+  argTypes: {
+    closedBy: {
+      control: 'inline-radio',
+      options: ['any', 'closerequest', 'none']
+    }
+  },
+  args: {
+    open: true,
+    closedBy: 'closerequest',
+    onCancel: fn(),
+    onClose: fn()
+  },
+  render: ({
+    open,
+    onClose,
+    ...props
+  }) => {
+    const $open = signal($get(open))
+
+    return (
+      fragment(
+        style()(FADE + SHEET),
+        Button({
+          'aria-haspopup': 'dialog',
+          onClick() {
+            $open(true)
+          }
+        })(
+          'Add a plant'
+        ),
+        Dialog({
+          ...props,
+          open: $open,
+          onClose() {
+            onClose()
+            $open(false)
+          },
+          'aria-labelledby': 'dialog-title'
+        })(
+          h2({
+            id: 'dialog-title'
+          })('Add a plant'),
+          form({
+            onSubmit(event) {
+              event.preventDefault()
+              $open(false)
+            }
+          })(
+            p()(
+              label({
+                for: 'dialog-name'
+              })('Name'),
+              ' ',
+              TextInput({
+                id: 'dialog-name'
+              })
+            ),
+            Button({
+              onClick() {
+                $open(false)
+              }
+            })('Cancel'),
+            ' ',
+            Button({
+              type: 'submit'
+            })('Add')
+          )
+        )
+      )
+    )
+  }
+}
+
+export default meta
+
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = {}
+
+/** It fades in and out, its backdrop too: on its way out it is still open, in every browser */
+export const Fade: Story = {
+  args: {
+    class: 'fade',
+    closedBy: 'any'
+  }
+}
+
+/** The same dialog along the bottom edge: it slides back the way it came */
+export const Sheet: Story = {
+  args: {
+    class: 'sheet',
+    closedBy: 'any'
+  }
+}
+
+/** A question that waits for an answer: focus starts on the first action, which destroys nothing */
+export const Alert: Story = {
+  render: ({ onClose }) => {
+    const $open = signal(true)
+
+    return (
+      fragment(
+        Button({
+          'aria-haspopup': 'dialog',
+          onClick() {
+            $open(true)
+          }
+        })(
+          'Delete'
+        ),
+        Dialog({
+          role: 'alertdialog',
+          open: $open,
+          onClose() {
+            onClose()
+            $open(false)
+          },
+          'aria-labelledby': 'alert-title',
+          'aria-describedby': 'alert-text'
+        })(
+          h2({
+            id: 'alert-title'
+          })('Delete basil?'),
+          p({
+            id: 'alert-text'
+          })('Its notes and photos go with it.'),
+          Button({
+            onClick() {
+              $open(false)
+            }
+          })('Cancel'),
+          ' ',
+          Button({
+            onClick() {
+              $open(false)
+            }
+          })('Delete')
+        )
+      )
+    )
+  },
+  parameters: {
+    controls: {
+      exclude: ['closedBy', 'open']
+    }
+  }
+}
+
+/** A save in flight, which cannot be called back: Escape and the backdrop do nothing */
+export const Busy: Story = {
+  args: {
+    closedBy: 'none'
+  },
+  render: ({
+    open,
+    closedBy
+  }) => (
+    Dialog({
+      open,
+      closedBy,
+      'aria-labelledby': 'busy-title'
+    })(
+      h2({
+        id: 'busy-title'
+      })('Add a plant'),
+      Button({
+        busy: true
+      })('Adding…')
+    )
+  )
+}
+
+/** Both close at once, and focus goes back to the page, past the button that went with the first */
+export const Nested: Story = {
+  render: () => {
+    const $open = signal(true)
+    const $asked = signal(false)
+
+    return (
+      fragment(
+        style()(FADE),
+        Button({
+          'aria-haspopup': 'dialog',
+          onClick() {
+            $open(true)
+          }
+        })(
+          'Edit'
+        ),
+        Dialog({
+          class: 'fade',
+          open: $open,
+          onClose() {
+            $open(false)
+          },
+          'aria-labelledby': 'edit-title'
+        })(
+          h2({
+            id: 'edit-title'
+          })('Edit basil'),
+          Button({
+            'aria-haspopup': 'dialog',
+            onClick() {
+              $asked(true)
+            }
+          })('Delete')
+        ),
+        Dialog({
+          class: 'fade',
+          role: 'alertdialog',
+          open: $asked,
+          onClose() {
+            $asked(false)
+          },
+          'aria-labelledby': 'delete-title'
+        })(
+          h2({
+            id: 'delete-title'
+          })('Delete basil?'),
+          Button({
+            onClick() {
+              $asked(false)
+            }
+          })('Cancel'),
+          ' ',
+          Button({
+            onClick() {
+              $asked(false)
+              $open(false)
+            }
+          })('Delete')
+        )
+      )
+    )
+  },
+  parameters: {
+    controls: {
+      exclude: ['closedBy', 'open']
+    }
+  }
+}

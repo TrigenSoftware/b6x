@@ -1,0 +1,302 @@
+import type {
+  Meta,
+  StoryObj
+} from '@storybook/react-vite'
+import {
+  type SubmitEvent,
+  useState
+} from 'react'
+import { fn } from 'storybook/test'
+import { Button } from '../Button/index.ts'
+import { TextInput } from '../TextInput/index.ts'
+import {
+  type DialogProps,
+  Dialog
+} from './Dialog.tsx'
+
+// The motion is the application's: the first styles of its way in, and `data-hiding` for its way out
+const FADE = `
+  .fade,
+  .fade::backdrop {
+    transition: 200ms ease-out;
+    transition-property: opacity, translate;
+  }
+
+  .fade[data-hiding],
+  .fade[data-hiding]::backdrop {
+    opacity: 0;
+  }
+
+  .fade[data-hiding] {
+    translate: 0 16px;
+  }
+
+  @starting-style {
+    .fade[open],
+    .fade[open]::backdrop {
+      opacity: 0;
+    }
+
+    .fade[open] {
+      translate: 0 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade,
+    .fade::backdrop {
+      transition: none;
+    }
+  }
+`
+const SHEET = `
+  .sheet {
+    box-sizing: border-box;
+    margin-block-end: 0;
+    border-width: 1px 0 0;
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+
+  .sheet,
+  .sheet::backdrop {
+    transition: 300ms ease-out;
+    transition-property: opacity, translate;
+  }
+
+  .sheet[data-hiding] {
+    translate: 0 100%;
+  }
+
+  .sheet[data-hiding]::backdrop {
+    opacity: 0;
+  }
+
+  @starting-style {
+    .sheet[open] {
+      translate: 0 100%;
+    }
+
+    .sheet[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet,
+    .sheet::backdrop {
+      transition: none;
+    }
+  }
+`
+
+function DialogRender({
+  open: initialOpen,
+  onClose,
+  ...props
+}: DialogProps) {
+  const [open, setOpen] = useState(initialOpen)
+  const onCloseCallback = () => setOpen(false)
+  const onSubmitCallback = (event: SubmitEvent) => {
+    event.preventDefault()
+    setOpen(false)
+  }
+
+  return (
+    <>
+      <style>
+        {FADE + SHEET}
+      </style>
+      <Button
+        aria-haspopup='dialog'
+        onClick={() => setOpen(true)}
+      >
+        Add a plant
+      </Button>
+      <Dialog
+        {...props}
+        open={open}
+        onClose={(event) => {
+          onClose?.(event)
+          setOpen(false)
+        }}
+        aria-labelledby='dialog-title'
+      >
+        <h2 id='dialog-title'>Add a plant</h2>
+        <form onSubmit={onSubmitCallback}>
+          <p>
+            <label htmlFor='dialog-name'>Name</label>
+            {' '}
+            <TextInput id='dialog-name'/>
+          </p>
+          <Button onClick={onCloseCallback}>Cancel</Button>
+          {' '}
+          <Button type='submit'>Add</Button>
+        </form>
+      </Dialog>
+    </>
+  )
+}
+
+const meta = {
+  title: 'Components/Dialog',
+  component: Dialog,
+  parameters: {
+    layout: 'centered'
+  },
+  argTypes: {
+    closedby: {
+      control: 'inline-radio',
+      options: ['any', 'closerequest', 'none']
+    }
+  },
+  args: {
+    open: true,
+    closedby: 'closerequest',
+    onCancel: fn(),
+    onClose: fn()
+  },
+  render: DialogRender
+} satisfies Meta<typeof Dialog>
+
+export default meta
+
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = {}
+
+/** It fades in and out, its backdrop too: on its way out it is still open, in every browser */
+export const Fade: Story = {
+  args: {
+    className: 'fade',
+    closedby: 'any'
+  }
+}
+
+/** The same dialog along the bottom edge: it slides back the way it came */
+export const Sheet: Story = {
+  args: {
+    className: 'sheet',
+    closedby: 'any'
+  }
+}
+
+/** A question that waits for an answer: focus starts on the first action, which destroys nothing */
+export const Alert: Story = {
+  render: function Render({ onClose }) {
+    const [open, setOpen] = useState(true)
+    const onCloseCallback = () => setOpen(false)
+
+    return (
+      <>
+        <Button
+          aria-haspopup='dialog'
+          onClick={() => setOpen(true)}
+        >
+          Delete
+        </Button>
+        <Dialog
+          role='alertdialog'
+          open={open}
+          onClose={(event) => {
+            onClose?.(event)
+            setOpen(false)
+          }}
+          aria-labelledby='alert-title'
+          aria-describedby='alert-text'
+        >
+          <h2 id='alert-title'>Delete basil?</h2>
+          <p id='alert-text'>Its notes and photos go with it.</p>
+          <Button onClick={onCloseCallback}>Cancel</Button>
+          {' '}
+          <Button onClick={onCloseCallback}>Delete</Button>
+        </Dialog>
+      </>
+    )
+  },
+  parameters: {
+    controls: {
+      exclude: ['closedby', 'open']
+    }
+  }
+}
+
+/** A save in flight, which cannot be called back: Escape and the backdrop do nothing */
+export const Busy: Story = {
+  args: {
+    closedby: 'none'
+  },
+  render: ({
+    open,
+    closedby
+  }) => (
+    <Dialog
+      open={open}
+      closedby={closedby}
+      aria-labelledby='busy-title'
+    >
+      <h2 id='busy-title'>Add a plant</h2>
+      <Button busy>Adding…</Button>
+    </Dialog>
+  )
+}
+
+/** Both close at once, and focus goes back to the page, past the button that went with the first */
+export const Nested: Story = {
+  render: function Render() {
+    const [open, setOpen] = useState(true)
+    const [asked, setAsked] = useState(false)
+
+    return (
+      <>
+        <style>
+          {FADE}
+        </style>
+        <Button
+          aria-haspopup='dialog'
+          onClick={() => setOpen(true)}
+        >
+          Edit
+        </Button>
+        <Dialog
+          className='fade'
+          open={open}
+          onClose={() => setOpen(false)}
+          aria-labelledby='edit-title'
+        >
+          <h2 id='edit-title'>Edit basil</h2>
+          <Button
+            aria-haspopup='dialog'
+            onClick={() => setAsked(true)}
+          >
+            Delete
+          </Button>
+        </Dialog>
+        <Dialog
+          className='fade'
+          role='alertdialog'
+          open={asked}
+          onClose={() => setAsked(false)}
+          aria-labelledby='delete-title'
+        >
+          <h2 id='delete-title'>Delete basil?</h2>
+          <Button onClick={() => setAsked(false)}>Cancel</Button>
+          {' '}
+          <Button
+            onClick={() => {
+              setAsked(false)
+              setOpen(false)
+            }}
+          >
+            Delete
+          </Button>
+        </Dialog>
+      </>
+    )
+  },
+  parameters: {
+    controls: {
+      exclude: ['closedby', 'open']
+    }
+  }
+}

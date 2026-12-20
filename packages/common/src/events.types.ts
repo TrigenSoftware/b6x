@@ -15,3 +15,22 @@ export interface KeyEvent {
   ctrlKey: boolean
   metaKey: boolean
 }
+
+/**
+ * What an answer to a `cancel` needs of it: a DOM event and a React one both have it.
+ */
+export interface CancelEvent {
+  target: EventTarget | null
+  cancelable: boolean
+  defaultPrevented: boolean
+  preventDefault(): void
+}
+
+/**
+ * What tells where a press lands: a DOM event and a React one both have it.
+ */
+export interface PressEvent {
+  target: EventTarget | null
+  clientX: number
+  clientY: number
+}

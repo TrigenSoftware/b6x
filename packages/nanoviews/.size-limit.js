@@ -70,5 +70,12 @@ export default [
     import: '*',
     limit: '300 B',
     modifyRolldownConfig
+  },
+  {
+    name: 'Dialog',
+    path: 'dist/components/Dialog/index.js',
+    import: '*',
+    limit: '1.15 kB',
+    modifyRolldownConfig
   }
 ]

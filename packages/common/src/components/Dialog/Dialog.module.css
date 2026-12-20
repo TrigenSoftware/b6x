@@ -1,0 +1,19 @@
+/* Out of `:where()`, unlike the look: these two hold whatever the application writes */
+
+/* A `display` of the application's would show a closed dialog too */
+.root:not([open]) {
+  display: none;
+}
+
+/* The page behind a modal does not scroll. Its scrollbar goes, and the room of it stays, measured
+   as the dialog opens, so nothing moves sideways. On the right in a page of either direction.
+   The property is there for what the application fixes to that edge, as long as the lock is,
+   whoever ends it: the browser closes a dialog on its own too */
+
+html:has(.root:modal) {
+  --dialogSizeScrollbar: var(--dialogSizeScrollbarMeasured, 0px);
+
+  /* stylelint-disable-next-line logical-css/require-logical-properties -- the scrollbar of a page stands on the right in a right-to-left one too */
+  padding-right: var(--dialogSizeScrollbar);
+  overflow: hidden;
+}

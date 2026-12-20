@@ -4,5 +4,11 @@
     "path": "dist/index.js",
     "import": "*",
     "limit": "300 B"
+  },
+  {
+    "name": "Dialog",
+    "path": "dist/components/Dialog/index.js",
+    "import": "*",
+    "limit": "800 B"
   }
 ]
