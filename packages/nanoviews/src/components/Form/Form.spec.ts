@@ -118,15 +118,17 @@ describe('nanoviews', () => {
 
       describe('FormField', () => {
         it('should name and describe its control', () => {
-          render(FormField({
-            id: 'email'
-          })(
-            FormLabel()('Email'),
-            FormControl({
-              as: TextInput
-            }),
-            FormHint()('Only to sign in'),
-            FormMessage()('No such email')
+          render(Form()(
+            FormField({
+              id: 'email'
+            })(
+              FormLabel()('Email'),
+              FormControl({
+                as: TextInput
+              }),
+              FormHint()('Only to sign in'),
+              FormMessage()('No such email')
+            )
           ))
 
           const control = screen.getByRole('textbox', {
@@ -137,32 +139,99 @@ describe('nanoviews', () => {
           expect(control).toHaveAccessibleDescription('Only to sign in No such email')
         })
 
+        it('should name and describe its control without an id', () => {
+          render(Form()(
+            FormField()(
+              FormLabel()('Email'),
+              FormControl({
+                as: TextInput
+              }),
+              FormHint()('Only to sign in')
+            ),
+            FormField()(
+              FormLabel()('Phone'),
+              FormControl({
+                as: TextInput
+              }),
+              FormHint()('Only for the courier')
+            )
+          ))
+
+          expect(screen.getByRole('textbox', {
+            name: 'Email'
+          })).toHaveAccessibleDescription('Only to sign in')
+          expect(screen.getByRole('textbox', {
+            name: 'Phone'
+          })).toHaveAccessibleDescription('Only for the courier')
+        })
+
         it('should leave the control with no description without a hint and a message', () => {
-          render(FormField({
-            id: 'email'
-          })(
-            FormLabel()('Email'),
-            FormControl({
-              as: TextInput
-            })
+          render(Form()(
+            FormField({
+              id: 'email'
+            })(
+              FormLabel()('Email'),
+              FormControl({
+                as: TextInput
+              })
+            )
           ))
 
           expect(screen.getByRole('textbox')).not.toHaveAccessibleDescription()
         })
 
-        it('should wire a control inside an InputGroup', () => {
-          render(FormField({
-            id: 'weight'
-          })(
-            FormLabel()('Weight'),
-            InputGroup({
-              end: 'kg'
+        it('should make its control invalid while it is', () => {
+          const $invalid = signal(false)
+
+          render(Form()(
+            FormField({
+              id: 'email',
+              invalid: $invalid
             })(
               FormControl({
                 as: TextInput
               })
-            ),
-            FormHint()('With the pot')
+            )
+          ))
+
+          const control = screen.getByRole('textbox')
+
+          expect(control).toHaveAttribute('aria-invalid', 'false')
+
+          $invalid(true)
+
+          expect(control).toHaveAttribute('aria-invalid', 'true')
+        })
+
+        it('should leave it to the browser whether its control is invalid when it does not say', () => {
+          render(Form()(
+            FormField({
+              id: 'email'
+            })(
+              FormControl({
+                as: TextInput
+              })
+            )
+          ))
+
+          expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-invalid')
+        })
+
+        it('should wire a control inside an InputGroup', () => {
+          render(Form()(
+            FormField({
+              id: 'weight'
+            })(
+              FormLabel()('Weight'),
+              InputGroup({
+                end: 'kg'
+              })(
+                FormControl({
+                  as: TextInput
+                })
+              ),
+              FormHint()('With the pot')
+            )
           ))
 
           expect(screen.getByRole('textbox', {
@@ -197,21 +266,23 @@ describe('nanoviews', () => {
 
       describe('FormFieldset', () => {
         it('should describe each of its controls', () => {
-          render(FormFieldset({
-            id: 'letters'
-          })(
-            legend()('Letters'),
-            FormHint()('Once a week'),
-            FormControl({
-              id: 'plants',
-              as: Checkbox,
-              'aria-label': 'Plants'
-            }),
-            FormControl({
-              as: Checkbox,
-              'aria-label': 'News'
-            }),
-            FormMessage()('Choose one')
+          render(Form()(
+            FormFieldset({
+              id: 'letters'
+            })(
+              legend()('Letters'),
+              FormHint()('Once a week'),
+              FormControl({
+                id: 'plants',
+                as: Checkbox,
+                'aria-label': 'Plants'
+              }),
+              FormControl({
+                as: Checkbox,
+                'aria-label': 'News'
+              }),
+              FormMessage()('Choose one')
+            )
           ))
 
           const [plants, news] = screen.getAllByRole('checkbox')
@@ -225,40 +296,132 @@ describe('nanoviews', () => {
           expect(news).toHaveAccessibleDescription('Once a week Choose one')
         })
 
-        it('should leave the control of a field in it to the field', () => {
-          render(FormFieldset({
-            id: 'letters'
-          })(
-            FormHint()('Once a week'),
-            FormField({
-              id: 'email'
+        it('should describe its controls without an id', () => {
+          render(Form()(
+            FormFieldset()(
+              legend()('Letters'),
+              FormHint()('Once a week'),
+              FormControl({
+                as: Checkbox
+              }),
+              FormField()(
+                FormControl({
+                  as: TextInput
+                }),
+                FormHint()('Only for the letters')
+              )
+            )
+          ))
+
+          expect(screen.getByRole('checkbox')).toHaveAccessibleDescription('Once a week')
+          expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Only for the letters Once a week')
+        })
+
+        it('should make each of its controls invalid while it is', () => {
+          render(Form()(
+            FormFieldset({
+              id: 'letters',
+              invalid: true
             })(
               FormControl({
-                as: TextInput
+                as: Checkbox,
+                'aria-label': 'Plants'
               }),
-              FormHint()('Only for letters')
+              FormControl({
+                as: Checkbox,
+                'aria-label': 'News'
+              })
+            )
+          ))
+
+          const [plants, news] = screen.getAllByRole('checkbox')
+
+          expect(plants).toBeInvalid()
+          expect(news).toBeInvalid()
+        })
+
+        it('should describe the control of a field in it after the field does', () => {
+          render(Form()(
+            FormFieldset({
+              id: 'passport'
+            })(
+              FormHint()('As in the passport'),
+              FormFieldset({
+                id: 'name'
+              })(
+                FormField({
+                  id: 'first'
+                })(
+                  FormControl({
+                    as: TextInput,
+                    'aria-describedby': 'rules'
+                  }),
+                  FormHint()('Without a patronymic')
+                ),
+                FormMessage()('Fill in both')
+              ),
+              div({
+                id: 'rules'
+              })(
+                'In Latin letters'
+              )
             )
           ))
 
           const control = screen.getByRole('textbox')
 
-          expect(control.id).toBe('email')
-          expect(control).toHaveAccessibleDescription('Only for letters')
+          expect(control.id).toBe('first')
+          expect(control).toHaveAccessibleDescription('Without a patronymic Fill in both As in the passport In Latin letters')
+        })
+
+        it('should make the control of a field in it invalid, unless the field says otherwise', () => {
+          const $invalid = signal(false)
+
+          render(Form()(
+            FormFieldset({
+              id: 'name',
+              invalid: $invalid
+            })(
+              FormField({
+                id: 'first'
+              })(
+                FormControl({
+                  as: TextInput,
+                  'aria-label': 'First'
+                })
+              ),
+              FormField({
+                id: 'last',
+                invalid: false
+              })(
+                FormControl({
+                  as: TextInput,
+                  'aria-label': 'Last'
+                })
+              )
+            )
+          ))
+          $invalid(true)
+
+          expect(screen.getByLabelText('First')).toBeInvalid()
+          expect(screen.getByLabelText('Last')).not.toBeInvalid()
         })
 
         it('should be no wider than its container', () => {
-          render(div({
-            style: {
-              inlineSize: '100px'
-            }
-          })(
-            FormFieldset({
-              id: 'letters',
+          render(Form()(
+            div({
               style: {
-                overflowX: 'auto'
+                inlineSize: '100px'
               }
             })(
-              'a'.repeat(100)
+              FormFieldset({
+                id: 'letters',
+                style: {
+                  overflowX: 'auto'
+                }
+              })(
+                'a'.repeat(100)
+              )
             )
           ))
 
@@ -270,13 +433,15 @@ describe('nanoviews', () => {
 
       describe('FormLabel', () => {
         it('should give a press to the control', async () => {
-          render(FormField({
-            id: 'email'
-          })(
-            FormLabel()('Email'),
-            FormControl({
-              as: TextInput
-            })
+          render(Form()(
+            FormField({
+              id: 'email'
+            })(
+              FormLabel()('Email'),
+              FormControl({
+                as: TextInput
+              })
+            )
           ))
           await userEvent.click(screen.getByText('Email'))
 
@@ -313,15 +478,17 @@ describe('nanoviews', () => {
         })
 
         it('should be heard and not seen in a VisuallyHidden', () => {
-          render(FormField({
-            id: 'search'
-          })(
-            VisuallyHidden({
-              as: FormLabel
-            })('Search'),
-            FormControl({
-              as: TextInput
-            })
+          render(Form()(
+            FormField({
+              id: 'search'
+            })(
+              VisuallyHidden({
+                as: FormLabel
+              })('Search'),
+              FormControl({
+                as: TextInput
+              })
+            )
           ))
 
           expect(screen.getByRole('textbox', {
@@ -376,20 +543,39 @@ describe('nanoviews', () => {
         })
 
         it('should add its own description after that of the field', () => {
-          render(FormField({
-            id: 'password'
-          })(
-            FormControl({
-              as: TextInput,
-              'aria-describedby': 'rules'
-            }),
-            div({
-              id: 'rules'
-            })('8 characters'),
-            FormHint()('Not an old one')
+          render(Form()(
+            FormField({
+              id: 'password'
+            })(
+              FormControl({
+                as: TextInput,
+                'aria-describedby': 'rules'
+              }),
+              div({
+                id: 'rules'
+              })('8 characters'),
+              FormHint()('Not an old one')
+            )
           ))
 
           expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Not an old one 8 characters')
+        })
+
+        it('should be as valid as it says itself', () => {
+          render(Form()(
+            FormFieldset({
+              id: 'terms',
+              invalid: true
+            })(
+              FormControl({
+                as: Checkbox,
+                'aria-label': 'News, if you like',
+                'aria-invalid': false
+              })
+            )
+          ))
+
+          expect(screen.getByRole('checkbox')).not.toBeInvalid()
         })
 
         it('should take only a control that can be busy', () => {
@@ -435,15 +621,17 @@ describe('nanoviews', () => {
         })
 
         it('should take neither the id nor the description of a field', () => {
-          render(FormField({
-            id: 'city'
-          })(
-            FormControl({
-              as: TextInput
-            }),
-            FormButton({
-              as: Button
-            })('Clear')
+          render(Form()(
+            FormField({
+              id: 'city'
+            })(
+              FormControl({
+                as: TextInput
+              }),
+              FormButton({
+                as: Button
+              })('Clear')
+            )
           ))
 
           expect(screen.getByRole('button')).not.toHaveAttribute('id')
@@ -478,18 +666,20 @@ describe('nanoviews', () => {
         it('should take no place in the layout while it is empty', () => {
           const $message = signal('')
 
-          render(FormField({
-            style: {
-              display: 'grid',
-              gap: '10px'
-            },
-            id: 'email',
-            'data-testid': 'field'
-          })(
-            FormControl({
-              as: TextInput
-            }),
-            FormMessage()($message)
+          render(Form()(
+            FormField({
+              style: {
+                display: 'grid',
+                gap: '10px'
+              },
+              id: 'email',
+              'data-testid': 'field'
+            })(
+              FormControl({
+                as: TextInput
+              }),
+              FormMessage()($message)
+            )
           ))
 
           const field = screen.getByTestId('field')

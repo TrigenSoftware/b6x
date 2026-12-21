@@ -70,24 +70,23 @@ For React there are also [hooks](https://github.com/TrigenSoftware/b6x/tree/main
 
 ### Form
 
-A `FormField` joins one control to its words by its `id`, and a `FormFieldset` does it for a few controls that answer one question. `FormControl` renders the control given in `as`, and `FormButton` the button:
+A `FormField` joins one control to its words, and a `FormFieldset` does it for a few controls that answer one question. `FormControl` renders the control given in `as`, and `FormButton` the button:
 
 ```tsx
 <Form
   busy={saving}
   onSubmit={onSubmit}
 >
-  <FormField id='email'>
+  <FormField invalid={Boolean(error)}>
     <FormLabel>Email</FormLabel>
     <FormControl
       as={TextInput}
       type='email'
-      aria-invalid={Boolean(error)}
     />
     <FormHint>Only to sign in</FormHint>
     <FormMessage>{error}</FormMessage>
   </FormField>
-  <FormFieldset id='letters'>
+  <FormFieldset>
     <legend>Letters</legend>
     <label><FormControl as={Checkbox}/> News</label>
     <FormMessage/>
@@ -104,11 +103,13 @@ A `FormField` joins one control to its words by its `id`, and a `FormFieldset` d
 ```
 
 - Only `FormControl` and `FormButton` are busy with the form. A button that stays live, such as Cancel, is a plain `Button`.
-- The `id` of a `FormField` is that of its control, so it has one `FormControl`. Another control beside it, such as the code of a country, is a plain one with a name of its own.
+- The parts find each other by the `id` of their field or fieldset, which makes one when it is given none. That of a `FormField` is the id of its control, so it has one `FormControl`. Another control beside it, such as the code of a country, is a plain one with a name of its own.
 - Render `FormMessage` without a message too: it is announced as it comes when its place is in the page before it. Empty, it takes no room.
 - A part stands anywhere in its field, in an `InputGroup` too. A button there that changes the field, such as Clear, is a `FormButton`.
 - More words for a control, such as the rules of a password, go in its own `aria-describedby`, and are read after the hint and the message.
-- The base checks no value. `aria-invalid` is the application's, or comes from its form library, and it is what a stylesheet marks a field by: `.field:has([aria-invalid=true])`.
+- The base checks no value: `invalid` of a `FormField` or a `FormFieldset` comes from the application or its form library, and makes each control in it `aria-invalid`, by which a stylesheet marks the field: `.field:has([aria-invalid=true])`. A control's own `aria-invalid` wins, such as `false` on a choice that the message is not about.
+- Say `invalid={false}` too, while nothing is wrong: left to itself, Chrome tells a screen reader that an empty `required` select, checkbox or radio is invalid before anyone has touched it.
+- A `FormField` in a `FormFieldset` adds to it: its control is described by the field, and then by the fieldset, and is invalid as the fieldset is, unless the field has an `invalid` of its own.
 
 ### Dialog
 

@@ -2,7 +2,11 @@ import type {
   Meta,
   StoryObj
 } from '@nanoviews/storybook-vite'
-import { signal } from 'nanoviews/store'
+import {
+  computed,
+  not,
+  signal
+} from 'nanoviews/store'
 import { fn } from 'storybook/test'
 import {
   label,
@@ -90,19 +94,19 @@ export const Busy: Story = {
   }
 }
 
-/** The message is read with the field, after its hint. What marks the field is its own `aria-invalid` */
+/** `invalid` marks the control, and the message is read with it, after the hint */
 export const Invalid: Story = {
   render: props => (
     Form(props)(
       FormField({
-        id: 'email'
+        id: 'email',
+        invalid: true
       })(
         FormLabel()('Email'),
         FormControl({
           as: TextInput,
           type: 'email',
-          defaultValue: 'anna',
-          'aria-invalid': true
+          defaultValue: 'anna'
         }),
         FormHint()('Only to sign in'),
         FormMessage()('An email has an @ in it')
@@ -116,11 +120,13 @@ export const Fieldset: Story = {
   render: (props) => {
     const $plants = signal(false)
     const $news = signal(false)
+    const $invalid = computed(() => !$plants() && !$news())
 
     return (
       Form(props)(
         FormFieldset({
-          id: 'letters'
+          id: 'letters',
+          invalid: $invalid
         })(
           legend()('Letters'),
           FormHint()('Once a week at most'),
@@ -139,7 +145,7 @@ export const Fieldset: Story = {
             ' News'
           ),
           FormMessage()(
-            if_(() => !$plants() && !$news())(() => 'Choose one at least')
+            if_($invalid)(() => 'Choose one at least')
           )
         )
       )
@@ -147,16 +153,50 @@ export const Fieldset: Story = {
   }
 }
 
+/** A question of a few fields: each input is read with the hint and the message of its fieldset too */
+export const FieldsInFieldset: Story = {
+  render: props => (
+    Form(props)(
+      FormFieldset({
+        id: 'name',
+        invalid: true
+      })(
+        legend()('Name'),
+        FormHint()('As in the passport'),
+        FormField({
+          id: 'first'
+        })(
+          FormLabel()('First name'),
+          FormControl({
+            as: TextInput
+          })
+        ),
+        FormField({
+          id: 'last'
+        })(
+          FormLabel()('Last name'),
+          FormControl({
+            as: TextInput
+          })
+        ),
+        FormMessage()('Fill in both')
+      )
+    )
+  )
+}
+
 /** A press on Clear leaves the field in focus, so it is not checked as if it were left */
 export const WithInputGroup: Story = {
   render: (props) => {
     const $field = signal<HTMLInputElement | null>(null)
     const $city = signal('Lisbon')
+    const $invalid = not($city)
 
     return (
       Form(props)(
         FormField({
-          id: 'city'
+          id: 'city',
+          invalid: $invalid
         })(
           FormLabel()('City'),
           InputGroup({
@@ -183,7 +223,7 @@ export const WithInputGroup: Story = {
             })
           ),
           FormMessage()(
-            if_(() => !$city())(() => 'Where is the garden?')
+            if_($invalid)(() => 'Where is the garden?')
           )
         )
       )

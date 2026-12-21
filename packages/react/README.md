@@ -74,6 +74,17 @@ const [size, setSize, getSizeProps] = useRadioState<'S' | 'M'>('S')
 | `useCheckboxState` | Whether a `Checkbox` is ticked. |
 | `useRadioState` | The chosen value of a group of `Radio`. In place of the props it gives a function that makes them for the radio of a value. |
 
+A component of your own that wires its parts by an id, such as a field and its hint, takes it from `useId`. Unlike the one of React, it takes the `id` of the consumer and gives it back, and makes one only where there is none:
+
+```tsx
+import { useId } from '@b6x/react/hooks'
+
+function Tooltip({ id, children }: TooltipProps) {
+  const tooltipId = useId(id)
+  // …
+}
+```
+
 ## Styles
 
 The bundler must support CSS Modules, see [Styles](https://github.com/TrigenSoftware/b6x#styles).

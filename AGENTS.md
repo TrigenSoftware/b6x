@@ -70,6 +70,8 @@ An import names what it takes: no entry gathers the components.
 - The root of a control is the control itself, with no label or wrapper around it: the class, the props and `ref` go to it. What lies over it, such as an icon in a field, is a component of its own, `InputGroup`, which takes the place of the control in a line and in a layout.
 - `busy` means the same in every control: it keeps focus and its Tab stop, renders `aria-disabled` and refuses what would change it. A button, a checkbox and a radio refuse the press. A text field is read-only. A select, which cannot be, refuses the press and the keys that would change it or open its list. Neither of the two lets a handler hear of a value the browser still writes.
 - What takes something from the form round it says so by its name: `FormControl` and `FormButton` hand `busy` to what they render, and a plain control or button knows nothing of a form.
+- What is wrong with a field is said once, on its root: `invalid` of a `FormField` or a `FormFieldset` makes each `FormControl` in it `aria-invalid`, one in a field of the fieldset too, unless that field or the control says otherwise itself. `false` is rendered as it is said, since the browser has a guess of its own where nothing is.
+- A part of a form always stands in a `Form`, and in Nanoviews it reads the context with a plain `inject`. `getContext` is never used, and no component is written for the case of no context.
 - No part tells its root that it is there. The ids flow from the root, and an `aria-describedby` names a part whether it is in the page or not, since the browser passes over an id of nothing.
 - In React a component that is polymorphic and may stand in the `as` of another has a last overload that is not generic, as `Button` does: it is the one its props are read from.
 - A state in the hands of the owner is as the owner says: a dialog that the browser closes while its `open` stays `true` opens again.
@@ -85,7 +87,9 @@ An import names what it takes: no entry gathers the components.
 
 ## Hooks
 
-- Only React has them. What a hook does for React, a signal does in Nanoviews: one in `value` or `checked` holds the state of a control.
+- Only React exports them. What a hook does for React, a signal does in Nanoviews: one in `value` or `checked` holds the state of a control.
+- Inside a component Nanoviews has them too: a function that injects or opens an effect, and so is called only in the body of a component, is named `use*`, as its twin in React is.
 - A hook of a state is named by the kind of the value, not by the component: `useTextState` serves an input, a text area and a select. The names pair with the fields of nano_kit forms, `useTextField` and `useTextState`.
 - It returns what `useState` does, then the props of the control: `[value, setValue, props]`. A group of controls has one state, and a function in place of the props: `getProps(value)`.
 - The props are the native ones, and only those the state needs.
+- A component that wires its parts by an id lets its consumer leave the `id` out: `useId(id)`, from `hooks` in React and from Nanoviews itself, gives the one it has, or makes one.

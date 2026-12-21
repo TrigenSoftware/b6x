@@ -14,12 +14,12 @@ describe('common', () => {
     describe('Form', () => {
       describe('form', () => {
         describe('getDescribedBy', () => {
-          it('should name the hint, the message and what the application adds, in this order', () => {
-            expect(getDescribedBy('email', 'rules')).toBe(`${getHintId('email')} ${getMessageId('email')} rules`)
+          it('should name the hint, the message and what else describes the control, in this order', () => {
+            expect(getDescribedBy('email', 'letters', 'rules')).toBe(`${getHintId('email')} ${getMessageId('email')} letters rules`)
           })
 
-          it('should name only what the application adds outside of a field', () => {
-            expect(getDescribedBy(undefined, 'rules')).toBe('rules')
+          it('should name only what else describes the control outside of a field', () => {
+            expect(getDescribedBy(undefined, undefined, 'rules')).toBe('rules')
           })
 
           it('should leave the attribute out when there is nothing to name', () => {

@@ -85,17 +85,19 @@ export const Busy: Story = {
   }
 }
 
-/** The message is read with the field, after its hint. What marks the field is its own `aria-invalid` */
+/** `invalid` marks the control, and the message is read with it, after the hint */
 export const Invalid: Story = {
   render: props => (
     <Form {...props}>
-      <FormField id='email'>
+      <FormField
+        id='email'
+        invalid
+      >
         <FormLabel>Email</FormLabel>
         <FormControl
           as={TextInput}
           type='email'
           defaultValue='anna'
-          aria-invalid
         />
         <FormHint>Only to sign in</FormHint>
         <FormMessage>An email has an @ in it</FormMessage>
@@ -112,7 +114,10 @@ export const Fieldset: Story = {
 
     return (
       <Form {...props}>
-        <FormFieldset id='letters'>
+        <FormFieldset
+          id='letters'
+          invalid={!plants && !news}
+        >
           <legend>Letters</legend>
           <FormHint>Once a week at most</FormHint>
           <label>
@@ -140,6 +145,30 @@ export const Fieldset: Story = {
   }
 }
 
+/** A question of a few fields: each input is read with the hint and the message of its fieldset too */
+export const FieldsInFieldset: Story = {
+  render: props => (
+    <Form {...props}>
+      <FormFieldset
+        id='name'
+        invalid
+      >
+        <legend>Name</legend>
+        <FormHint>As in the passport</FormHint>
+        <FormField id='first'>
+          <FormLabel>First name</FormLabel>
+          <FormControl as={TextInput}/>
+        </FormField>
+        <FormField id='last'>
+          <FormLabel>Last name</FormLabel>
+          <FormControl as={TextInput}/>
+        </FormField>
+        <FormMessage>Fill in both</FormMessage>
+      </FormFieldset>
+    </Form>
+  )
+}
+
 /** A press on Clear leaves the field in focus, so it is not checked as if it were left */
 export const WithInputGroup: Story = {
   render: function Render(props) {
@@ -148,7 +177,10 @@ export const WithInputGroup: Story = {
 
     return (
       <Form {...props}>
-        <FormField id='city'>
+        <FormField
+          id='city'
+          invalid={!city}
+        >
           <FormLabel>City</FormLabel>
           <InputGroup
             end={city && (

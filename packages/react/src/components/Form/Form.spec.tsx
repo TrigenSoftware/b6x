@@ -132,6 +132,30 @@ describe('react', () => {
           expect(control).toHaveAccessibleDescription('Only to sign in No such email')
         })
 
+        it('should name and describe its control without an id', () => {
+          render(
+            <>
+              <FormField>
+                <FormLabel>Email</FormLabel>
+                <FormControl as={TextInput}/>
+                <FormHint>Only to sign in</FormHint>
+              </FormField>
+              <FormField>
+                <FormLabel>Phone</FormLabel>
+                <FormControl as={TextInput}/>
+                <FormHint>Only for the courier</FormHint>
+              </FormField>
+            </>
+          )
+
+          expect(screen.getByRole('textbox', {
+            name: 'Email'
+          })).toHaveAccessibleDescription('Only to sign in')
+          expect(screen.getByRole('textbox', {
+            name: 'Phone'
+          })).toHaveAccessibleDescription('Only for the courier')
+        })
+
         it('should leave the control with no description without a hint and a message', () => {
           render(
             <FormField id='email'>
@@ -141,6 +165,35 @@ describe('react', () => {
           )
 
           expect(screen.getByRole('textbox')).not.toHaveAccessibleDescription()
+        })
+
+        it('should make its control invalid while it is', () => {
+          const renderField = (invalid: boolean) => (
+            <FormField
+              id='email'
+              invalid={invalid}
+            >
+              <FormControl as={TextInput}/>
+            </FormField>
+          )
+          const { rerender } = render(renderField(false))
+          const control = screen.getByRole('textbox')
+
+          expect(control).toHaveAttribute('aria-invalid', 'false')
+
+          rerender(renderField(true))
+
+          expect(control).toHaveAttribute('aria-invalid', 'true')
+        })
+
+        it('should leave it to the browser whether its control is invalid when it does not say', () => {
+          render(
+            <FormField id='email'>
+              <FormControl as={TextInput}/>
+            </FormField>
+          )
+
+          expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-invalid')
         })
 
         it('should wire a control inside an InputGroup', () => {
@@ -208,21 +261,96 @@ describe('react', () => {
           expect(news).toHaveAccessibleDescription('Once a week Choose one')
         })
 
-        it('should leave the control of a field in it to the field', () => {
+        it('should describe its controls without an id', () => {
           render(
-            <FormFieldset id='letters'>
+            <FormFieldset>
+              <legend>Letters</legend>
               <FormHint>Once a week</FormHint>
-              <FormField id='email'>
+              <FormControl as={Checkbox}/>
+              <FormField>
                 <FormControl as={TextInput}/>
-                <FormHint>Only for letters</FormHint>
+                <FormHint>Only for the letters</FormHint>
               </FormField>
+            </FormFieldset>
+          )
+
+          expect(screen.getByRole('checkbox')).toHaveAccessibleDescription('Once a week')
+          expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Only for the letters Once a week')
+        })
+
+        it('should make each of its controls invalid while it is', () => {
+          render(
+            <FormFieldset
+              id='letters'
+              invalid
+            >
+              <FormControl
+                as={Checkbox}
+                aria-label='Plants'
+              />
+              <FormControl
+                as={Checkbox}
+                aria-label='News'
+              />
+            </FormFieldset>
+          )
+
+          const [plants, news] = screen.getAllByRole('checkbox')
+
+          expect(plants).toBeInvalid()
+          expect(news).toBeInvalid()
+        })
+
+        it('should describe the control of a field in it after the field does', () => {
+          render(
+            <FormFieldset id='passport'>
+              <FormHint>As in the passport</FormHint>
+              <FormFieldset id='name'>
+                <FormField id='first'>
+                  <FormControl
+                    as={TextInput}
+                    aria-describedby='rules'
+                  />
+                  <FormHint>Without a patronymic</FormHint>
+                </FormField>
+                <FormMessage>Fill in both</FormMessage>
+              </FormFieldset>
+              <div id='rules'>In Latin letters</div>
             </FormFieldset>
           )
 
           const control = screen.getByRole('textbox')
 
-          expect(control.id).toBe('email')
-          expect(control).toHaveAccessibleDescription('Only for letters')
+          expect(control.id).toBe('first')
+          expect(control).toHaveAccessibleDescription('Without a patronymic Fill in both As in the passport In Latin letters')
+        })
+
+        it('should make the control of a field in it invalid, unless the field says otherwise', () => {
+          render(
+            <FormFieldset
+              id='name'
+              invalid
+            >
+              <FormField id='first'>
+                <FormControl
+                  as={TextInput}
+                  aria-label='First'
+                />
+              </FormField>
+              <FormField
+                id='last'
+                invalid={false}
+              >
+                <FormControl
+                  as={TextInput}
+                  aria-label='Last'
+                />
+              </FormField>
+            </FormFieldset>
+          )
+
+          expect(screen.getByLabelText('First')).toBeInvalid()
+          expect(screen.getByLabelText('Last')).not.toBeInvalid()
         })
 
         it('should be no wider than its container', () => {
@@ -353,6 +481,23 @@ describe('react', () => {
           )
 
           expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Not an old one 8 characters')
+        })
+
+        it('should be as valid as it says itself', () => {
+          render(
+            <FormFieldset
+              id='terms'
+              invalid
+            >
+              <FormControl
+                as={Checkbox}
+                aria-label='News, if you like'
+                aria-invalid={false}
+              />
+            </FormFieldset>
+          )
+
+          expect(screen.getByRole('checkbox')).not.toBeInvalid()
         })
 
         it('should take only a control that can be busy', () => {

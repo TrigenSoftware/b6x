@@ -89,7 +89,7 @@ export default [
     name: 'Form',
     path: 'dist/components/Form/index.js',
     import: '*',
-    limit: '700 B',
+    limit: '800 B',
     modifyRolldownConfig
   },
   {

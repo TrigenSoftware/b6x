@@ -12,6 +12,7 @@ import {
   getMessageId
 } from '@b6x/common/components/Form'
 import styles from '@b6x/common/components/Form/Form.module.css'
+import { useId } from '../../hooks/index.ts'
 import { onBusy } from '../../shared/busy.ts'
 
 interface FormFieldState {
@@ -23,6 +24,11 @@ interface FormFieldState {
    * The id of the control. A fieldset has many, so it gives none.
    */
   controlId?: string
+  /**
+   * The ids of what describes the fieldset it is in, and so its controls too.
+   */
+  describedBy?: string
+  invalid?: boolean
 }
 
 /**
@@ -41,6 +47,22 @@ interface AnyControlProps extends Omit<ComponentPropsWithRef<'input'>, 'ref'> {
 
 const FormBusyContext = /* @__PURE__ */ createContext<boolean | undefined>(undefined)
 const FormFieldContext = /* @__PURE__ */ createContext<FormFieldState>({})
+
+/**
+ * The state of a field or a fieldset, which adds to that of the fieldset round it.
+ * @param id - Its id, made when it has none.
+ * @param invalid - Its own word on whether it is invalid.
+ * @returns The state for its parts.
+ */
+function useFieldState(id: string | undefined, invalid: boolean | undefined): FormFieldState {
+  const outer = use(FormFieldContext)
+
+  return {
+    id: useId(id),
+    describedBy: getDescribedBy(outer.id, outer.describedBy),
+    invalid: invalid ?? outer.invalid
+  }
+}
 
 export interface FormProps extends ComponentPropsWithRef<'form'> {
   /**
@@ -74,8 +96,16 @@ export function Form({
 export interface FormFieldProps extends ComponentPropsWithRef<'div'> {
   /**
    * The id of its control, not of the field itself. Those of its hint and its message derive from it.
+   * Left out, it is made.
    */
-  id: string
+  id?: string
+  /**
+   * What is in it is wrong, and its `FormMessage` says why: its control is `aria-invalid`. Say `false`
+   * while nothing is: left to itself, Chrome tells a screen reader that an empty `required` select,
+   * checkbox or radio is invalid before anyone has touched it. Without either it is as the fieldset
+   * round it.
+   */
+  invalid?: boolean
 }
 
 /**
@@ -84,15 +114,18 @@ export interface FormFieldProps extends ComponentPropsWithRef<'div'> {
  */
 export function FormField({
   id,
+  invalid,
   children,
   ...props
 }: FormFieldProps) {
+  const state = useFieldState(id, invalid)
+
   return (
     <div {...props}>
       <FormFieldContext
         value={{
-          id,
-          controlId: id
+          ...state,
+          controlId: state.id
         }}
       >
         {children}
@@ -103,33 +136,38 @@ export function FormField({
 
 export interface FormFieldsetProps extends ComponentPropsWithRef<'fieldset'> {
   /**
-   * The ids of its hint and its message derive from it.
+   * The ids of its hint and its message derive from it. Left out, it is made.
    */
-  id: string
+  id?: string
+  /**
+   * The answer is wrong, and its `FormMessage` says why: each of its controls is `aria-invalid`. Say
+   * `false` while it is not, as in a `FormField`.
+   */
+  invalid?: boolean
 }
 
 /**
  * Controls of a form that answer one question, such as a group of radios, under a `<legend>`. Each of
  * them is described by the `FormHint` and the `FormMessage` of the fieldset, since some screen readers
- * leave the description of a group unread.
+ * leave the description of a group unread. One in a `FormField` of its own is described by the field
+ * first, and then by the fieldset.
  */
 export function FormFieldset({
   className,
   id,
+  invalid,
   children,
   ...props
 }: FormFieldsetProps) {
+  const state = useFieldState(id, invalid)
+
   return (
     <fieldset
       className={clsx(styles.fieldset, className)}
-      id={id}
+      id={state.id}
       {...props}
     >
-      <FormFieldContext
-        value={{
-          id
-        }}
-      >
+      <FormFieldContext value={state}>
         {children}
       </FormFieldContext>
     </fieldset>
@@ -169,7 +207,8 @@ export type FormControlProps<T extends ElementType> = FormAsProps<T>
  * A control of a form, the one given in `as`. It is busy while the form is, or by its own `busy`. In
  * a `FormField` it takes the id that the label points at, and there it is the only one. In a field
  * and in a `FormFieldset` it is described by the hint and the message, and then by its own
- * `aria-describedby`.
+ * `aria-describedby`. It is invalid while they are, unless its own `aria-invalid` says otherwise, such
+ * as that of a choice which the message of the fieldset is not about.
  */
 export function FormControl<T extends ElementType>(props: FormControlProps<T>): JSX.Element
 
@@ -178,6 +217,7 @@ export function FormControl({
   id,
   busy,
   'aria-describedby': describedBy,
+  'aria-invalid': invalid,
   children,
   ...props
 }: AnyControlProps) {
@@ -189,7 +229,8 @@ export function FormControl({
       {...props}
       id={field.controlId ?? id}
       busy={formBusy || busy}
-      aria-describedby={getDescribedBy(field.id, describedBy)}
+      aria-describedby={getDescribedBy(field.id, field.describedBy, describedBy)}
+      aria-invalid={invalid ?? field.invalid}
     >
       {children}
     </Component>
