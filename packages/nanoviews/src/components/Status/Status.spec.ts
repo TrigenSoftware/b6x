@@ -70,11 +70,11 @@ describe('nanoviews', () => {
       })
 
       it('should leave no timer behind when it goes away early', () => {
-        const { destroy } = render(Status()('Saving…'))
+        const { unmount } = render(Status()('Saving…'))
 
         expect(vi.getTimerCount()).toBe(1)
 
-        destroy()
+        unmount()
         expect(vi.getTimerCount()).toBe(0)
       })
 

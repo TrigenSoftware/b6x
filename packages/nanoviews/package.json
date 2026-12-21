@@ -75,22 +75,22 @@
     "storybook": "storybook dev -p 6006 --no-open"
   },
   "peerDependencies": {
-    "nanoviews": ">=1.2.2"
+    "nanoviews": ">=2.0.0"
   },
   "dependencies": {
     "@b6x/common": "workspace:^"
   },
   "devDependencies": {
-    "@nanoviews/storybook": "^1.0.0",
-    "@nanoviews/storybook-vite": "^1.0.0",
-    "@nanoviews/testing-library": "^1.2.0",
+    "@nanoviews/storybook": "^2.0.0",
+    "@nanoviews/storybook-vite": "^2.0.0",
+    "@nanoviews/testing-library": "^2.0.0",
     "@size-limit/preset-small-lib": "catalog:",
     "@testing-library/dom": "catalog:",
     "@testing-library/jest-dom": "catalog:",
     "@vitest/browser": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "nanoviews": "^1.2.2",
+    "nanoviews": "^2.0.0",
     "playwright": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

@@ -86,13 +86,14 @@ export const Popover = /* @__PURE__ */ component$(({
     div({
       class: [styles.root, className],
       ...props,
-      ref(target) {
-        if (target) {
-          element = target
-        }
-
-        ref?.(target)
-      },
+      ref: [
+        (target) => {
+          if (target) {
+            element = target
+          }
+        },
+        ref
+      ],
       popover: 'manual',
       onToggle(event) {
         onToggle?.(event)

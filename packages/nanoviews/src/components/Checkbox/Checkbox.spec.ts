@@ -79,14 +79,14 @@ describe('nanoviews', () => {
 
       it('should give its element to ref', () => {
         const $ref = signal<HTMLInputElement | null>(null)
-        const { destroy } = render(Checkbox({
+        const { unmount } = render(Checkbox({
           ref: $ref,
           'aria-label': 'Accept'
         }))
 
         expect($ref()).toBe(screen.getByRole('checkbox'))
 
-        destroy()
+        unmount()
 
         expect($ref()).toBeNull()
       })

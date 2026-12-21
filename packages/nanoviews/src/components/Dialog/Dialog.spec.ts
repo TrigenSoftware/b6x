@@ -446,7 +446,7 @@ describe('nanoviews', () => {
 
       it('should give its element to ref', () => {
         const $dialog = signal<HTMLDialogElement | null>(null)
-        const { destroy } = render(Dialog({
+        const { unmount } = render(Dialog({
           ref: $dialog,
           'aria-label': 'Plant',
           open: true
@@ -454,7 +454,7 @@ describe('nanoviews', () => {
 
         expect($dialog()).toBe(screen.getByRole('dialog'))
 
-        destroy()
+        unmount()
 
         expect($dialog()).toBeNull()
       })

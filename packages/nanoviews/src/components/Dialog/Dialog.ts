@@ -92,13 +92,14 @@ export const Dialog = /* @__PURE__ */ component$(({
     dialog({
       class: [styles.root, className],
       ...props,
-      ref(target) {
-        if (target) {
-          element = target
-        }
-
-        ref?.(target)
-      },
+      ref: [
+        (target) => {
+          if (target) {
+            element = target
+          }
+        },
+        ref
+      ],
       closedBy: () => (isRefused() ? 'none' : undefined),
       onCancel(event) {
         cancelDialog(element, event, isRefused(), onCancel)
