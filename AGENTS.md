@@ -12,6 +12,14 @@ b6x is a set of base UI components that applications build their own kits on. A 
 | `@b6x/react` | The components for React |
 | `@b6x/nanoviews` | The same components for Nanoviews |
 
+## Nanoviews is ours
+
+Nanoviews is no constant: its authors and maintainers are those of b6x. It is young and not polished yet, so expect to meet its rough edges, and suspect it as readily as your own code. Where something in it is plainly awkward, wrong or missing, such as a type that has to be cast or a behavior that has to be worked round:
+
+- say so at once, with the case and what it costs here;
+- propose the fix in Nanoviews itself, and wait for its release where the component needs it;
+- write no workaround in b6x, not even a small one, and do not pass over it in silence because one was easy.
+
 ## What is base
 
 The test: would every application write it again, whatever its design? Then it is base. Would a designer change it? Then it is the application's.
