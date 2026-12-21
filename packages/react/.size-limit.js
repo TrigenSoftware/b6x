@@ -65,6 +65,13 @@ export default [
     modifyRolldownConfig
   },
   {
+    name: 'PasswordGroup',
+    path: 'dist/components/PasswordGroup/index.js',
+    import: '*',
+    limit: '1.4 kB',
+    modifyRolldownConfig
+  },
+  {
     name: 'VisuallyHidden',
     path: 'dist/components/VisuallyHidden/index.js',
     import: '*',

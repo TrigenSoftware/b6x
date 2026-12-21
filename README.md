@@ -50,6 +50,7 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 | `TextArea` | Lines of text. While `busy` it is read-only and keeps focus. |
 | `Select` | One option of a list that a press opens: the native `<select>`. While `busy` it keeps focus and refuses a press and the keys that would change it or open its list. |
 | `InputGroup` | A control with something laid over its edges, in `start` and `end`: a press on an icon lands in the control, and a button takes its own and leaves focus in the control. |
+| `PasswordGroup` | A password that its toggle shows and hides, with `PasswordInput` and `PasswordToggle` in it. A press of the toggle is announced and leaves focus in the input, and the password hides again as its form is submitted. |
 | `Checkbox` | A checkbox, which may be mixed, with `Indeterminate` in `checked`: React imports it from the entry of the component, Nanoviews from `nanoviews`. While `busy` it keeps focus and refuses a press. |
 | `Radio` | A radio of the group its `name` makes. While `busy` it keeps focus and refuses a press. |
 | `VisuallyHidden` | Words for assistive technologies alone, or with `as` a label or a heading that is heard and not seen. With `inline` they go on from the visible words before them: "Next" and ", 2 plants". |
@@ -110,6 +111,42 @@ A `FormField` joins one control to its words, and a `FormFieldset` does it for a
 - The base checks no value: `invalid` of a `FormField` or a `FormFieldset` comes from the application or its form library, and makes each control in it `aria-invalid`, by which a stylesheet marks the field: `.field:has([aria-invalid=true])`. A control's own `aria-invalid` wins, such as `false` on a choice that the message is not about.
 - Say `invalid={false}` too, while nothing is wrong: left to itself, Chrome tells a screen reader that an empty `required` select, checkbox or radio is invalid before anyone has touched it.
 - A `FormField` in a `FormFieldset` adds to it: its control is described by the field, and then by the fieldset, and is invalid as the fieldset is, unless the field has an `invalid` of its own.
+
+### PasswordGroup
+
+The group takes what is about it as a whole, as from a `FormControl`, and its input takes the rest:
+
+```tsx
+<FormField invalid={Boolean(error)}>
+  <FormLabel>Password</FormLabel>
+  <FormControl
+    as={PasswordGroup}
+    shownLabel='Your password is visible'
+    hiddenLabel='Your password is hidden'
+    toggle={(
+      <PasswordToggle
+        showText='Show'
+        hideText='Hide'
+        showLabel='Show password'
+        hideLabel='Hide password'
+      />
+    )}
+    onBlur={onCheck}
+  >
+    <PasswordInput
+      name='password'
+      autoComplete='current-password'
+      value={password}
+      onChange={onChange}
+    />
+  </FormControl>
+  <FormMessage>{error}</FormMessage>
+</FormField>
+```
+
+- The room for the toggle is a padding of the input, as in an `InputGroup`.
+- `onBlur` of the group is called as focus leaves it, and not as it goes from the input to the toggle.
+- Where a page has two passwords, their toggles have names of their own: "Show current password", "Show new password".
 
 ### Dialog
 
