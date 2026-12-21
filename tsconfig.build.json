@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "${configDir}/src",
+    "outDir": "${configDir}/dist",
+    "types": [
+      "vite/client"
+    ]
+  },
+  "include": [
+    "${configDir}/src"
+  ],
+  "exclude": [
+    "${configDir}/**/*.mock.ts",
+    "${configDir}/**/*.mock.tsx",
+    "${configDir}/**/*.spec.ts",
+    "${configDir}/**/*.spec.tsx",
+    "${configDir}/**/*.stories.ts",
+    "${configDir}/**/*.stories.tsx"
+  ]
+}

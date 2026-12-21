@@ -15,12 +15,12 @@
     "rewriteRelativeImportExtensions": true,
     "resolveJsonModule": true,
     /* Emit */
+    "outDir": "./node_modules/.cache/tsc",
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
     "inlineSources": true,
     /* Interop Constraints */
-    "allowSyntheticDefaultImports": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     /* Language and Environment */
@@ -31,5 +31,11 @@
     "target": "ESNext",
     /* Completeness */
     "skipLibCheck": true
-  }
+  },
+  "files": [],
+  "references": [
+    { "path": "./packages/common" },
+    { "path": "./packages/nanoviews" },
+    { "path": "./packages/react" }
+  ]
 }

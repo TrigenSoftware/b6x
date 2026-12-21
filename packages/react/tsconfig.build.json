@@ -1,22 +1,6 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "../../tsconfig.build.json",
   "compilerOptions": {
-    "rootDir": "./src",
-    "outDir": "dist",
-    "jsx": "react-jsx",
-    "types": [
-      "vite/client"
-    ]
-  },
-  "include": [
-    "src"
-  ],
-  "exclude": [
-    "**/*.mock.ts",
-    "**/*.mock.tsx",
-    "**/*.spec.ts",
-    "**/*.spec.tsx",
-    "**/*.stories.ts",
-    "**/*.stories.tsx"
-  ]
+    "jsx": "react-jsx"
+  }
 }
