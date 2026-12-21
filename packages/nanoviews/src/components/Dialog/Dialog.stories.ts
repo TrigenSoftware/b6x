@@ -8,14 +8,19 @@ import {
   signal
 } from 'nanoviews/store'
 import {
+  effect$,
+  fieldset,
   form,
   fragment,
   h2,
   label,
+  legend,
   p,
-  style
+  style,
+  if_
 } from 'nanoviews'
 import { Button } from '../Button/index.ts'
+import { Radio } from '../Radio/index.ts'
 import { TextInput } from '../TextInput/index.ts'
 import { Dialog } from './Dialog.ts'
 
@@ -275,6 +280,84 @@ export const Busy: Story = {
       })('Adding…')
     )
   )
+}
+
+/** What it starts with is on its way: focus waits for it on the dialog, then goes to the checked radio */
+export const Loading: Story = {
+  render: ({ onClose }) => {
+    const $open = signal(true)
+    const $loaded = signal(false)
+
+    // The answer of a request made as it opens
+    effect$(() => {
+      const timer = $open() ? setTimeout(() => $loaded(true), 1000) : undefined
+
+      return () => clearTimeout(timer)
+    })
+
+    return (
+      fragment(
+        Button({
+          'aria-haspopup': 'dialog',
+          onClick() {
+            $open(true)
+          }
+        })(
+          'Move'
+        ),
+        Dialog({
+          open: $open,
+          onClose() {
+            onClose()
+            $open(false)
+            $loaded(false)
+          },
+          'aria-labelledby': 'move-title'
+        })(
+          h2({
+            id: 'move-title'
+          })('Move basil'),
+          if_($loaded)(
+            () => fieldset()(
+              legend()('Room'),
+              ...['Kitchen', 'Balcony'].map(room => (
+                label()(
+                  Radio({
+                    name: 'room',
+                    value: room,
+                    defaultChecked: room === 'Balcony'
+                  }),
+                  room
+                )
+              ))
+            ),
+            () => p({
+              'aria-busy': true
+            })('Loading the rooms…')
+          ),
+          p()(
+            label({
+              for: 'move-note'
+            })('Note'),
+            ' ',
+            TextInput({
+              id: 'move-note'
+            })
+          ),
+          Button({
+            onClick() {
+              $open(false)
+            }
+          })('Save')
+        )
+      )
+    )
+  },
+  parameters: {
+    controls: {
+      exclude: ['closedBy', 'open']
+    }
+  }
 }
 
 /** Both close at once, and focus goes back to the page, past the button that went with the first */

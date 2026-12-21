@@ -40,7 +40,7 @@ The test: would every application write it again, whatever its design? Then it i
 - what fills a slot, the gaps round it, the padding a control keeps for what lies over it, and any wrapper of the children: the base renders them as they come;
 - the look of a state. The base renders `disabled`, `aria-disabled`, `aria-pressed` or `aria-expanded`, and the application draws them.
 
-What the browser gives is kept until the component brings something better: the focus ring stays where it is, and so does the native look of a field or a checkbox. `appearance: none` goes with the mark that takes its place, and both are the application's.
+What the browser gives is kept until the component brings something better: the focus ring stays where it is, and so does the native look of a field or a checkbox. Only the ring round a dialog itself is taken off: focus starts there, and it is not a control. `appearance: none` goes with the mark that takes its place, and both are the application's.
 
 When a component moves here from an application, what stays behind is as much a decision as what moves:
 

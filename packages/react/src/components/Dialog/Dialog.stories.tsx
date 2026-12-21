@@ -4,10 +4,12 @@ import type {
 } from '@storybook/react-vite'
 import {
   type SubmitEvent,
+  useEffect,
   useState
 } from 'react'
 import { fn } from 'storybook/test'
 import { Button } from '../Button/index.ts'
+import { Radio } from '../Radio/index.ts'
 import { TextInput } from '../TextInput/index.ts'
 import {
   type DialogProps,
@@ -239,6 +241,71 @@ export const Busy: Story = {
       <Button busy>Adding…</Button>
     </Dialog>
   )
+}
+
+/** What it starts with is on its way: focus waits for it on the dialog, then goes to the checked radio */
+export const Loading: Story = {
+  render: function Render({ onClose }) {
+    const [open, setOpen] = useState(true)
+    const [loaded, setLoaded] = useState(false)
+
+    // The answer of a request made as it opens
+    useEffect(() => {
+      const timer = open ? setTimeout(() => setLoaded(true), 1000) : undefined
+
+      return () => clearTimeout(timer)
+    }, [open])
+
+    return (
+      <>
+        <Button
+          aria-haspopup='dialog'
+          onClick={() => setOpen(true)}
+        >
+          Move
+        </Button>
+        <Dialog
+          open={open}
+          onClose={(event) => {
+            onClose?.(event)
+            setOpen(false)
+            setLoaded(false)
+          }}
+          aria-labelledby='move-title'
+        >
+          <h2 id='move-title'>Move basil</h2>
+          {loaded
+            ? (
+              <fieldset>
+                <legend>Room</legend>
+                {['Kitchen', 'Balcony'].map(room => (
+                  <label key={room}>
+                    <Radio
+                      name='room'
+                      value={room}
+                      defaultChecked={room === 'Balcony'}
+                    />
+                    {room}
+                  </label>
+                ))}
+              </fieldset>
+            )
+            : <p aria-busy>Loading the rooms…</p>}
+          <p>
+            <label htmlFor='move-note'>Note</label>
+            {' '}
+            <TextInput id='move-note'/>
+          </p>
+          <Button onClick={() => setOpen(false)}>Save</Button>
+        </Dialog>
+      </>
+    )
+  },
+  parameters: {
+    controls: {
+      exclude: ['closedby', 'open']
+    }
+  }
 }
 
 /** Both close at once, and focus goes back to the page, past the button that went with the first */

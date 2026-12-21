@@ -110,16 +110,34 @@ export function cancelDialog<E extends CancelEvent>(
 }
 
 /**
- * Give focus to the first control of a dialog whose contents came after it was shown, as the browser
- * does when they are there before, unless they have taken it themselves.
+ * Start focus in a dialog whose contents came after it was shown: on its first control, unless they
+ * have taken it themselves. While what it starts with is on its way, `aria-busy`, focus waits for
+ * that on the dialog, and goes to nothing below it. Under a finger it stays on the dialog: a field
+ * would raise the on-screen keyboard over it.
  * @param dialog - The open dialog.
  */
 export function focusDialog(dialog: HTMLDialogElement) {
-  if (document.activeElement !== dialog) {
+  if (document.activeElement !== dialog || matchMedia('(pointer: coarse)').matches) {
     return
   }
 
-  for (const element of dialog.querySelectorAll<HTMLElement>('*')) {
+  // All but a radio that is no Tab stop, as another one of its group is checked
+  for (const element of dialog.querySelectorAll<HTMLElement>(':not([type=radio]:not(:checked, :indeterminate))')) {
+    if (element.ariaBusy === 'true') {
+      // At each change it looks again: another busy part may have come instead
+      const observer = new MutationObserver(() => {
+        observer.disconnect()
+        focusDialog(dialog)
+      })
+
+      observer.observe(dialog, {
+        attributeFilter: ['aria-busy'],
+        childList: true,
+        subtree: true
+      })
+      return
+    }
+
     if (element.tabIndex >= 0) {
       element.focus()
 

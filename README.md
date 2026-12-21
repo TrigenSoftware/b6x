@@ -187,7 +187,9 @@ Its motion is the application's. A dialog leaves while it is still open, with `d
 ```
 
 - What it shows stays until `onClose`: cleared together with `open`, it would go from a dialog still in sight.
-- Focus starts on the control with `autoFocus`, or else on the first one. With `autoFocus` on the dialog it starts on the dialog itself, so a field at its top does not raise the on-screen keyboard.
+- Focus starts on the control with `autoFocus`. With none, it starts on the first control, which in a group of radios is the checked one, and under a finger on the dialog itself, so that a field does not raise the on-screen keyboard. `autoFocus` on the dialog starts it there with a mouse and keys too.
+- A close button goes last in the dialog, or focus would start on it.
+- A part that is still loading is `aria-busy`: focus waits on the dialog for what it starts with, and does not go to a control below it.
 - A question that waits for an answer is the same dialog with `role='alertdialog'`, and its text in `aria-describedby`.
 - The page keeps the room of the scrollbar that goes. What is fixed to its right edge keeps it with `margin-right: var(--dialogSizeScrollbar, 0)`.
 

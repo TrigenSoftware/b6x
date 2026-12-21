@@ -9,7 +9,7 @@
     "name": "Dialog",
     "path": "dist/components/Dialog/index.js",
     "import": "*",
-    "limit": "850 B"
+    "limit": "950 B"
   },
   {
     "name": "Popover",

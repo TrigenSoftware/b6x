@@ -158,6 +158,46 @@ describe('nanoviews', () => {
         expect(await open()).toHaveFocus()
       })
 
+      it('should focus the checked radio of a group', async () => {
+        const $kind = signal('prune')
+
+        render(Owner()(
+          ...['water', 'prune'].map(kind => (
+            input({
+              type: 'radio',
+              name: 'kind',
+              checked: () => $kind() === kind
+            })
+          ))
+        ))
+
+        await open()
+
+        expect(screen.getByRole('radio', {
+          checked: true
+        })).toHaveFocus()
+      })
+
+      it('should wait with focus for what it starts with when that is busy', async () => {
+        const $busy = signal(true)
+
+        render(Owner()(
+          if_($busy)(
+            () => p({
+              'aria-busy': true
+            })('Loading'),
+            () => button()('Water')
+          ),
+          button()('Prune')
+        ))
+
+        expect(await open()).toHaveFocus()
+
+        $busy(false)
+
+        await waitFor(() => expect(screen.getByText('Water')).toHaveFocus())
+      })
+
       it('should tell its owner that it is asked to close and that it has closed', async () => {
         const log: string[] = []
 

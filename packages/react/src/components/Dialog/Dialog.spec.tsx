@@ -173,6 +173,46 @@ describe('react', () => {
         expect(await open()).toHaveFocus()
       })
 
+      it('should focus the checked radio of a group', async () => {
+        render(
+          <Owner>
+            <input
+              type='radio'
+              name='kind'
+            />
+            <input
+              type='radio'
+              name='kind'
+              defaultChecked
+            />
+          </Owner>
+        )
+
+        await open()
+
+        expect(screen.getByRole('radio', {
+          checked: true
+        })).toHaveFocus()
+      })
+
+      it('should wait with focus for what it starts with when that is busy', async () => {
+        const tree = (busy: boolean) => (
+          <Owner>
+            {busy
+              ? <p aria-busy>Loading</p>
+              : <button>Water</button>}
+            <button>Prune</button>
+          </Owner>
+        )
+        const { rerender } = render(tree(true))
+
+        expect(await open()).toHaveFocus()
+
+        rerender(tree(false))
+
+        await waitFor(() => expect(screen.getByText('Water')).toHaveFocus())
+      })
+
       it('should tell its owner that it is asked to close and that it has closed', async () => {
         const log: string[] = []
 
