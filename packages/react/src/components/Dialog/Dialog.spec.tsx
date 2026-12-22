@@ -6,7 +6,9 @@ import {
 } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import {
+  type SyntheticEvent,
   StrictMode,
+  useLayoutEffect,
   useState
 } from 'react'
 import {
@@ -567,6 +569,28 @@ describe('react', () => {
 
           expect(dialog.open).toBe(true)
           expect(dialog.style.translate).toBe('')
+        })
+
+        it('should hear a finger before the dialog is drawn', () => {
+          const onCancel = vi.fn((event: SyntheticEvent) => event.preventDefault())
+          const Contents = () => {
+            // After the layout effects of the handle, and before the other ones
+            useLayoutEffect(() => pull(screen.getByRole('dialog'), 90), [])
+
+            return <DialogHandle/>
+          }
+
+          render(
+            <Dialog
+              aria-label='Plant'
+              open
+              onCancel={onCancel}
+            >
+              <Contents/>
+            </Dialog>
+          )
+
+          expect(onCancel).toHaveBeenCalledOnce()
         })
 
         it('should give its element to ref', () => {

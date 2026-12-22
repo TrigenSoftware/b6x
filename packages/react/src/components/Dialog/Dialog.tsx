@@ -2,7 +2,6 @@ import {
   type ComponentPropsWithRef,
   type MouseEvent,
   type SyntheticEvent,
-  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useReducer,
@@ -166,7 +165,9 @@ export function DialogHandle({
 
   // The element has one ref, and it is taken: the consumer's gets the same element
   useImperativeHandle(ref, () => rootRef.current!, [])
-  useEffect(() => watchHandle(rootRef.current!), [])
+
+  // Before the browser draws: with nothing to draw after that, Chrome may be seconds late to hear a finger
+  useLayoutEffect(() => watchHandle(rootRef.current!), [])
 
   return (
     <div
