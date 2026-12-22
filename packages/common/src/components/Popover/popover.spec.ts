@@ -1,10 +1,12 @@
 import {
   afterEach,
+  beforeEach,
   describe,
   expect,
   it,
   vi
 } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import {
   closeDialog,
   showDialog
@@ -350,6 +352,49 @@ describe('common', () => {
             expect(onCancel).toHaveBeenCalledOnce()
 
             stop()
+          })
+
+          describe('in a dialog', () => {
+            beforeEach(() => {
+              append(`
+                <dialog id="dialog">
+                  <button id="anchor"></button>
+                  <div id="popover" popover="manual"><input id="field"><p id="text">Text</p></div>
+                </dialog>
+              `)
+              showDialog(get('dialog') as HTMLDialogElement)
+            })
+
+            afterEach(() => closeDialog(get('dialog') as HTMLDialogElement))
+
+            // In Safari a press on a button there does the same
+            it('should not hear a press on words in it, which gives focus to the dialog', async () => {
+              const {
+                onCancel,
+                stop
+              } = watch()
+
+              get('field').focus()
+              await userEvent.click(get('text'))
+
+              expect(get('dialog')).toHaveFocus()
+              expect(onCancel).not.toHaveBeenCalled()
+
+              stop()
+            })
+
+            it('should hear a press on the dialog', () => {
+              const {
+                onCancel,
+                stop
+              } = watch()
+
+              press(get('dialog'))
+
+              expect(onCancel).toHaveBeenCalledOnce()
+
+              stop()
+            })
           })
 
           it('should hear Escape and keep it from a dialog around', () => {

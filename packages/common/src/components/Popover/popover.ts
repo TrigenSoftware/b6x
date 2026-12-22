@@ -131,7 +131,9 @@ export function watchPopover(
     signal: controller.signal
   })
   document.addEventListener('focusin', (event) => {
-    if (isOutside(event)) {
+    // Not on what the popover stands in, such as a dialog: a press on words in the popover gives focus
+    // there, and in Safari so does one on a button
+    if (isOutside(event) && !(event.target as Node).contains(popover)) {
       onCancel(event)
     }
   }, options)
