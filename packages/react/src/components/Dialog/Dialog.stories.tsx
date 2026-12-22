@@ -13,7 +13,8 @@ import { Radio } from '../Radio/index.ts'
 import { TextInput } from '../TextInput/index.ts'
 import {
   type DialogProps,
-  Dialog
+  Dialog,
+  DialogHandle
 } from './Dialog.tsx'
 
 // The motion is the application's: the first styles of its way in, and `data-hiding` for its way out
@@ -88,6 +89,21 @@ const SHEET = `
     .sheet,
     .sheet::backdrop {
       transition: none;
+    }
+  }
+`
+const HANDLE = `
+  .handle {
+    margin-inline: auto;
+    border-radius: 2px;
+    inline-size: 40px;
+    block-size: 4px;
+    background: gray;
+  }
+
+  @media (width >= 600px) {
+    .handle {
+      display: none;
     }
   }
 `
@@ -180,6 +196,55 @@ export const Sheet: Story = {
   args: {
     className: 'sheet',
     closedby: 'any'
+  }
+}
+
+/** A finger pulls it away, by its text too. On a wide screen the handle is hidden, and there is no pull */
+export const WithHandle: Story = {
+  args: {
+    className: 'sheet',
+    closedby: 'any'
+  },
+  globals: {
+    viewport: {
+      value: 'mobile1',
+      isRotated: false
+    }
+  },
+  render: function Render({
+    open: initialOpen,
+    onClose,
+    ...props
+  }) {
+    const [open, setOpen] = useState(initialOpen)
+
+    return (
+      <>
+        <style>
+          {SHEET + HANDLE}
+        </style>
+        <Button
+          aria-haspopup='dialog'
+          onClick={() => setOpen(true)}
+        >
+          Basil
+        </Button>
+        <Dialog
+          {...props}
+          open={open}
+          onClose={(event) => {
+            onClose?.(event)
+            setOpen(false)
+          }}
+          aria-labelledby='care-title'
+        >
+          <DialogHandle className='handle'/>
+          <h2 id='care-title'>Basil</h2>
+          <p>Likes light and warmth. Water it every other day, and pinch the tops off to make it bushy.</p>
+          <Button onClick={() => setOpen(false)}>Close</Button>
+        </Dialog>
+      </>
+    )
   }
 }
 

@@ -2,6 +2,7 @@ import {
   type ComponentPropsWithRef,
   type MouseEvent,
   type SyntheticEvent,
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useReducer,
@@ -10,12 +11,14 @@ import {
 } from 'react'
 import clsx from 'clsx'
 import {
+  askDialog,
   cancelDialog,
   closeDialog,
   focusDialog,
   hideDialog,
   isOnBackdrop,
-  showDialog
+  showDialog,
+  watchPull
 } from '@b6x/common/components/Dialog'
 import styles from '@b6x/common/components/Dialog/Dialog.module.css'
 
@@ -40,8 +43,8 @@ export interface DialogProps extends Omit<ComponentPropsWithRef<'dialog'>, 'open
    */
   'data-hiding'?: never
   /**
-   * It is asked to close, by Escape, the back gesture or a press on the backdrop: prevented, it
-   * stays.
+   * It is asked to close, by Escape, the back gesture, a press on the backdrop or a pull: prevented,
+   * it stays.
    */
   onCancel?(event: SyntheticEvent<HTMLDialogElement>): void
   /**
@@ -94,9 +97,7 @@ export function Dialog({
     // Not the end of a selection dragged out of the dialog, nor the second press of a double one on
     // what opened it. The browser's own `any` takes the latter, and Safari has none
     if (closedby === 'any' && backdropRef.current && isOnBackdrop(event.currentTarget, event) && event.detail < 2) {
-      event.currentTarget.dispatchEvent(new Event('cancel', {
-        cancelable: true
-      }))
+      askDialog(event.currentTarget)
     }
   }
 
@@ -143,5 +144,35 @@ export function Dialog({
     >
       {shown && children}
     </dialog>
+  )
+}
+
+export interface DialogHandleProps extends ComponentPropsWithRef<'div'> {}
+
+/**
+ * The handle of a sheet: with it in a `Dialog`, a finger pulls the dialog down, by anything in it that
+ * does not take the finger itself, as a list that still scrolls up does. Let go of far down or with a
+ * flick, the dialog is asked to close, as by Escape, and with that prevented it goes back. With the
+ * handle hidden, as on a wide screen, the dialog is not pulled. Not everyone can drag: give the dialog a
+ * button that closes it too.
+ */
+export function DialogHandle({
+  ref,
+  children,
+  ...props
+}: DialogHandleProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  // The element has one ref, and it is taken: the consumer's gets the same element
+  useImperativeHandle(ref, () => rootRef.current!, [])
+  useEffect(() => watchPull(rootRef.current!), [])
+
+  return (
+    <div
+      {...props}
+      ref={rootRef}
+    >
+      {children}
+    </div>
   )
 }

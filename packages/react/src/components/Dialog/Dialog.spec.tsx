@@ -18,7 +18,8 @@ import {
 } from '@testing-library/react'
 import {
   type DialogProps,
-  Dialog
+  Dialog,
+  DialogHandle
 } from './Dialog.tsx'
 
 const TRANSITION = `
@@ -83,6 +84,23 @@ function pressBackdrop(dialog: HTMLElement, from = dialog, detail = 1) {
     clientY: 1,
     detail
   })
+}
+
+// A finger that goes down from an element, and lets go with a flick
+function pull(target: HTMLElement) {
+  const touchAt = (clientY: number) => ({
+    touches: [
+      new Touch({
+        identifier: 0,
+        target,
+        clientY
+      })
+    ]
+  })
+
+  fireEvent.touchStart(target, touchAt(0))
+  fireEvent.touchMove(target, touchAt(90))
+  fireEvent.touchEnd(target)
 }
 
 describe('react', () => {
@@ -525,6 +543,68 @@ describe('react', () => {
         )
 
         expect(ref).toHaveBeenCalledExactlyOnceWith(screen.getByRole('dialog'))
+      })
+
+      describe('DialogHandle', () => {
+        it('should let a finger pull the dialog away', async () => {
+          const log: string[] = []
+
+          render(
+            <Owner
+              onCancel={() => log.push('cancel')}
+              onClose={() => log.push('close')}
+            >
+              <DialogHandle/>
+              <p>Basil</p>
+            </Owner>
+          )
+
+          const dialog = await open()
+          const hidden = closed(dialog)
+
+          pull(screen.getByText('Basil'))
+          await hidden
+
+          expect(dialog).not.toBeVisible()
+          expect(log).toEqual(['cancel', 'close'])
+        })
+
+        it('should leave the dialog in its place when the owner prevents the cancel', async () => {
+          render(
+            <Owner onCancel={event => event.preventDefault()}>
+              <DialogHandle/>
+              <p>Basil</p>
+            </Owner>
+          )
+
+          const dialog = await open()
+
+          pull(screen.getByText('Basil'))
+
+          expect(dialog.open).toBe(true)
+          expect(dialog.style.translate).toBe('')
+        })
+
+        it('should give its element to ref', () => {
+          const ref = vi.fn()
+
+          render(
+            <Dialog
+              aria-label='Plant'
+              open
+            >
+              <DialogHandle
+                ref={ref}
+                className='handle'
+              >
+                Basil
+              </DialogHandle>
+            </Dialog>
+          )
+
+          expect(ref).toHaveBeenCalledExactlyOnceWith(screen.getByText('Basil'))
+          expect(screen.getByText('Basil')).toHaveClass('handle')
+        })
       })
     })
   })

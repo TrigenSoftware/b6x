@@ -7,17 +7,20 @@ import {
   type Attributes,
   component$,
   dialog,
+  div,
   effect$,
   fragment,
   if_
 } from 'nanoviews'
 import {
+  askDialog,
   cancelDialog,
   closeDialog,
   focusDialog,
   hideDialog,
   isOnBackdrop,
-  showDialog
+  showDialog,
+  watchPull
 } from '@b6x/common/components/Dialog'
 import styles from '@b6x/common/components/Dialog/Dialog.module.css'
 
@@ -123,13 +126,45 @@ export const Dialog = /* @__PURE__ */ component$(({
         // Not the end of a selection dragged out of the dialog, nor the second press of a double one
         // on what opened it. The browser's own `any` takes the latter, and Safari has none
         if ($get(closedBy) === 'any' && backdrop && isOnBackdrop(element, event) && event.detail < 2) {
-          element.dispatchEvent(new Event('cancel', {
-            cancelable: true
-          }))
+          askDialog(element)
         }
       }
     })(
       if_($shown)(() => fragment(...children))
+    )
+  )
+})
+
+export interface DialogHandleProps extends Attributes<'div'> {}
+
+/**
+ * The handle of a sheet: with it in a `Dialog`, a finger pulls the dialog down, by anything in it that
+ * does not take the finger itself, as a list that still scrolls up does. Let go of far down or with a
+ * flick, the dialog is asked to close, as by Escape, and with that prevented it goes back. With the
+ * handle hidden, as on a wide screen, the dialog is not pulled. Not everyone can drag: give the dialog a
+ * button that closes it too.
+ */
+export const DialogHandle = /* @__PURE__ */ component$(({
+  ref,
+  ...props
+}: DialogHandleProps, children) => {
+  let root: HTMLElement
+
+  effect$(() => watchPull(root))
+
+  return (
+    div({
+      ...props,
+      ref: [
+        (target) => {
+          if (target) {
+            root = target
+          }
+        },
+        ref
+      ]
+    })(
+      ...children
     )
   )
 })

@@ -56,7 +56,7 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 | `VisuallyHidden` | Words for assistive technologies alone, or with `as` a label or a heading that is heard and not seen. With `inline` they go on from the visible words before them: "Next" and ", 2 plants". |
 | `Status` | A message announced as it comes, without moving focus, such as "Saving…". It is in the page before its message, so that a message it comes with is heard too. |
 | `Form` | A form, and the parts that join a control to its label, its hint and its message: `FormField`, `FormFieldset`, `FormLabel`, `FormControl`, `FormButton`, `FormHint` and `FormMessage`. While the form is `busy` it refuses another submit, and so are its controls and buttons. |
-| `Dialog` | A modal dialog, the native `<dialog>` with its `open` in the hands of its owner. The page behind it is out of reach and does not scroll, focus goes back to what opened it, and it waits for its way out. |
+| `Dialog` | A modal dialog, the native `<dialog>` with its `open` in the hands of its owner. The page behind it is out of reach and does not scroll, focus goes back to what opened it, and it waits for its way out. With a `DialogHandle` in it a finger pulls it away. |
 | `Popover` | What opens over the page at a control and leaves the page in reach, such as a filter or the actions of a row: the native popover with its `open` in the hands of its owner. It stands at its `anchor`, tells when it is asked to close, gives focus back, and waits for its way out. |
 
 The controls keep the native look of the browser until the application draws its own, `appearance: none` included. An arrow of its own for a `Select` goes over it in the `end` of an `InputGroup`, and a press on it opens the list.
@@ -192,6 +192,42 @@ Its motion is the application's. A dialog leaves while it is still open, with `d
 - A part that is still loading is `aria-busy`: focus waits on the dialog for what it starts with, and does not go to a control below it.
 - A question that waits for an answer is the same dialog with `role='alertdialog'`, and its text in `aria-describedby`.
 - The page keeps the room of the scrollbar that goes. What is fixed to its right edge keeps it with `margin-right: var(--dialogSizeScrollbar, 0)`.
+
+A sheet of a phone is the same dialog with a `DialogHandle` in it. A finger pulls it down, by the handle or by anything else in it, and a far pull or a flick asks it to close, as Escape does:
+
+```tsx
+<Dialog
+  className={styles.sheet}
+  open={open}
+  onClose={() => setOpen(false)}
+  aria-labelledby='care-title'
+>
+  <DialogHandle className={styles.handle}/>
+  <h2 id='care-title'>Basil</h2>
+  <Button onClick={() => setOpen(false)}>Close</Button>
+</Dialog>
+```
+
+```css
+.sheet {
+  transition: translate 300ms;
+}
+
+.sheet[data-hiding] {
+  translate: 0 100%;
+}
+
+@media (width >= 600px) {
+  .handle {
+    display: none;
+  }
+}
+```
+
+- The pull is the `translate` of the dialog. With a motion of `translate` it goes on from where the finger left it, away or back.
+- While the handle is hidden, as here on a wide screen, the dialog is not pulled.
+- What takes the finger itself keeps it: a list that still scrolls up, a slider, text that is being selected, a map with `touch-action: none`. The handle always pulls.
+- Not everyone can drag, so the dialog has a button that closes it too.
 
 ### Popover
 

@@ -81,8 +81,15 @@ export default [
   {
     name: 'Dialog',
     path: 'dist/components/Dialog/index.js',
+    import: '{ Dialog }',
+    limit: '1.2 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Dialog with a handle',
+    path: 'dist/components/Dialog/index.js',
     import: '*',
-    limit: '1.3 kB',
+    limit: '1.85 kB',
     modifyRolldownConfig
   },
   {

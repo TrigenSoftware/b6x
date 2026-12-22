@@ -11,7 +11,8 @@ import {
   focusDialog,
   hideDialog,
   isOnBackdrop,
-  showDialog
+  showDialog,
+  watchPull
 } from './dialog.ts'
 import styles from './Dialog.module.css'
 
@@ -27,6 +28,27 @@ function get<T extends HTMLElement = HTMLDialogElement>(id: string) {
 
 function getScrollbar() {
   return getComputedStyle(document.documentElement).getPropertyValue('--dialogSizeScrollbar')
+}
+
+// Fingers on an element, so many pixels down and so long after a second of the page
+function touch(target: Element, type: string, time: number, ...fingers: [y: number, x?: number][]) {
+  const event = new TouchEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    touches: fingers.map(([clientY, clientX = 0], identifier) => new Touch({
+      identifier,
+      target,
+      clientX,
+      clientY
+    }))
+  })
+
+  Object.defineProperty(event, 'timeStamp', {
+    value: 1000 + time
+  })
+  target.dispatchEvent(event)
+
+  return event
 }
 
 function createCancel(options?: EventInit) {
@@ -92,6 +114,16 @@ describe('common', () => {
 
             expect(getScrollbar()).toBe('0px')
             expect(get('content').getBoundingClientRect().width).toBe(width)
+          })
+
+          it('should leave nothing on the page when no scrollbar goes', () => {
+            append(`<dialog id="dialog" class="${styles.root}"></dialog>`)
+            document.documentElement.style.setProperty('--dialogSizeScrollbarMeasured', '15px')
+
+            showDialog(get('dialog'))
+
+            expect(getScrollbar()).toBe('0px')
+            expect(document.documentElement.style).toHaveLength(0)
           })
 
           it('should leave no width of the scrollbar when the browser closes the dialog on its own', () => {
@@ -476,6 +508,337 @@ describe('common', () => {
             await Promise.resolve()
 
             expect(get('second')).toHaveFocus()
+          })
+        })
+
+        describe('watchPull', () => {
+          // A dialog 300 pixels high, which hears when it is asked to close
+          function show(contents = '') {
+            const onCancel = vi.fn((event: Event) => event.preventDefault())
+
+            append(`
+              <dialog id="dialog" style="block-size: 300px; padding: 0; border: 0">
+                <div id="handle" style="block-size: 4px"></div>
+                <p id="text">Basil</p>
+                ${contents}
+              </dialog>
+            `)
+            showDialog(get('dialog'))
+            get('dialog').addEventListener('cancel', onCancel)
+
+            return {
+              onCancel,
+              stop: watchPull(get('handle'))
+            }
+          }
+
+          // How far down a finger has the dialog that goes 40 pixels down
+          function pull(target: Element) {
+            touch(target, 'touchstart', 0, [0])
+
+            const { defaultPrevented } = touch(target, 'touchmove', 16, [40])
+
+            return defaultPrevented ? get('dialog').style.translate : undefined
+          }
+
+          it('should follow a finger down and back', () => {
+            show()
+
+            expect(pull(get('text'))).toBe('0px 40px')
+
+            touch(get('text'), 'touchmove', 32, [90])
+
+            expect(get('dialog').style.translate).toBe('0px 90px')
+
+            touch(get('text'), 'touchmove', 48, [-10])
+
+            expect(get('dialog').style.translate).toBe('0px')
+          })
+
+          it('should follow a finger that comes down after it has gone up', () => {
+            show()
+            touch(get('text'), 'touchstart', 0, [0])
+
+            expect(touch(get('text'), 'touchmove', 16, [-30]).defaultPrevented).toBe(false)
+
+            touch(get('text'), 'touchmove', 32, [40])
+
+            expect(get('dialog').style.translate).toBe('0px 40px')
+          })
+
+          it('should be on a layer of its own while it is pulled', () => {
+            show()
+            pull(get('text'))
+
+            expect(get('dialog').style.willChange).toBe('translate')
+
+            touch(get('text'), 'touchend', 500)
+
+            expect(get('dialog').style.willChange).toBe('')
+          })
+
+          it('should keep up with the finger whatever the transition of the application', () => {
+            show()
+            append('<style>#dialog { transition: translate 1s }</style>')
+            pull(get('text'))
+
+            expect(getComputedStyle(get('dialog')).translate).toBe('0px 40px')
+          })
+
+          it('should ask to close when it is let go of far down', () => {
+            const { onCancel } = show()
+
+            pull(get('text'))
+            touch(get('text'), 'touchmove', 500, [110])
+            touch(get('text'), 'touchend', 1000)
+
+            expect(onCancel).toHaveBeenCalledOnce()
+            expect(get('dialog').style.translate).toBe('')
+          })
+
+          it('should ask to close at a flick', () => {
+            const { onCancel } = show()
+
+            pull(get('text'))
+            touch(get('text'), 'touchend', 24)
+
+            expect(onCancel).toHaveBeenCalledOnce()
+          })
+
+          it('should ask to close at a flick on a phone that draws few frames', () => {
+            const { onCancel } = show()
+
+            touch(get('text'), 'touchstart', 0, [0])
+            touch(get('text'), 'touchmove', 50, [20])
+            touch(get('text'), 'touchmove', 100, [40])
+            touch(get('text'), 'touchmove', 150, [60])
+            touch(get('text'), 'touchend', 200)
+
+            expect(onCancel).toHaveBeenCalledOnce()
+          })
+
+          it('should ask to close at a flick after a rest', () => {
+            const { onCancel } = show()
+
+            touch(get('text'), 'touchstart', 0, [0])
+            touch(get('text'), 'touchmove', 1000, [20])
+            touch(get('text'), 'touchmove', 1050, [60])
+            touch(get('text'), 'touchend', 1060)
+
+            expect(onCancel).toHaveBeenCalledOnce()
+          })
+
+          it('should go back when it is let go of near, at rest', () => {
+            const { onCancel } = show()
+
+            pull(get('text'))
+            touch(get('text'), 'touchend', 500)
+
+            expect(onCancel).not.toHaveBeenCalled()
+            expect(get('dialog').style.translate).toBe('')
+          })
+
+          it('should go back when the browser takes the finger, and at a second one', () => {
+            const { onCancel } = show()
+
+            pull(get('text'))
+            touch(get('text'), 'touchcancel', 24)
+
+            expect(get('dialog').style.translate).toBe('')
+
+            pull(get('text'))
+            touch(get('text'), 'touchstart', 24, [40], [80])
+
+            expect(get('dialog').style.translate).toBe('')
+
+            touch(get('text'), 'touchmove', 32, [140], [180])
+            touch(get('text'), 'touchend', 40)
+
+            expect(get('dialog').style.translate).toBe('')
+            expect(onCancel).not.toHaveBeenCalled()
+          })
+
+          it('should leave alone a press, and a finger that goes aside', () => {
+            show()
+            touch(get('text'), 'touchstart', 0, [0])
+
+            expect(touch(get('text'), 'touchmove', 16, [3]).defaultPrevented).toBe(false)
+            expect(touch(get('text'), 'touchmove', 32, [30, 40]).defaultPrevented).toBe(false)
+            expect(touch(get('text'), 'touchmove', 48, [90, 40]).defaultPrevented).toBe(false)
+          })
+
+          it('should leave the finger to a browser that scrolls already', () => {
+            show()
+            touch(get('text'), 'touchstart', 0, [0])
+            get('text').dispatchEvent(new TouchEvent('touchmove', {
+              bubbles: true,
+              touches: [
+                new Touch({
+                  identifier: 0,
+                  target: get('text'),
+                  clientY: 40
+                })
+              ]
+            }))
+
+            expect(get('dialog').style.translate).toBe('')
+          })
+
+          it('should leave the finger to what scrolls up under it', () => {
+            show(`
+              <ul id="list" style="block-size: 100px; overflow: auto">
+                <li id="item" style="block-size: 900px"></li>
+              </ul>
+            `)
+            get('list').scrollTop = 50
+
+            expect(pull(get('item'))).toBeUndefined()
+
+            get('list').scrollTop = 0
+
+            expect(pull(get('item'))).toBe('0px 40px')
+          })
+
+          it('should leave the finger to a dialog that scrolls up itself, but for its handle', () => {
+            show('<p style="block-size: 900px"></p>')
+            get('dialog').scrollTop = 50
+
+            expect(pull(get('text'))).toBeUndefined()
+            expect(pull(get('handle'))).toBe('0px 40px')
+          })
+
+          it('should leave the finger to what takes a move down from the browser', () => {
+            show('<div id="map"><p id="place"></p></div>')
+
+            const isPulled = (touchAction: string) => {
+              get('map').style.touchAction = touchAction
+
+              return pull(get('place')) !== undefined
+            }
+
+            expect(['none', 'pan-x', 'pan-up', 'pinch-zoom'].filter(isPulled)).toEqual([])
+            expect(['auto', 'manipulation', 'pan-y', 'pan-down pinch-zoom'].every(isPulled)).toBe(true)
+          })
+
+          it('should leave the finger to a script in the contents', () => {
+            show('<canvas id="drawing"></canvas>')
+            get('drawing').addEventListener('touchmove', event => event.preventDefault())
+            pull(get('drawing'))
+
+            expect(get('dialog').style.translate).toBe('')
+          })
+
+          it('should leave the finger to a selection, but for the handle', () => {
+            show()
+            getSelection()!.selectAllChildren(get('text'))
+
+            expect(pull(get('text'))).toBeUndefined()
+            expect(pull(get('handle'))).toBe('0px 40px')
+
+            getSelection()!.collapseToStart()
+
+            expect(pull(get('text'))).toBe('0px 40px')
+          })
+
+          it('should follow a finger while the selection is in the page under it', () => {
+            append('<p id="page">Plants</p>')
+            getSelection()!.selectAllChildren(get('page'))
+            show()
+
+            expect(getSelection()!.isCollapsed).toBe(false)
+            expect(pull(get('text'))).toBe('0px 40px')
+          })
+
+          it('should leave the finger to a field while it has focus', () => {
+            show('<input id="name">')
+            get('name').focus()
+
+            expect(pull(get('name'))).toBeUndefined()
+            expect(pull(get('text'))).toBe('0px 40px')
+
+            get('name').blur()
+
+            expect(pull(get('name'))).toBe('0px 40px')
+          })
+
+          it('should leave the finger to a slider', () => {
+            show('<input id="level" type="range">')
+
+            expect(pull(get('level'))).toBeUndefined()
+          })
+
+          it('should leave the finger to a page that still goes up, zoomed in or moved by the keyboard', () => {
+            show()
+
+            const pulled = [120, 0].map((offsetTop) => {
+              vi.stubGlobal('visualViewport', {
+                scale: 1.5,
+                offsetTop
+              })
+
+              return pull(get('text'))
+            })
+
+            vi.unstubAllGlobals()
+
+            expect(pulled).toEqual([undefined, '0px 40px'])
+          })
+
+          it('should stay under a finger on a dialog or a popover over it', () => {
+            show(`
+              <dialog id="inner"><p id="question"></p></dialog>
+              <div id="menu" popover><p id="action"></p></div>
+            `)
+            get('inner').showModal()
+            get('menu').showPopover()
+
+            expect(pull(get('question'))).toBeUndefined()
+            expect(pull(get('action'))).toBeUndefined()
+          })
+
+          it('should stay while its handle is hidden', () => {
+            show()
+            get('handle').style.display = 'none'
+
+            expect(pull(get('text'))).toBeUndefined()
+          })
+
+          it('should leave alone a dialog on its way out', () => {
+            show()
+            append('<style>#dialog { transition: opacity 100ms } #dialog[data-hiding] { opacity: 0 }</style>')
+            hideDialog(get('dialog'))
+
+            expect(pull(get('text'))).toBeUndefined()
+          })
+
+          it('should let go when what was under the finger has gone', () => {
+            show()
+
+            const text = get('text')
+
+            pull(text)
+            text.remove()
+            touch(text, 'touchend', 500)
+
+            expect(get('dialog').style.translate).toBe('')
+          })
+
+          it('should give back the inline styles of the application, stopped under the finger too', () => {
+            const { stop } = show()
+
+            get('dialog').style.transition = 'translate 1s'
+            get('dialog').style.translate = '0px -8px'
+            pull(get('text'))
+            touch(get('text'), 'touchend', 500)
+
+            expect(get('dialog').style.translate).toBe('0px -8px')
+
+            pull(get('text'))
+            stop()
+
+            expect(get('dialog').style.translate).toBe('0px -8px')
+            expect(get('dialog').style.transition).toBe('translate 1s')
+            expect(pull(get('text'))).toBeUndefined()
           })
         })
 

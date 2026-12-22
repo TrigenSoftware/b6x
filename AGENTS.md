@@ -89,6 +89,7 @@ An import names what it takes: no entry gathers the components.
 - `onCancel` is the word for being asked to close. A dialog then leaves by itself unless its owner prevents that, as the native one does. A popover only asks, as the page under it goes on and its owner has to know at once.
 - A way out is drawn by the application under `[data-hiding]`. The base sets it while the element is still open, waits for the transitions and the animations it starts, and then closes. It takes no duration, and with no motion it closes at once. `onClose`, on the native event of the element itself and never of one inside it, comes after the way out.
 - What adds a few bytes is a prop. What pulls in another component or a dependency is a component of its own, so that only those who use it pay for it.
+- Such a component is put together with the first one and is not a second one with more in it: what a finger pulls away is a `Dialog` with a `DialogHandle` in it, not a `Sheet`.
 - Two components in one element are put together with `as`, not made into a third: a status that is heard and not seen is `VisuallyHidden` with `as` `Status`.
 - What can be built outside on the native props is not a prop, however few its bytes: a control has no `onValueChange` beside `onChange`. It is a hook or a function, so that only those who import it pay for it.
 - A component passes on every prop it does not consume, its consumer's handlers included: one it must intercept is called when it lets the event through.

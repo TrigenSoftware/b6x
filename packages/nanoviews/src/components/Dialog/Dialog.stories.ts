@@ -22,7 +22,10 @@ import {
 import { Button } from '../Button/index.ts'
 import { Radio } from '../Radio/index.ts'
 import { TextInput } from '../TextInput/index.ts'
-import { Dialog } from './Dialog.ts'
+import {
+  Dialog,
+  DialogHandle
+} from './Dialog.ts'
 
 // The motion is the application's: the first styles of its way in, and `data-hiding` for its way out
 const FADE = `
@@ -96,6 +99,21 @@ const SHEET = `
     .sheet,
     .sheet::backdrop {
       transition: none;
+    }
+  }
+`
+const HANDLE = `
+  .handle {
+    margin-inline: auto;
+    border-radius: 2px;
+    inline-size: 40px;
+    block-size: 4px;
+    background: gray;
+  }
+
+  @media (width >= 600px) {
+    .handle {
+      display: none;
     }
   }
 `
@@ -202,6 +220,63 @@ export const Sheet: Story = {
   args: {
     class: 'sheet',
     closedBy: 'any'
+  }
+}
+
+/** A finger pulls it away, by its text too. On a wide screen the handle is hidden, and there is no pull */
+export const WithHandle: Story = {
+  args: {
+    class: 'sheet',
+    closedBy: 'any'
+  },
+  globals: {
+    viewport: {
+      value: 'mobile1',
+      isRotated: false
+    }
+  },
+  render: ({
+    open,
+    onClose,
+    ...props
+  }) => {
+    const $open = signal($get(open))
+
+    return (
+      fragment(
+        style()(SHEET + HANDLE),
+        Button({
+          'aria-haspopup': 'dialog',
+          onClick() {
+            $open(true)
+          }
+        })(
+          'Basil'
+        ),
+        Dialog({
+          ...props,
+          open: $open,
+          onClose() {
+            onClose()
+            $open(false)
+          },
+          'aria-labelledby': 'care-title'
+        })(
+          DialogHandle({
+            class: 'handle'
+          }),
+          h2({
+            id: 'care-title'
+          })('Basil'),
+          p()('Likes light and warmth. Water it every other day, and pinch the tops off to make it bushy.'),
+          Button({
+            onClick() {
+              $open(false)
+            }
+          })('Close')
+        )
+      )
+    )
   }
 }
 
