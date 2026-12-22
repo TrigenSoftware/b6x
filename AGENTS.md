@@ -74,6 +74,7 @@ An import names what it takes: no entry gathers the components.
 ## Components
 
 - The React and the Nanoviews component are twins: the same name, props, behavior, stories and specs. A change reaches both, or none.
+- What is done and what may come is in [ROADMAP.md](ROADMAP.md). A component is checked there in the change that brings it.
 - Where one framework has a word for a state and the other has none, the component brings the same word to the other, not a prop of its own: a mixed checkbox is `Indeterminate` in `checked`, which Nanoviews exports itself and the React `Checkbox` exports beside it.
 - What both would write the same goes to `@b6x/common`.
 - The root of a control is the control itself, with no label or wrapper around it: the class, the props and `ref` go to it. What lies over it, such as an icon in a field, is a component of its own, `InputGroup`, which takes the place of the control in a line and in a layout.
