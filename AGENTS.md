@@ -84,7 +84,7 @@ An import names what it takes: no entry gathers the components.
 - A part of a form always stands in a `Form`, and in Nanoviews it reads the context with a plain `inject`. `getContext` is never used, and no component is written for the case of no context.
 - No part tells its root that it is there. The ids flow from the root, and an `aria-describedby` names a part whether it is in the page or not, since the browser passes over an id of nothing.
 - In React a component that is polymorphic and may stand in the `as` of another has a last overload that is not generic, as `Button` does: it is the one its props are read from.
-- A state in the hands of the owner is as the owner says: a dialog that the browser closes while its `open` stays `true` opens again.
+- A state in the hands of the owner is as the owner says: a dialog that the browser closes while its `open` stays `true` opens again, and a carousel goes back from a page that its `index` does not become. That page has come by then, as a scroll cannot be refused, so its owner has a second to take it.
 - What stands over the page at a control is a `Popover`, which is `manual` and never `auto`: the browser takes an `auto` one out of the top layer before its way out, and in Safari Escape closes the dialog around it too.
 - `onCancel` is the word for being asked to close. A dialog then leaves by itself unless its owner prevents that, as the native one does. A popover only asks, as the page under it goes on and its owner has to know at once.
 - A dialog or a popover raises no on-screen keyboard: under a finger it gives focus to no field, neither as it opens nor as it closes. `autoFocus` of a field is the application's word, and the base does not touch it.

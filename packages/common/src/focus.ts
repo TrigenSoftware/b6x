@@ -70,3 +70,29 @@ export function isTouch() {
 export function opensOnFocus(element: Element | null) {
   return isTouch() && element?.matches(':read-write, select, [type=color]')
 }
+
+/**
+ * Whether a key is for something else than an area: a shortcut, one pressed away from the area and from
+ * the dialog it is in, or one that what has focus takes itself, as a field or a player does.
+ * @param area - What would take the key.
+ * @param event - The event of the key, once everything under the document has heard it.
+ * @returns Whether it is.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function isKeyTaken(area: Element, {
+  target,
+  key,
+  defaultPrevented,
+  altKey,
+  ctrlKey,
+  metaKey,
+  shiftKey
+}: KeyboardEvent) {
+  const element = target as Element
+
+  return defaultPrevented || altKey || ctrlKey || metaKey
+    // With an arrow it makes a selection longer, and many a keyboard has no plus without it
+    || (shiftKey && key !== '+')
+    || !(area.closest('dialog') ?? area).contains(element)
+    || element.closest(':read-write, input, select, audio, video')
+}

@@ -16,6 +16,17 @@ export function get<T extends HTMLElement>(id: string) {
 }
 
 /**
+ * Let the browser draw the page, and tell of what it does then: a scroll, a size, what is in sight.
+ */
+export async function drawPage() {
+  // The word of it comes with the next frame, and that of the page before may too. What is in sight it
+  // tells of last
+  for (let frame = 0; frame < 2; frame++) {
+    await new Promise(resolve => new IntersectionObserver(resolve).observe(document.body))
+  }
+}
+
+/**
  * Scroll the page at once, and wait until it has heard of it.
  * @param top - Where to.
  */
@@ -24,9 +35,5 @@ export async function scrollPage(top: number) {
     top,
     behavior: 'instant'
   })
-
-  // The event of it comes with the next frame, and one of the page before may too
-  for (let frame = 0; frame < 2; frame++) {
-    await new Promise(requestAnimationFrame)
-  }
+  await drawPage()
 }

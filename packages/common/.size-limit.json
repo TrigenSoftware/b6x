@@ -24,6 +24,12 @@
     "limit": "800 B"
   },
   {
+    "name": "Carousel",
+    "path": "dist/components/Carousel/index.js",
+    "import": "*",
+    "limit": "850 B"
+  },
+  {
     "name": "Form",
     "path": "dist/components/Form/index.js",
     "import": "*",

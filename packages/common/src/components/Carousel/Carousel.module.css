@@ -1,0 +1,18 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+
+/* The browser turns the pages: it scrolls, and stops at each. A scroll past the last one is neither
+   that of the page around nor the way back in the history */
+
+:where(.root) {
+  display: flex;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+}
+
+:where(.root > *) {
+  flex: 0 0 100%;
+  min-inline-size: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}

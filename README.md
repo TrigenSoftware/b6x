@@ -59,6 +59,7 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 | `Dialog` | A modal dialog, the native `<dialog>` with its `open` in the hands of its owner. The page behind it is out of reach and does not scroll, focus goes back to what opened it, and it waits for its way out. With a `DialogHandle` in it a finger pulls it away. |
 | `Popover` | What opens over the page at a control and leaves the page in reach, such as a filter or the actions of a row: the native popover with its `open` in the hands of its owner. It stands at its `anchor`, tells when it is asked to close, gives focus back, and waits for its way out. |
 | `PullToRefresh` | Where the page shows that a finger pulls it down from its very top, to refresh it in place of the browser's own pull, which loads the document anew. It gives the progress of the pull, and the application draws it. |
+| `Carousel` | Pages in a row, one in view, that a finger, a wheel, the arrows or Tab turn: a scroll of the browser with its `index` in the hands of its owner. One swipe is one page. |
 
 The controls keep the native look of the browser until the application draws its own, `appearance: none` included. An arrow of its own for a `Select` goes over it in the `end` of an `InputGroup`, and a press on it opens the list.
 
@@ -330,6 +331,42 @@ The application draws the pull. `--pullToRefreshProgress` is 0 at rest and 1 whe
 - A gap moves the page, and the browser paints all of it again at each step. A sign that floats over a heavy page and moves by its `translate` costs less.
 - While it is in the page, the browser's own pull is off, and on an iPhone the page does not bounce at its ends.
 - While it is hidden, as on a wide screen, the page is not pulled. The browser's own pull is still off then, and the application gives it back: `html { overscroll-behavior: auto }`.
+
+### Carousel
+
+Its owner says in `index` which page it stands at, and `onTurn` says that a person has turned it to another one:
+
+```tsx
+<Carousel
+  className={styles.photos}
+  index={index}
+  onTurn={setIndex}
+  aria-label='Photos'
+>
+  {photos.map(({ src, alt }) => (
+    <img
+      key={src}
+      src={src}
+      alt={alt}
+    />
+  ))}
+</Carousel>
+```
+
+```css
+.photos {
+  gap: 8px;
+  padding-inline: 32px;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+```
+
+- Each child is a page, as wide as the carousel less its padding. In the padding its neighbours are seen, as here.
+- `scroll-behavior` is how it goes to another `index`. Under a finger it goes as the finger does.
+- A scroll of a person cannot be refused, so a turn that the owner does not take is taken back: a carousel whose `index` has not followed within a second returns to it.
+- Not everyone can drag, so there are buttons that turn it too, and a `Status` says where it stands.
+- The arrows turn it while focus is in it, and in a dialog wherever focus is, but not from a field.
 
 ## Styles
 

@@ -114,6 +114,13 @@ export default [
     modifyRolldownConfig
   },
   {
+    name: 'Carousel',
+    path: 'dist/components/Carousel/index.js',
+    import: '*',
+    limit: '1.2 kB',
+    modifyRolldownConfig
+  },
+  {
     name: 'Form',
     path: 'dist/components/Form/index.js',
     import: '*',
