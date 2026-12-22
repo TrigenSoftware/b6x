@@ -2,11 +2,19 @@ import type {
   Meta,
   StoryObj
 } from '@storybook/react-vite'
-import { useState } from 'react'
+import {
+  type MouseEvent,
+  useState
+} from 'react'
 import { fn } from 'storybook/test'
 import { PHOTOS } from '../../shared/photo.mock.ts'
 import { Button } from '../Button/index.ts'
+import {
+  Dialog,
+  DialogHandle
+} from '../Dialog/index.ts'
 import { Status } from '../Status/index.ts'
+import { ZoomArea } from '../ZoomArea/index.ts'
 import { Carousel } from './Carousel.tsx'
 
 const LAST = PHOTOS.length - 1
@@ -38,6 +46,76 @@ const PEEKING = `
   .peeking {
     gap: 8px;
     padding-inline: 32px;
+  }
+`
+const VIEWER = `
+  .viewer {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+    max-block-size: none;
+    background: black;
+    color: white;
+    transition: 200ms ease-out;
+    transition-property: opacity, translate;
+  }
+
+  .viewer[data-hiding] {
+    opacity: 0;
+  }
+
+  /* It goes down by itself */
+  .viewer[data-hiding=pulled] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .viewer[open] {
+      opacity: 0;
+    }
+  }
+
+  .bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 16px;
+    white-space: nowrap;
+  }
+
+  .bar > h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .photos {
+    flex: 1;
+    gap: 16px;
+    min-block-size: 0;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+
+  .photos img {
+    transition: 200ms ease-out;
+    transition-property: scale, translate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .viewer,
+    .photos img {
+      transition: none;
+    }
+
+    .photos {
+      scroll-behavior: auto;
+    }
   }
 `
 const meta = {
@@ -124,5 +202,84 @@ export const Peeking: Story = {
 export const RightToLeft: Story = {
   args: {
     dir: 'rtl'
+  }
+}
+
+/** Photos over the page. A finger turns them, zooms in, and pulls the viewer away. So do the keys, and Escape */
+export const PhotoViewer: Story = {
+  parameters: {
+    layout: 'fullscreen'
+  },
+  render: function Render({ onTurn }) {
+    const [open, setOpen] = useState(true)
+    const [index, setIndex] = useState(0)
+    const onCloseCallback = () => setOpen(false)
+    // On the dark around a photo, and not the second press of a double one
+    const onPhotoClick = (event: MouseEvent) => {
+      if (event.target === event.currentTarget && event.detail < 2) {
+        setOpen(false)
+      }
+    }
+
+    return (
+      <>
+        <style>
+          {VIEWER}
+        </style>
+        <Button
+          aria-haspopup='dialog'
+          onClick={() => setOpen(true)}
+        >
+          Photos
+        </Button>
+        <Dialog
+          className='viewer'
+          open={open}
+          onClose={onCloseCallback}
+          aria-labelledby='photos-title'
+        >
+          <DialogHandle className='bar'>
+            <h2 id='photos-title'>Herbs</h2>
+            <Status>
+              {`${index + 1} of ${PHOTOS.length}`}
+            </Status>
+            <Button
+              disabled={index === 0}
+              onClick={() => setIndex(index - 1)}
+            >
+              Previous
+            </Button>
+            <Button
+              disabled={index === LAST}
+              onClick={() => setIndex(index + 1)}
+            >
+              Next
+            </Button>
+            <Button onClick={onCloseCallback}>Close</Button>
+          </DialogHandle>
+          <Carousel
+            className='photos'
+            index={index}
+            onTurn={(next) => {
+              onTurn(next)
+              setIndex(next)
+            }}
+            aria-label='Photos'
+          >
+            {PHOTOS.map(({ src, alt }) => (
+              <ZoomArea
+                key={src}
+                onClick={onPhotoClick}
+              >
+                <img
+                  src={src}
+                  alt={alt}
+                />
+              </ZoomArea>
+            ))}
+          </Carousel>
+        </Dialog>
+      </>
+    )
   }
 }

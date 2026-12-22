@@ -114,6 +114,13 @@ export default [
     modifyRolldownConfig
   },
   {
+    name: 'ZoomArea',
+    path: 'dist/components/ZoomArea/index.js',
+    import: '*',
+    limit: '2.05 kB',
+    modifyRolldownConfig
+  },
+  {
     name: 'Form',
     path: 'dist/components/Form/index.js',
     import: '*',

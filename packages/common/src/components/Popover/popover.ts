@@ -7,7 +7,7 @@ import {
   isHiding,
   startHiding,
   stopHiding
-} from '../../hiding.ts'
+} from '../../motion.ts'
 
 const OPEN = ':popover-open'
 let anchors: WeakMap<HTMLElement, HTMLElement | null> | undefined

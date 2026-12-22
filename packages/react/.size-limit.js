@@ -110,7 +110,7 @@ export default [
     name: 'PullToRefresh',
     path: 'dist/components/PullToRefresh/index.js',
     import: '*',
-    limit: '1.1 kB',
+    limit: '1.15 kB',
     modifyRolldownConfig
   },
   {
@@ -118,6 +118,13 @@ export default [
     path: 'dist/components/Carousel/index.js',
     import: '*',
     limit: '1.2 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'ZoomArea',
+    path: 'dist/components/ZoomArea/index.js',
+    import: '*',
+    limit: '2.25 kB',
     modifyRolldownConfig
   },
   {

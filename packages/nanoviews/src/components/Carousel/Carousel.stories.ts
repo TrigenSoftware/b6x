@@ -3,14 +3,21 @@ import type {
   StoryObj
 } from '@nanoviews/storybook-vite'
 import { fn } from 'storybook/test'
+import { signal } from 'nanoviews/store'
 import {
   fragment,
+  h2,
   img,
   style
 } from 'nanoviews'
 import { PHOTOS } from '../../shared/photo.mock.ts'
 import { Button } from '../Button/index.ts'
+import {
+  Dialog,
+  DialogHandle
+} from '../Dialog/index.ts'
 import { Status } from '../Status/index.ts'
+import { ZoomArea } from '../ZoomArea/index.ts'
 import { Carousel } from './Carousel.ts'
 
 const LAST = PHOTOS.length - 1
@@ -42,6 +49,76 @@ const PEEKING = `
   .peeking {
     gap: 8px;
     padding-inline: 32px;
+  }
+`
+const VIEWER = `
+  .viewer {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+    max-block-size: none;
+    background: black;
+    color: white;
+    transition: 200ms ease-out;
+    transition-property: opacity, translate;
+  }
+
+  .viewer[data-hiding] {
+    opacity: 0;
+  }
+
+  /* It goes down by itself */
+  .viewer[data-hiding=pulled] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .viewer[open] {
+      opacity: 0;
+    }
+  }
+
+  .bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 16px;
+    white-space: nowrap;
+  }
+
+  .bar > h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .photos {
+    flex: 1;
+    gap: 16px;
+    min-block-size: 0;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+
+  .photos img {
+    transition: 200ms ease-out;
+    transition-property: scale, translate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .viewer,
+    .photos img {
+      transition: none;
+    }
+
+    .photos {
+      scroll-behavior: auto;
+    }
   }
 `
 const meta: Meta<{
@@ -120,5 +197,93 @@ export const Peeking: Story = {
 export const RightToLeft: Story = {
   args: {
     dir: 'rtl'
+  }
+}
+
+/** Photos over the page. A finger turns them, zooms in, and pulls the viewer away. So do the keys, and Escape */
+export const PhotoViewer: Story = {
+  parameters: {
+    layout: 'fullscreen'
+  },
+  render: ({ onTurn }) => {
+    const $open = signal(true)
+    const $index = signal(0)
+    const close = () => {
+      $open(false)
+    }
+
+    return (
+      fragment(
+        style()(VIEWER),
+        Button({
+          'aria-haspopup': 'dialog',
+          onClick() {
+            $open(true)
+          }
+        })(
+          'Photos'
+        ),
+        Dialog({
+          class: 'viewer',
+          open: $open,
+          onClose: close,
+          'aria-labelledby': 'photos-title'
+        })(
+          DialogHandle({
+            class: 'bar'
+          })(
+            h2({
+              id: 'photos-title'
+            })(
+              'Herbs'
+            ),
+            Status()(() => `${$index() + 1} of ${PHOTOS.length}`),
+            Button({
+              disabled: () => $index() === 0,
+              onClick() {
+                $index($index() - 1)
+              }
+            })(
+              'Previous'
+            ),
+            Button({
+              disabled: () => $index() === LAST,
+              onClick() {
+                $index($index() + 1)
+              }
+            })(
+              'Next'
+            ),
+            Button({
+              onClick: close
+            })(
+              'Close'
+            )
+          ),
+          Carousel({
+            class: 'photos',
+            index: $index,
+            onTurn(next) {
+              onTurn(next)
+              $index(next)
+            },
+            'aria-label': 'Photos'
+          })(
+            ...PHOTOS.map(photo => (
+              ZoomArea({
+                // On the dark around a photo, and not the second press of a double one
+                onClick(event) {
+                  if (event.target === event.currentTarget && event.detail < 2) {
+                    close()
+                  }
+                }
+              })(
+                img(photo)
+              )
+            ))
+          )
+        )
+      )
+    )
   }
 }

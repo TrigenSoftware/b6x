@@ -28,3 +28,29 @@ export function pull(target: Element, down: number) {
   fireEvent.touchMove(target, touchAt(target, down))
   fireEvent.touchEnd(target)
 }
+
+/**
+ * Describe a finger in the middle of an element for a pointer event of it.
+ * @param target - The element.
+ * @returns The options of the event.
+ */
+export function pointAt(target: Element) {
+  const { left, top, width, height } = target.getBoundingClientRect()
+
+  return {
+    pointerType: 'touch',
+    isPrimary: true,
+    clientX: left + width / 2,
+    clientY: top + height / 2
+  }
+}
+
+/**
+ * Press twice with a finger, in the middle of an element.
+ * @param target - The element.
+ */
+export function pressTwice(target: Element) {
+  for (let press = 0; press < 2; press++) {
+    fireEvent.pointerUp(target, pointAt(target))
+  }
+}

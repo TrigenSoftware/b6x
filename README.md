@@ -60,6 +60,7 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 | `Popover` | What opens over the page at a control and leaves the page in reach, such as a filter or the actions of a row: the native popover with its `open` in the hands of its owner. It stands at its `anchor`, tells when it is asked to close, gives focus back, and waits for its way out. |
 | `PullToRefresh` | Where the page shows that a finger pulls it down from its very top, to refresh it in place of the browser's own pull, which loads the document anew. It gives the progress of the pull, and the application draws it. |
 | `Carousel` | Pages in a row, one in view, that a finger, a wheel, the arrows or Tab turn: a scroll of the browser with its `index` in the hands of its owner. One swipe is one page. |
+| `ZoomArea` | A picture that a person looks at closer. Two fingers, a double press, + and - zoom it, and a finger, a mouse or the arrows move it. |
 
 The controls keep the native look of the browser until the application draws its own, `appearance: none` included. An arrow of its own for a `Select` goes over it in the `end` of an `InputGroup`, and a press on it opens the list.
 
@@ -367,6 +368,112 @@ Its owner says in `index` which page it stands at, and `onTurn` says that a pers
 - A scroll of a person cannot be refused, so a turn that the owner does not take is taken back: a carousel whose `index` has not followed within a second returns to it.
 - Not everyone can drag, so there are buttons that turn it too, and a `Status` says where it stands.
 - The arrows turn it while focus is in it, and in a dialog wherever focus is, but not from a field.
+
+### ZoomArea
+
+Its first child is the picture. It stands whole in the middle of the area until a person looks closer:
+
+```tsx
+<ZoomArea className={styles.photo}>
+  <img
+    src={src}
+    alt={alt}
+  />
+</ZoomArea>
+```
+
+```css
+.photo {
+  block-size: 60dvh;
+}
+
+.photo > img {
+  transition: scale 200ms, translate 200ms;
+}
+```
+
+- `maxZoom` is the largest a person may make it, `minZoom` the smallest, and `doublePressZoom` what a double press does, in times of its whole size: 4, 1 and 2.5 by default. A plan or a scan asks for more, such as `maxZoom={10}`. With a `minZoom` of less than 1 it may stand smaller, in the middle.
+- Give it a height that does not come from its picture: an area that grows with the picture cannot zoom it.
+- Zoomed in it has `data-zoomed`, and the finger is its own: a dialog with a `DialogHandle` is not pulled by it, and a carousel around turns only once the picture is at its edge.
+- It is whole again at another double press, and once the area is out of sight, as when a carousel turns, or of another size, as when a phone does.
+- In a dialog its keys are heard wherever focus is, but not from a field. Elsewhere it takes them with `tabIndex={0}`, and then it needs a name: `role='group'` and `aria-label`.
+- What stands there beside the picture, such as a sign that it loads, goes after it.
+
+### A photo viewer
+
+It is no component of its own: a `Dialog` with a `Carousel` in it, and a `ZoomArea` on each page. With its bar in a `DialogHandle` a finger pulls it away, by a photo too:
+
+```tsx
+<Dialog
+  className={styles.viewer}
+  open={open}
+  onClose={onClose}
+  aria-labelledby='photos-title'
+>
+  <DialogHandle className={styles.bar}>
+    <h2 id='photos-title'>Basil</h2>
+    <Status>{`${index + 1} of ${photos.length}`}</Status>
+    <Button onClick={onClose}>Close</Button>
+  </DialogHandle>
+  <Carousel
+    className={styles.photos}
+    index={index}
+    onTurn={setIndex}
+    aria-label='Photos'
+  >
+    {photos.map(({ src, alt }) => (
+      <ZoomArea
+        key={src}
+        onClick={onPhotoClick}
+      >
+        <img
+          src={src}
+          alt={alt}
+          loading='lazy'
+        />
+      </ZoomArea>
+    ))}
+  </Carousel>
+</Dialog>
+```
+
+```css
+.viewer {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  transition: opacity 200ms, translate 200ms;
+}
+
+.viewer[data-hiding] {
+  opacity: 0;
+}
+
+.viewer[data-hiding=pulled] {
+  opacity: 1;
+}
+
+.photos {
+  flex: 1;
+  min-block-size: 0;
+}
+```
+
+A press on the dark around a photo lands on the `ZoomArea` itself, and the application decides what it does:
+
+```tsx
+function onPhotoClick(event) {
+  // Not the second press of a double one
+  if (event.target === event.currentTarget && event.detail < 2) {
+    onClose()
+  }
+}
+```
+
+The `PhotoViewer` story of the `Carousel` is the whole of it, for [React](packages/react/src/components/Carousel/Carousel.stories.tsx) and for [Nanoviews](packages/nanoviews/src/components/Carousel/Carousel.stories.ts).
 
 ## Styles
 

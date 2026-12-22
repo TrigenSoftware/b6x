@@ -14,7 +14,7 @@ import {
   isHiding,
   startHiding,
   stopHiding
-} from '../../hiding.ts'
+} from '../../motion.ts'
 import {
   isTaken,
   watchPull

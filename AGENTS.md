@@ -37,6 +37,7 @@ The test: would every application write it again, whatever its design? Then it i
 
 - colors, sizes, spacing, radii, type, shadows, motion, and every token of them;
 - variants, roles and sizes: `primary`, `danger`, `sm`;
+- a number that depends on what is shown, such as how large a photo gets: a prop with a default. One that comes from the hand or the device, such as the time between the two presses of a double one, stays in the base;
 - what fills a slot, the gaps round it, the padding a control keeps for what lies over it, and any wrapper of the children: the base renders them as they come;
 - the look of a state. The base renders `disabled`, `aria-disabled`, `aria-pressed` or `aria-expanded`, and the application draws them.
 
@@ -90,8 +91,8 @@ An import names what it takes: no entry gathers the components.
 - A dialog or a popover raises no on-screen keyboard: under a finger it gives focus to no field, neither as it opens nor as it closes. `autoFocus` of a field is the application's word, and the base does not touch it.
 - A way out is drawn by the application under `[data-hiding]`. The base sets it while the element is still open, waits for the transitions and the animations it starts, and then closes. It takes no duration, and with no motion it closes at once. After a pull it is `data-hiding=pulled`, and the base sends the dialog on down itself: the finger has begun that way. `onClose`, on the native event of the element itself and never of one inside it, comes after the way out.
 - What adds a few bytes is a prop. What pulls in another component or a dependency is a component of its own, so that only those who use it pay for it.
-- Such a component is put together with the first one and is not a second one with more in it: what a finger pulls away is a `Dialog` with a `DialogHandle` in it, not a `Sheet`.
-- A finger is heard in `touch.ts` of `@b6x/common`, and a component says what its pull does. What is under the finger comes first, a list that still scrolls up or a slider: only a handle always pulls. The browser holds each scroll for a listener that may refuse it, so there is one only while the gesture can start. In React it is added in a layout effect: by one that comes once the component is drawn, Chrome may not hear the first finger.
+- Such a component is put together with the first one and is not a second one with more in it: what a finger pulls away is a `Dialog` with a `DialogHandle` in it, not a `Sheet`, and photos over the page are a `Dialog` with a `Carousel` of `ZoomArea` in it, not an `ImageViewer`.
+- A finger is heard in `touch.ts` of `@b6x/common`, and a component says what its pull does. What is under the finger comes first, a list that still scrolls up, a slider or a photo zoomed in: only a handle always pulls. The browser holds each scroll for a listener that may refuse it, so there is one only while the gesture can start. In React it is added in a layout effect: by one that comes once the component is drawn, Chrome may not hear the first finger.
 - Two components in one element are put together with `as`, not made into a third: a status that is heard and not seen is `VisuallyHidden` with `as` `Status`.
 - What can be built outside on the native props is not a prop, however few its bytes: a control has no `onValueChange` beside `onChange`. It is a hook or a function, so that only those who import it pay for it.
 - A component passes on every prop it does not consume, its consumer's handlers included: one it must intercept is called when it lets the event through.

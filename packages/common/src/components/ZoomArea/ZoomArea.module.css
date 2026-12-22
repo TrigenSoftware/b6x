@@ -1,0 +1,32 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+
+/* The picture stands whole in the middle. Once larger it scrolls, from its own edge: `safe`. Scrollbars
+   that take room would come only then, and move it aside */
+
+:where(.root) {
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+/* As large as fits, in its proportions: the `width` and `height` attributes of an image would hold each side
+   apart from the other */
+
+:where(.root > :first-child) {
+  block-size: auto;
+  max-block-size: 100%;
+  inline-size: auto;
+  max-inline-size: 100%;
+  user-select: none;
+}
+
+/* A mouse moves it */
+:where(.root[data-zoomed]) {
+  cursor: grab;
+}
+
+:where(.root[data-zoomed]:active) {
+  cursor: grabbing;
+}

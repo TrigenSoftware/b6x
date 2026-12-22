@@ -11,8 +11,11 @@ import {
 } from './page.mock.ts'
 import { touch } from './touch.mock.ts'
 import {
+  type Pinch,
   type Pull,
   isTaken,
+  watchDoublePress,
+  watchPinch,
   watchPull
 } from './touch.ts'
 
@@ -99,6 +102,16 @@ describe('common', () => {
         append('<input id="level" type="range">')
 
         expect(isTaken(page, get('level'))).toBe(true)
+      })
+
+      it('should leave it to a picture zoomed in, wherever that is scrolled', () => {
+        append('<div id="area"><p id="picture"></p></div>')
+
+        expect(isTaken(page, get('picture'))).toBe(false)
+
+        get('area').dataset.zoomed = ''
+
+        expect(isTaken(page, get('picture'))).toBe(true)
       })
 
       it('should leave it to a page that still goes up, zoomed in or moved by the keyboard', () => {
@@ -338,6 +351,280 @@ describe('common', () => {
 
         expect(onStart).toHaveBeenCalledOnce()
         expect(onEnd).toHaveBeenCalledOnce()
+      })
+    })
+
+    describe('watchPinch', () => {
+      // A picture in an area, and what hears of a pinch on it
+      function show() {
+        const onMove = vi.fn<Pinch['onMove']>()
+        const onEnd = vi.fn<Pinch['onEnd']>()
+        const onStart = vi.fn((_x: number, _y: number): Pinch | undefined => ({
+          onMove,
+          onEnd
+        }))
+
+        append('<div id="area"><p id="picture">Basil</p></div>')
+
+        return {
+          picture: get('picture'),
+          onStart,
+          onMove,
+          onEnd,
+          stop: watchPinch(get('area'), onStart)
+        }
+      }
+
+      it('should tell how many times further apart two fingers go, and what is between them', () => {
+        const {
+          picture,
+          onStart,
+          onMove,
+          onEnd
+        } = show()
+
+        touch(picture, 'touchstart', 0, [100, 100])
+        touch(picture, 'touchstart', 16, [100, 100], [100, 200])
+
+        expect(onStart).toHaveBeenCalledExactlyOnceWith(150, 100)
+
+        touch(picture, 'touchmove', 32, [100, 100], [100, 300])
+        touch(picture, 'touchmove', 48, [120, 200], [120, 250])
+
+        expect(onMove.mock.calls).toEqual([[2, 200, 100], [0.5, 225, 120]])
+        expect(onEnd).not.toHaveBeenCalled()
+
+        touch(picture, 'touchend', 64, [120, 200])
+
+        expect(onEnd).toHaveBeenCalledExactlyOnceWith(0.5, 225, 120)
+      })
+
+      it('should keep two fingers from the browser, and leave it one', () => {
+        const { picture } = show()
+
+        touch(picture, 'touchstart', 0, [100, 100])
+
+        expect(touch(picture, 'touchmove', 16, [140, 100]).defaultPrevented).toBe(false)
+
+        touch(picture, 'touchstart', 32, [140, 100], [100, 200])
+
+        expect(touch(picture, 'touchmove', 48, [140, 100], [100, 300]).defaultPrevented).toBe(true)
+
+        touch(picture, 'touchend', 64, [140, 100])
+
+        expect(touch(picture, 'touchmove', 80, [200, 100]).defaultPrevented).toBe(false)
+      })
+
+      it('should end when a third finger comes, and when the browser takes them', () => {
+        const {
+          picture,
+          onStart,
+          onEnd
+        } = show()
+
+        touch(picture, 'touchstart', 0, [100, 100], [100, 200])
+        touch(picture, 'touchstart', 16, [100, 100], [100, 200], [100, 300])
+
+        expect(onEnd).toHaveBeenCalledExactlyOnceWith(1, 150, 100)
+
+        touch(picture, 'touchstart', 32, [100, 100], [100, 200])
+        touch(picture, 'touchcancel', 48)
+
+        expect(onStart).toHaveBeenCalledTimes(2)
+        expect(onEnd).toHaveBeenCalledTimes(2)
+      })
+
+      it('should leave the fingers to a page zoomed in already', () => {
+        const viewport = Object.assign(new EventTarget(), {
+          scale: 1
+        })
+
+        vi.stubGlobal('visualViewport', viewport)
+
+        const {
+          picture,
+          onStart
+        } = show()
+
+        expect(get('area').style.touchAction).toBe('pan-x pan-y')
+
+        viewport.scale = 2
+        viewport.dispatchEvent(new Event('resize'))
+        touch(picture, 'touchstart', 0, [100, 100], [100, 200])
+
+        expect(get('area').style.touchAction).toBe('manipulation')
+        expect(touch(picture, 'touchmove', 16, [100, 100], [100, 300]).defaultPrevented).toBe(false)
+        expect(onStart).not.toHaveBeenCalled()
+
+        viewport.scale = 1
+        viewport.dispatchEvent(new Event('resize'))
+
+        expect(get('area').style.touchAction).toBe('pan-x pan-y')
+      })
+
+      it('should leave them to a scroll of the browser under way', () => {
+        const {
+          picture,
+          onMove
+        } = show()
+
+        touch(picture, 'touchstart', 0, [100, 100], [100, 200])
+        // It does not ask any more: the event cannot be cancelled
+        picture.dispatchEvent(new TouchEvent('touchmove', {
+          bubbles: true,
+          touches: [100, 300].map((clientX, identifier) => new Touch({
+            identifier,
+            target: picture,
+            clientX
+          }))
+        }))
+
+        expect(onMove).not.toHaveBeenCalled()
+      })
+
+      it('should leave them to the browser with nothing to pinch', () => {
+        const {
+          picture,
+          onStart
+        } = show()
+
+        onStart.mockReturnValueOnce(undefined)
+        touch(picture, 'touchstart', 0, [100, 100], [100, 200])
+
+        expect(touch(picture, 'touchmove', 16, [100, 100], [100, 300]).defaultPrevented).toBe(false)
+      })
+
+      it('should end once stopped, and hear no other fingers', () => {
+        const {
+          picture,
+          onStart,
+          onEnd,
+          stop
+        } = show()
+
+        touch(picture, 'touchstart', 0, [100, 100], [100, 200])
+        stop()
+
+        expect(onEnd).toHaveBeenCalledOnce()
+
+        touch(picture, 'touchend', 16)
+        touch(picture, 'touchstart', 32, [100, 100], [100, 200])
+
+        expect(onStart).toHaveBeenCalledOnce()
+      })
+    })
+
+    describe('watchDoublePress', () => {
+      function show() {
+        const onPress = vi.fn((_event: MouseEvent) => {})
+
+        append('<div id="area"><p id="picture">Basil</p></div>')
+
+        return {
+          onPress,
+          stop: watchDoublePress(get('area'), onPress)
+        }
+      }
+
+      function press(time: number, clientX = 100, pointerType = 'touch', isPrimary = true) {
+        const event = new PointerEvent('pointerup', {
+          bubbles: true,
+          clientX,
+          pointerType,
+          isPrimary
+        })
+
+        Object.defineProperty(event, 'timeStamp', {
+          value: 1000 + time
+        })
+        get('picture').dispatchEvent(event)
+      }
+
+      function pressTwice() {
+        get('picture').dispatchEvent(new MouseEvent('dblclick', {
+          bubbles: true
+        }))
+      }
+
+      it('should hear two presses of a finger one after another, and a third one for the first of the next', () => {
+        const { onPress } = show()
+
+        press(0)
+
+        expect(onPress).not.toHaveBeenCalled()
+
+        press(100, 110)
+
+        expect(onPress).toHaveBeenCalledOnce()
+        expect(onPress.mock.lastCall![0].clientX).toBe(110)
+
+        press(200)
+
+        expect(onPress).toHaveBeenCalledOnce()
+
+        press(300)
+
+        expect(onPress).toHaveBeenCalledTimes(2)
+      })
+
+      it('should not take for it two fingers that go one after the other', () => {
+        const { onPress } = show()
+
+        press(0)
+        press(50, 110, 'touch', false)
+
+        expect(onPress).not.toHaveBeenCalled()
+
+        press(400, 100, 'touch', false)
+        press(450)
+
+        expect(onPress).not.toHaveBeenCalled()
+      })
+
+      it('should not take for it two presses far from each other', () => {
+        const { onPress } = show()
+
+        press(0)
+        press(400)
+        press(500, 200)
+
+        expect(onPress).not.toHaveBeenCalled()
+      })
+
+      it('should hear of a finger once where the browser says it too', () => {
+        const { onPress } = show()
+
+        press(0)
+        press(200)
+        pressTwice()
+
+        expect(onPress).toHaveBeenCalledOnce()
+      })
+
+      it('should hear that of a mouse from the system', () => {
+        const { onPress } = show()
+
+        press(0, 100, 'mouse')
+        press(200, 100, 'mouse')
+
+        expect(onPress).not.toHaveBeenCalled()
+
+        pressTwice()
+
+        expect(onPress).toHaveBeenCalledOnce()
+      })
+
+      it('should hear none once stopped', () => {
+        const {
+          onPress,
+          stop
+        } = show()
+
+        stop()
+        press(0)
+        press(200)
+
+        expect(onPress).not.toHaveBeenCalled()
       })
     })
   })
