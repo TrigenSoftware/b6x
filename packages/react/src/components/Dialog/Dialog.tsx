@@ -18,7 +18,7 @@ import {
   hideDialog,
   isOnBackdrop,
   showDialog,
-  watchPull
+  watchHandle
 } from '@b6x/common/components/Dialog'
 import styles from '@b6x/common/components/Dialog/Dialog.module.css'
 
@@ -166,7 +166,7 @@ export function DialogHandle({
 
   // The element has one ref, and it is taken: the consumer's gets the same element
   useImperativeHandle(ref, () => rootRef.current!, [])
-  useEffect(() => watchPull(rootRef.current!), [])
+  useEffect(() => watchHandle(rootRef.current!), [])
 
   return (
     <div

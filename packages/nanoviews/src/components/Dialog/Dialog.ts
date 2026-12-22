@@ -20,7 +20,7 @@ import {
   hideDialog,
   isOnBackdrop,
   showDialog,
-  watchPull
+  watchHandle
 } from '@b6x/common/components/Dialog'
 import styles from '@b6x/common/components/Dialog/Dialog.module.css'
 
@@ -151,7 +151,7 @@ export const DialogHandle = /* @__PURE__ */ component$(({
 }: DialogHandleProps, children) => {
   let root: HTMLElement
 
-  effect$(() => watchPull(root))
+  effect$(() => watchHandle(root))
 
   return (
     div({

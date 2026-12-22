@@ -9,13 +9,19 @@
     "name": "Dialog",
     "path": "dist/components/Dialog/index.js",
     "import": "*",
-    "limit": "1.7 kB"
+    "limit": "1.75 kB"
   },
   {
     "name": "Popover",
     "path": "dist/components/Popover/index.js",
     "import": "*",
     "limit": "900 B"
+  },
+  {
+    "name": "PullToRefresh",
+    "path": "dist/components/PullToRefresh/index.js",
+    "import": "*",
+    "limit": "800 B"
   },
   {
     "name": "Form",

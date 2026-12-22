@@ -16,6 +16,7 @@ import {
   screen,
   waitFor
 } from '@testing-library/react'
+import { pull } from '../../shared/touch.mock.ts'
 import {
   type DialogProps,
   Dialog,
@@ -84,23 +85,6 @@ function pressBackdrop(dialog: HTMLElement, from = dialog, detail = 1) {
     clientY: 1,
     detail
   })
-}
-
-// A finger that goes down from an element, and lets go with a flick
-function pull(target: HTMLElement) {
-  const touchAt = (clientY: number) => ({
-    touches: [
-      new Touch({
-        identifier: 0,
-        target,
-        clientY
-      })
-    ]
-  })
-
-  fireEvent.touchStart(target, touchAt(0))
-  fireEvent.touchMove(target, touchAt(90))
-  fireEvent.touchEnd(target)
 }
 
 describe('react', () => {
@@ -562,7 +546,7 @@ describe('react', () => {
           const dialog = await open()
           const hidden = closed(dialog)
 
-          pull(screen.getByText('Basil'))
+          pull(screen.getByText('Basil'), 90)
           await hidden
 
           expect(dialog).not.toBeVisible()
@@ -579,7 +563,7 @@ describe('react', () => {
 
           const dialog = await open()
 
-          pull(screen.getByText('Basil'))
+          pull(screen.getByText('Basil'), 90)
 
           expect(dialog.open).toBe(true)
           expect(dialog.style.translate).toBe('')

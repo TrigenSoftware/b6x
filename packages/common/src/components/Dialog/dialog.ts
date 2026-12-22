@@ -15,12 +15,14 @@ import {
   startHiding,
   stopHiding
 } from '../../hiding.ts'
+import {
+  isTaken,
+  watchPull
+} from '../../touch.ts'
 
 // The stylesheet of the component gives the first the value of the second while it locks the page
 const SCROLLBAR = '--dialogSizeScrollbar'
 const SCROLLBAR_MEASURED = '--dialogSizeScrollbarMeasured'
-// A finger that has gone down less is still a press, in pixels
-const SLOP = 4
 // Let go of further down than this part of its height, a dialog goes away
 const FAR = 0.3
 // The way of its last moment, in milliseconds, tells how fast it goes
@@ -259,34 +261,6 @@ export function isOnBackdrop(dialog: HTMLDialogElement, {
   return clientX < left || clientX > right || clientY < top || clientY > bottom
 }
 
-// Whether a finger that goes down from an element is for something else than the dialog
-function isTaken(dialog: HTMLDialogElement, target: Element) {
-  const { isCollapsed, anchorNode } = getSelection()!
-
-  if (
-    // The page, which still goes up: it is zoomed in, or the on-screen keyboard has moved it
-    visualViewport!.offsetTop >= 1
-    // An end of a selection in the dialog, which Safari tells the page of too
-    || (!isCollapsed && dialog.contains(anchorNode))
-    // A dialog or a popover over this one, a slider, or the caret of a field
-    || target.closest('dialog, [popover], [type=range], :read-write:focus') !== dialog
-  ) {
-    return true
-  }
-
-  for (let node = target; ; node = node.parentElement!) {
-    // A list that still scrolls up, or a map: a move down there is not the browser's, as it is with
-    // `auto`, `manipulation`, `pan-y` and `pan-down`
-    if (node.scrollTop >= 1 || !/auto|manip|-y|down/.test(getComputedStyle(node).touchAction)) {
-      return true
-    }
-
-    if (node === dialog) {
-      return false
-    }
-  }
-}
-
 /**
  * Let a finger pull a dialog down, by anything in it that does not take the finger itself. Let go of
  * far down or with a flick, the dialog is asked to close. Out or back, it goes on from there by its
@@ -294,102 +268,44 @@ function isTaken(dialog: HTMLDialogElement, target: Element) {
  * @param handle - The handle, in the dialog: a finger on it always pulls.
  * @returns A function that stops it.
  */
-export function watchPull(handle: HTMLElement) {
-  const controller = new AbortController()
-  const { signal } = controller
+export function watchHandle(handle: HTMLElement) {
   const dialog = handle.closest('dialog')!
   const { style } = dialog
-  // The finger that may pull
-  let finger: Touch | undefined
-  // How far down it has been and when
-  let path: [offset: number, time: number][]
-  // The inline styles from before the pull, while there is one
-  let inline: [transition: string, translate: string, willChange: string] | undefined
-  const release = () => {
-    if (inline) {
-      [style.transition, style.translate, style.willChange] = inline
-    }
 
-    finger = undefined
-    inline = undefined
-  }
-  const onEnd = ({ timeStamp }: Event) => {
-    if (inline) {
-      const [offset] = path.at(-1)!
-      const [from] = path.findLast(([, time]) => timeStamp - time >= MOMENT)!
-
-      release()
-
-      if (offset + (offset - from) * AHEAD > dialog.offsetHeight * FAR) {
-        askDialog(dialog)
-      }
-    }
-  }
-
-  dialog.addEventListener('touchstart', ({ target, touches }) => {
-    // A second finger lets go
-    release()
-
-    if (touches.length === 1) {
-      finger = touches[0]
-      // In its place since long ago: a flick may be over within a moment
-      path = [[0, 0]]
-      // The end comes to what is under the finger, also when that has gone from the dialog
-      target!.addEventListener('touchend', onEnd, {
-        signal
-      })
-      target!.addEventListener('touchcancel', release, {
-        signal
-      })
-    }
-  }, {
-    passive: true,
-    signal
-  })
-  dialog.addEventListener('touchmove', (event) => {
-    if (!finger) {
+  return watchPull(dialog, (target) => {
+    if (isHiding(dialog) || !handle.checkVisibility() || (!handle.contains(target) && isTaken(dialog, target))) {
       return
     }
 
-    const { clientX, clientY } = event.touches[0]
-    const down = clientY - finger.clientY
+    // The inline styles from before the pull
+    const { transition, translate, willChange } = style
+    // How far down the finger has been and when. In its place since long ago: a flick may be over
+    // within a moment
+    const path = [[0, 0]]
 
-    if (!inline) {
-      if (down < SLOP) {
-        return
+    style.transition = 'none'
+    // On a layer of its own it is moved, and not drawn again at each step
+    style.willChange = 'translate'
+
+    return {
+      onMove(down, time) {
+        path.push([down, time])
+        style.translate = `0 ${down}px`
+      },
+      onEnd(time) {
+        style.transition = transition
+        style.translate = translate
+        style.willChange = willChange
+
+        if (time) {
+          const [down] = path.at(-1)!
+          const [from] = path.findLast(([, moment]) => time - moment >= MOMENT)!
+
+          if (down + (down - from) * AHEAD > dialog.offsetHeight * FAR) {
+            askDialog(dialog)
+          }
+        }
       }
-
-      if (
-        down <= Math.abs(clientX - finger.clientX)
-        || !event.cancelable
-        || event.defaultPrevented
-        || isHiding(dialog)
-        || !handle.checkVisibility()
-        || (!handle.contains(event.target as Element) && isTaken(dialog, event.target as Element))
-      ) {
-        release()
-        return
-      }
-
-      inline = [style.transition, style.translate, style.willChange]
-      style.transition = 'none'
-      // On a layer of its own it is moved, and not drawn again at each step
-      style.willChange = 'translate'
     }
-
-    const offset = Math.max(0, down)
-
-    // Or the browser scrolls
-    event.preventDefault()
-    path.push([offset, event.timeStamp])
-    style.translate = `0 ${offset}px`
-  }, {
-    passive: false,
-    signal
   })
-
-  return () => {
-    release()
-    controller.abort()
-  }
 }

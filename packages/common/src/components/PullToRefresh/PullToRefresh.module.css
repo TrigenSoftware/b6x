@@ -1,0 +1,24 @@
+/* How much of a pull that refreshes is done, for the stylesheet of the application. A number, so a
+   `transition` of the property itself takes everything drawn by it back at once */
+
+@property --pullToRefreshProgress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* The browser's own pull loads the document anew, and what is typed in it goes. Where this one leaves
+   a finger to what is under it, that one would come. `none`, as Safari does not heed `contain` */
+
+@media (any-pointer: coarse) {
+  :where(html:has(.root)) {
+    overscroll-behavior-block: none;
+  }
+}
+
+/* Out of `:where()`: whatever transition the application gives it for the way back, it keeps up with
+   the finger */
+
+.root[data-pulling] {
+  transition: none;
+}

@@ -9,6 +9,10 @@ import {
 import { userEvent } from 'vitest/browser'
 import { stubFinger } from '../../focus.mock.ts'
 import {
+  append,
+  get
+} from '../../page.mock.ts'
+import {
   closeDialog,
   showDialog
 } from '../Dialog/index.ts'
@@ -29,14 +33,6 @@ const TRANSITION = `
     opacity: 0;
   }
 `
-
-function append(html: string) {
-  document.body.insertAdjacentHTML('beforeend', html)
-}
-
-function get(id: string) {
-  return document.getElementById(id)!
-}
 
 function isOpen(id: string) {
   return get(id).matches(':popover-open')
@@ -229,7 +225,7 @@ describe('common', () => {
               </dialog>
             `)
             stub()
-            showDialog(get('dialog') as HTMLDialogElement)
+            showDialog(get('dialog'))
             get('dialog').focus()
             showPopover(get('popover'), get('anchor'))
             get('item').focus()
@@ -238,7 +234,7 @@ describe('common', () => {
 
             expect(get('anchor')).toHaveFocus()
 
-            closeDialog(get('dialog') as HTMLDialogElement)
+            closeDialog(get('dialog'))
           })
 
           describe('under a finger', () => {
@@ -327,12 +323,12 @@ describe('common', () => {
             get('opener').focus()
             showPopover(get('popover'), get('opener'))
             get('item').focus()
-            showDialog(get('dialog') as HTMLDialogElement)
+            showDialog(get('dialog'))
             hidePopover(get('popover'), () => {})
 
             expect(get('dialog')).toContainElement(document.activeElement as HTMLElement)
 
-            closeDialog(get('dialog') as HTMLDialogElement)
+            closeDialog(get('dialog'))
 
             expect(get('opener')).toHaveFocus()
           })
@@ -467,10 +463,10 @@ describe('common', () => {
                   <div id="popover" popover="manual"><input id="field"><p id="text">Text</p></div>
                 </dialog>
               `)
-              showDialog(get('dialog') as HTMLDialogElement)
+              showDialog(get('dialog'))
             })
 
-            afterEach(() => closeDialog(get('dialog') as HTMLDialogElement))
+            afterEach(() => closeDialog(get('dialog')))
 
             // In Safari a press on a button there does the same
             it('should not hear a press on words in it, which gives focus to the dialog', async () => {
@@ -539,7 +535,7 @@ describe('common', () => {
 
           it('should hear Escape in the dialog around it', () => {
             append('<dialog id="dialog"><button id="anchor"></button><div id="popover" popover="manual"></div></dialog>')
-            showDialog(get('dialog') as HTMLDialogElement)
+            showDialog(get('dialog'))
 
             const {
               onCancel,
@@ -551,7 +547,7 @@ describe('common', () => {
             expect(onCancel).toHaveBeenCalledOnce()
 
             stop()
-            closeDialog(get('dialog') as HTMLDialogElement)
+            closeDialog(get('dialog'))
           })
 
           it('should hear Escape once a popover inside is on its way out', () => {

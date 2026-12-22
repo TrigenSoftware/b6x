@@ -58,6 +58,7 @@ b6x, short for "basics", is a set of styleless base UI components for React and 
 | `Form` | A form, and the parts that join a control to its label, its hint and its message: `FormField`, `FormFieldset`, `FormLabel`, `FormControl`, `FormButton`, `FormHint` and `FormMessage`. While the form is `busy` it refuses another submit, and so are its controls and buttons. |
 | `Dialog` | A modal dialog, the native `<dialog>` with its `open` in the hands of its owner. The page behind it is out of reach and does not scroll, focus goes back to what opened it, and it waits for its way out. With a `DialogHandle` in it a finger pulls it away. |
 | `Popover` | What opens over the page at a control and leaves the page in reach, such as a filter or the actions of a row: the native popover with its `open` in the hands of its owner. It stands at its `anchor`, tells when it is asked to close, gives focus back, and waits for its way out. |
+| `PullToRefresh` | Where the page shows that a finger pulls it down from its very top, to refresh it in place of the browser's own pull, which loads the document anew. It gives the progress of the pull, and the application draws it. |
 
 The controls keep the native look of the browser until the application draws its own, `appearance: none` included. An arrow of its own for a `Select` goes over it in the `end` of an `InputGroup`, and a press on it opens the list.
 
@@ -293,6 +294,41 @@ A way in by `@starting-style` plays twice in Safari 27, which starts it again at
 - Put it right after its button in the page, so that Tab goes from the button into it.
 - With no `onCancel` nothing asks to close it, and Escape is left to a dialog around it.
 - Its role and its name are the application's: what is in it decides them.
+
+### PullToRefresh
+
+It goes where the pull shows, at the top of the page or over it. `onRefresh` is called as the finger lets go far enough down:
+
+```tsx
+<PullToRefresh
+  className={styles.pull}
+  onRefresh={refetch}
+>
+  <ArrowIcon/>
+</PullToRefresh>
+```
+
+The application draws the pull. `--pullToRefreshProgress` is 0 at rest and 1 where letting go refreshes, and further down it goes on, ever slower. While the finger is down there is `data-pulling` too, with `far` from 1 on:
+
+```css
+.pull {
+  overflow: clip;
+  block-size: calc(56px * var(--pullToRefreshProgress));
+  transition: --pullToRefreshProgress 200ms;
+}
+
+.pull[data-pulling=far] > svg {
+  rotate: 180deg;
+}
+```
+
+- The transition is for the way back, and takes all that is drawn by the progress at once. Under the finger there is none.
+- It goes back as the finger lets go, whatever the refresh takes. To hold it open until the answer, the application gives it a `min-block-size` for that time.
+- Assistive technologies pass over it: how the refresh goes is said in a `Status`. Not everyone can drag, so the page has a button that refreshes it too.
+- What takes the finger itself keeps it, as in a dialog with a `DialogHandle`, and so does a dialog or a popover over the page.
+- A gap moves the page, and the browser paints all of it again at each step. A sign that floats over a heavy page and moves by its `translate` costs less.
+- While it is in the page, the browser's own pull is off, and on an iPhone the page does not bounce at its ends.
+- While it is hidden, as on a wide screen, the page is not pulled. The browser's own pull is still off then, and the application gives it back: `html { overscroll-behavior: auto }`.
 
 ## Styles
 

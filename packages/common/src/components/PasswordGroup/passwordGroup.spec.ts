@@ -5,14 +5,11 @@ import {
   it,
   vi
 } from 'vitest'
+import { get } from '../../page.mock.ts'
 import {
   hideOnSubmit,
   keepCaret
 } from './passwordGroup.ts'
-
-function get<T extends HTMLElement>(id: string) {
-  return document.getElementById(id) as T
-}
 
 function nextFrame() {
   return new Promise(resolve => requestAnimationFrame(resolve))
