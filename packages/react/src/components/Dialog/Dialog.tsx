@@ -55,10 +55,11 @@ export interface DialogProps extends Omit<ComponentPropsWithRef<'dialog'>, 'open
 
 /**
  * A modal dialog: the native `<dialog>` with its `open` in the hands of its owner. The page behind it
- * is out of reach and does not scroll, and focus goes back to what opened it. As it closes, however
- * it does, it first leaves: it is still open, with `data-hiding`, until the transitions that the
- * application puts on that have run. Its contents are there only while it is, and mount into an open
- * dialog. Give it a name, `aria-labelledby` or `aria-label`.
+ * is out of reach and does not scroll, and focus goes back to what opened it, though under a finger
+ * not to a field, which would raise the on-screen keyboard. As it closes, however it does, it first
+ * leaves: it is still open, with `data-hiding`, until the transitions that the application puts on
+ * that have run. Its contents are there only while it is, and mount into an open dialog. Give it a
+ * name, `aria-labelledby` or `aria-label`.
  */
 export function Dialog({
   ref,

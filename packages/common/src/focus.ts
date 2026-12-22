@@ -1,6 +1,6 @@
 interface Opening {
-  /** What had focus before it */
-  opener: HTMLElement | null
+  /** What gets focus back */
+  opener: HTMLElement | null | undefined
   /** The opening of the dialog or the popover that held the opener, if any */
   parent: Opening | undefined
 }
@@ -8,21 +8,16 @@ interface Opening {
 let openings: WeakMap<Element, Opening> | undefined
 
 /**
- * Remember what has focus as a dialog or a popover opens, for `returnFocus`.
+ * Remember what gets focus back from a dialog or a popover, for `returnFocus`.
  * @param overlay - The dialog or the popover, not open yet.
- * @param opener - What gets focus back.
+ * @param opener - What gets it back, if anything does.
  */
-export function rememberFocus(
-  overlay: HTMLElement,
-  // What can have focus has the method to take it, a link of an SVG too
-  opener = document.activeElement as HTMLElement | null
-) {
-  const parent = opener?.closest('dialog, [popover]')
-
+export function rememberFocus(overlay: HTMLElement, opener: HTMLElement | null | undefined) {
   openings ??= new WeakMap()
   openings.set(overlay, {
     opener,
-    parent: parent ? openings.get(parent) : undefined
+    // With neither around the opener the map is asked for nothing, and answers `undefined`
+    parent: openings.get(opener?.closest('dialog, [popover]') as Element)
   })
 }
 
@@ -44,4 +39,34 @@ export function returnFocus(overlay: HTMLElement) {
       return
     }
   }
+}
+
+/**
+ * Whether the on-screen keyboard is up.
+ * @returns Whether it takes a part of the window.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function isKeyboardUp() {
+  // A pixel less is no keyboard, as Firefox rounds `innerHeight` up
+  return visualViewport!.height < innerHeight - 1
+}
+
+/**
+ * Whether the main pointer is a finger.
+ * @returns Whether it is, as on a phone.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function isTouch() {
+  return matchMedia('(pointer: coarse)').matches
+}
+
+/**
+ * Whether an element opens something as it takes focus: under a finger a field raises the on-screen
+ * keyboard, and on an iPhone a select opens its list, a date or a color its picker.
+ * @param element - The element.
+ * @returns Whether it does, so that only a press may give it focus.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function opensOnFocus(element: Element | null) {
+  return isTouch() && element?.matches(':read-write, select, [type=color]')
 }

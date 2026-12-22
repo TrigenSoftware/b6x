@@ -187,11 +187,13 @@ Its motion is the application's. A dialog leaves while it is still open, with `d
 ```
 
 - What it shows stays until `onClose`: cleared together with `open`, it would go from a dialog still in sight.
-- Focus starts on the control with `autoFocus`. With none, it starts on the first control, which in a group of radios is the checked one, and under a finger on the dialog itself, so that a field does not raise the on-screen keyboard. `autoFocus` on the dialog starts it there with a mouse and keys too.
+- The dialog starts focus by itself: on the first control, which in a group of radios is the checked one, and under a finger on the dialog, so that a field does not raise the on-screen keyboard. `autoFocus` starts it on another control, or on the dialog with a mouse and keys too. A field in a dialog takes none: under a finger the keyboard would come with it.
+- As it closes, focus goes back to what opened it. Under a finger a field does not get it back, as the keyboard would come again: the dialog around takes it, if there is one.
 - A close button goes last in the dialog, or focus would start on it.
 - A part that is still loading is `aria-busy`: focus waits on the dialog for what it starts with, and does not go to a control below it.
 - A question that waits for an answer is the same dialog with `role='alertdialog'`, and its text in `aria-describedby`.
 - The page keeps the room of the scrollbar that goes. What is fixed to its right edge keeps it with `margin-right: var(--dialogSizeScrollbar, 0)`.
+- Safari on an iPhone moves the page for a field that the on-screen keyboard would cover, and the dialog puts it back as it leaves. What scrolls the page goes to `onClose`: a smooth scroll already under way would stop.
 
 A sheet of a phone is the same dialog with a `DialogHandle` in it. A finger pulls it down, by the handle or by anything else in it, and a far pull or a flick asks it to close, as Escape does:
 
@@ -287,6 +289,7 @@ A way in by `@starting-style` plays twice in Safari 27, which starts it again at
 
 - What it shows stays until `onClose`, which comes after its way out: cleared together with `open`, it would go from a popover still in sight.
 - Focus stays where it is as it opens, unless a control in it has `autoFocus`.
+- As it closes, focus that is in it goes back to what had it, or else to the anchor. Under a finger a field does not get it, as the on-screen keyboard would come with it. Where the person goes on typing, as after an emoji, the application gives focus to the field itself.
 - Put it right after its button in the page, so that Tab goes from the button into it.
 - With no `onCancel` nothing asks to close it, and Escape is left to a dialog around it.
 - Its role and its name are the application's: what is in it decides them.

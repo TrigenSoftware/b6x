@@ -48,11 +48,12 @@ export interface DialogProps extends Omit<Attributes<'dialog'>, 'open' | 'closed
 
 /**
  * A modal dialog: the native `<dialog>` with its `open` in the hands of its owner. The page behind it
- * is out of reach and does not scroll, and focus goes back to what opened it. As it closes, however
- * it does, it first leaves: it is still open, with `data-hiding`, until the transitions that the
- * application puts on that have run. `onCancel` hears that it is asked to close, and may prevent it;
- * `onClose` hears that it has closed, its way out included. Its contents are there only while it is,
- * and mount into an open dialog. Give it a name, `aria-labelledby` or `aria-label`.
+ * is out of reach and does not scroll, and focus goes back to what opened it, though under a finger
+ * not to a field, which would raise the on-screen keyboard. As it closes, however it does, it first
+ * leaves: it is still open, with `data-hiding`, until the transitions that the application puts on
+ * that have run. `onCancel` hears that it is asked to close, and may prevent it; `onClose` hears
+ * that it has closed, its way out included. Its contents are there only while it is, and mount into
+ * an open dialog. Give it a name, `aria-labelledby` or `aria-label`.
  */
 export const Dialog = /* @__PURE__ */ component$(({
   class: className,

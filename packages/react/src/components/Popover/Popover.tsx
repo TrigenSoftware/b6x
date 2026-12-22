@@ -45,7 +45,8 @@ export interface PopoverProps extends Omit<ComponentPropsWithRef<'div'>, 'popove
  * What opens over the page at its anchor and leaves the page in reach: the native popover with its
  * `open` in the hands of its owner. As it closes, it first leaves: it is still over the page, with
  * `data-hiding`, until the transitions that the application puts on that have run. Focus that was in
- * it goes back to what had it. Its contents are there only while it is. It stands under its anchor,
+ * it goes back to what had it, or else to the anchor, and under a finger to no field, which would
+ * raise the on-screen keyboard. Its contents are there only while it is. It stands under its anchor,
  * from the start of it, or where there is room, and `position-area` puts it elsewhere.
  */
 export function Popover({

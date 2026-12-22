@@ -87,6 +87,7 @@ An import names what it takes: no entry gathers the components.
 - A state in the hands of the owner is as the owner says: a dialog that the browser closes while its `open` stays `true` opens again.
 - What stands over the page at a control is a `Popover`, which is `manual` and never `auto`: the browser takes an `auto` one out of the top layer before its way out, and in Safari Escape closes the dialog around it too.
 - `onCancel` is the word for being asked to close. A dialog then leaves by itself unless its owner prevents that, as the native one does. A popover only asks, as the page under it goes on and its owner has to know at once.
+- A dialog or a popover raises no on-screen keyboard: under a finger it gives focus to no field, neither as it opens nor as it closes. `autoFocus` of a field is the application's word, and the base does not touch it.
 - A way out is drawn by the application under `[data-hiding]`. The base sets it while the element is still open, waits for the transitions and the animations it starts, and then closes. It takes no duration, and with no motion it closes at once. `onClose`, on the native event of the element itself and never of one inside it, comes after the way out.
 - What adds a few bytes is a prop. What pulls in another component or a dependency is a component of its own, so that only those who use it pay for it.
 - Such a component is put together with the first one and is not a second one with more in it: what a finger pulls away is a `Dialog` with a `DialogHandle` in it, not a `Sheet`.

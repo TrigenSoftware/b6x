@@ -7,6 +7,7 @@ import {
   vi
 } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import { stubFinger } from '../../focus.mock.ts'
 import {
   closeDialog,
   showDialog
@@ -41,6 +42,11 @@ function isOpen(id: string) {
   return get(id).matches(':popover-open')
 }
 
+const POINTERS: [name: string, stub: () => void][] = [
+  ['a mouse', () => {}],
+  ['a finger', stubFinger]
+]
+
 function press(from: Element, to = from) {
   const options = {
     bubbles: true
@@ -69,6 +75,7 @@ describe('common', () => {
       describe('popover', () => {
         afterEach(() => {
           document.body.replaceChildren()
+          vi.unstubAllGlobals()
         })
 
         describe('showPopover', () => {
@@ -191,14 +198,112 @@ describe('common', () => {
             expect(get('opener')).toHaveFocus()
           })
 
-          it('should give it to the anchor when nothing had it', () => {
+          it('should give it back to a field', () => {
+            append('<input id="opener"><button id="anchor"></button><div id="popover" popover="manual"><button id="item"></button></div>')
+            get('opener').focus()
+            showPopover(get('popover'), get('anchor'))
+            get('item').focus()
+
+            leavePopover(get('popover'))
+
+            expect(get('opener')).toHaveFocus()
+          })
+
+          it.each(POINTERS)('should give it to the anchor when nothing had it, under %s', (_pointer, stub) => {
             append('<button id="anchor"></button><div id="popover" popover="manual"><input id="field"></div>')
+            stub()
             showPopover(get('popover'), get('anchor'))
             get('field').focus()
 
             leavePopover(get('popover'))
 
             expect(get('anchor')).toHaveFocus()
+          })
+
+          // In Safari a press on a button in a dialog gives focus to the dialog
+          it.each(POINTERS)('should give it to the anchor when a dialog around had it, under %s', (_pointer, stub) => {
+            append(`
+              <dialog id="dialog">
+                <button id="anchor"></button>
+                <div id="popover" popover="manual"><button id="item"></button></div>
+              </dialog>
+            `)
+            stub()
+            showDialog(get('dialog') as HTMLDialogElement)
+            get('dialog').focus()
+            showPopover(get('popover'), get('anchor'))
+            get('item').focus()
+
+            leavePopover(get('popover'))
+
+            expect(get('anchor')).toHaveFocus()
+
+            closeDialog(get('dialog') as HTMLDialogElement)
+          })
+
+          describe('under a finger', () => {
+            beforeEach(stubFinger)
+
+            it('should give it back to a button', () => {
+              append('<button id="opener"></button><button id="anchor"></button><div id="popover" popover="manual"><button id="item"></button></div>')
+              get('opener').focus()
+              showPopover(get('popover'), get('anchor'))
+              get('item').focus()
+
+              leavePopover(get('popover'))
+
+              expect(get('opener')).toHaveFocus()
+            })
+
+            // It would raise the on-screen keyboard, or on an iPhone open a list or a picker
+            it.each([
+              '<input id="opener">',
+              '<textarea id="opener"></textarea>',
+              '<p id="opener" contenteditable></p>',
+              '<select id="opener"></select>',
+              '<input id="opener" type="date">',
+              '<input id="opener" type="color">'
+            ])('should give it to the anchor and not back to a field: %s', (field) => {
+              const onFocus = vi.fn()
+
+              append(`${field}<button id="anchor"></button><div id="popover" popover="manual"><button id="item"></button></div>`)
+              get('opener').focus()
+              get('opener').addEventListener('focus', onFocus)
+              showPopover(get('popover'), get('anchor'))
+              get('item').focus()
+
+              leavePopover(get('popover'))
+
+              expect(onFocus).not.toHaveBeenCalled()
+              expect(get('anchor')).toHaveFocus()
+            })
+
+            it('should not give it back to a field that is the anchor', () => {
+              const onFocus = vi.fn()
+
+              append('<input id="anchor"><div id="popover" popover="manual"><button id="item"></button></div>')
+              get('anchor').focus()
+              get('anchor').addEventListener('focus', onFocus)
+              showPopover(get('popover'), get('anchor'))
+              get('item').focus()
+
+              leavePopover(get('popover'))
+
+              expect(onFocus).not.toHaveBeenCalled()
+            })
+
+            it('should not give it to a field that is the anchor when nothing had it', () => {
+              const onFocus = vi.fn()
+
+              append('<input id="anchor"><div id="popover" popover="manual"><button id="item"></button></div>')
+              get('anchor').addEventListener('focus', onFocus)
+              showPopover(get('popover'), get('anchor'))
+              get('item').focus()
+
+              leavePopover(get('popover'))
+
+              expect(onFocus).not.toHaveBeenCalled()
+            })
           })
 
           it('should leave focus that has gone elsewhere', () => {

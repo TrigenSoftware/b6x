@@ -4,6 +4,9 @@ import type {
 } from '../../events.types.ts'
 import { refuseEvent } from '../../events.ts'
 import {
+  isKeyboardUp,
+  isTouch,
+  opensOnFocus,
   rememberFocus,
   returnFocus
 } from '../../focus.ts'
@@ -24,10 +27,42 @@ const FAR = 0.3
 const MOMENT = 80
 // It would go on for so many such moments
 const AHEAD = 4
+// Where the page under a dialog stands, and where the on-screen keyboard has moved it from there
+let place: number | undefined
+let keyboardPlace: number | undefined
 
 function stay(dialog: HTMLDialogElement) {
   stopHiding(dialog)
   dialog.removeEventListener('click', refuseEvent, true)
+}
+
+function onScroll() {
+  // A finger moves the page then too, whatever locks it
+  if (isKeyboardUp()) {
+    keyboardPlace = scrollY
+  } else {
+    place = scrollY
+  }
+}
+
+// Safari on an iPhone moves the page for a field in a dialog that the keyboard would cover, and leaves
+// it there. It goes back as the dialog starts to leave, still under the backdrop, and once more as it
+// closes: Safari does not scroll a locked page zoomed in, as it is for a field with small words
+function returnPage() {
+  // Until the last of the dialogs leaves the keyboard may move it again
+  if (document.querySelector('dialog:modal:not([data-hiding])')) {
+    return
+  }
+
+  removeEventListener('scroll', onScroll)
+
+  // Not where the application has scrolled it since
+  if (scrollY === keyboardPlace) {
+    scrollTo({
+      top: place,
+      behavior: 'instant'
+    })
+  }
 }
 
 /**
@@ -36,6 +71,9 @@ function stay(dialog: HTMLDialogElement) {
  * @param dialog - The dialog to show.
  */
 export function showDialog(dialog: HTMLDialogElement) {
+  addEventListener('scroll', onScroll)
+  // The browser closes a dialog on its own too: the page is back before the application hears of it
+  dialog.addEventListener('close', returnPage, true)
   stay(dialog)
 
   if (dialog.open) {
@@ -46,11 +84,28 @@ export function showDialog(dialog: HTMLDialogElement) {
   const { offsetWidth } = root
   // By another dialog, which has measured it
   const locked = getComputedStyle(root).getPropertyValue(SCROLLBAR)
+  let opener = document.activeElement as HTMLElement | null
 
-  rememberFocus(dialog)
+  // As the dialog closes, the browser itself gives focus back to what has it now. The field that the
+  // person was in would raise the on-screen keyboard again, so it lets go of focus first, to the dialog
+  // around if there is one
+  if (opensOnFocus(opener)) {
+    opener!.blur()
+    opener = opener!.closest('dialog')
+    opener?.focus()
+  }
+
+  rememberFocus(dialog, opener)
   dialog.showModal()
 
+  // One that comes back has its contents already, and the browser has put focus on the first of them
+  if (isTouch()) {
+    dialog.focus()
+  }
+
   if (!locked) {
+    place = scrollY
+
     // How much wider the page has become: not at all with a `scrollbar-gutter` of its own, which
     // `clientWidth` does not tell
     const width = root.offsetWidth - offsetWidth
@@ -71,6 +126,7 @@ export function closeDialog(dialog: HTMLDialogElement) {
   }
 
   dialog.close()
+  returnPage()
   stay(dialog)
   returnFocus(dialog)
 }
@@ -83,7 +139,14 @@ export function closeDialog(dialog: HTMLDialogElement) {
 export function hideDialog(dialog: HTMLDialogElement) {
   if (dialog.open && !isHiding(dialog)) {
     dialog.addEventListener('click', refuseEvent, true)
+
+    // The keyboard leaves with the dialog: for a field in focus Safari would move the page again
+    if (isKeyboardUp()) {
+      dialog.focus()
+    }
+
     startHiding(dialog, () => closeDialog(dialog))
+    returnPage()
   }
 }
 
@@ -138,7 +201,7 @@ export function cancelDialog<E extends CancelEvent>(
  * @param dialog - The open dialog.
  */
 export function focusDialog(dialog: HTMLDialogElement) {
-  if (document.activeElement !== dialog || matchMedia('(pointer: coarse)').matches) {
+  if (document.activeElement !== dialog || isTouch()) {
     return
   }
 

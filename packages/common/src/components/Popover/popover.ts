@@ -1,4 +1,5 @@
 import {
+  opensOnFocus,
   rememberFocus,
   returnFocus
 } from '../../focus.ts'
@@ -32,8 +33,14 @@ export function showPopover(popover: HTMLElement, anchor: HTMLElement | null) {
 
   anchors ??= new WeakMap()
   anchors.set(popover, anchor)
-  // A press gives a button no focus in Safari
-  rememberFocus(popover, document.activeElement === document.body ? anchor : undefined)
+
+  // Focus goes back to what has it now, or else to the anchor: in Safari a press gives a button none,
+  // and takes it to a dialog around
+  const opener = [document.activeElement as HTMLElement, anchor].find(
+    element => !(element?.matches('body, dialog') || opensOnFocus(element))
+  )
+
+  rememberFocus(popover, opener)
   // Firefox puts it at the anchor it had before unless it has laid the page out without it
   popover.getBoundingClientRect()
   popover.showPopover({

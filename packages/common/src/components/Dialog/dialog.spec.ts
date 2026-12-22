@@ -1,10 +1,12 @@
 import {
   afterEach,
+  beforeEach,
   describe,
   expect,
   it,
   vi
 } from 'vitest'
+import { stubFinger } from '../../focus.mock.ts'
 import {
   cancelDialog,
   closeDialog,
@@ -17,6 +19,8 @@ import {
 import styles from './Dialog.module.css'
 
 const TALL_PAGE = 'html::-webkit-scrollbar { width: 15px } body { height: 200vh }'
+// It stands at 1000 as a dialog with a field opens, and the on-screen keyboard moves it to 1400
+const LONG_PAGE = '<style>body { height: 5000px }</style>'
 
 function append(html: string) {
   document.body.insertAdjacentHTML('beforeend', html)
@@ -24,6 +28,14 @@ function append(html: string) {
 
 function get<T extends HTMLElement = HTMLDialogElement>(id: string) {
   return document.getElementById(id) as T
+}
+
+function closed(dialog: HTMLDialogElement) {
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', resolve, {
+      once: true
+    })
+  })
 }
 
 function getScrollbar() {
@@ -51,6 +63,26 @@ function touch(target: Element, type: string, time: number, ...fingers: [y: numb
   return event
 }
 
+// By the application, or by the browser and a finger while the on-screen keyboard is up
+async function scrollPage(top: number) {
+  scrollTo({
+    top,
+    behavior: 'instant'
+  })
+
+  // The event of it comes with the next frame, and one of the page before may too
+  for (let frame = 0; frame < 2; frame++) {
+    await new Promise(requestAnimationFrame)
+  }
+}
+
+// It takes a part of the window
+function raiseKeyboard() {
+  vi.stubGlobal('visualViewport', {
+    height: innerHeight - 300
+  })
+}
+
 function createCancel(options?: EventInit) {
   return new Event('cancel', {
     cancelable: true,
@@ -64,6 +96,7 @@ describe('common', () => {
       describe('dialog', () => {
         afterEach(() => {
           document.body.replaceChildren()
+          vi.unstubAllGlobals()
         })
 
         describe('showDialog', () => {
@@ -137,6 +170,40 @@ describe('common', () => {
 
             expect(getScrollbar()).toBe('')
           })
+
+          it('should start focus on the first control of a dialog that comes back', () => {
+            append('<dialog id="dialog"><input id="field"></dialog>')
+
+            showDialog(get('dialog'))
+
+            expect(get('field')).toHaveFocus()
+          })
+
+          it('should start it on the dialog itself under a finger', () => {
+            stubFinger()
+            append('<dialog id="dialog"><input id="field"></dialog>')
+
+            showDialog(get('dialog'))
+
+            expect(get('dialog')).toHaveFocus()
+          })
+
+          it('should put back a page moved by the on-screen keyboard before a dialog that the browser closes says so', async () => {
+            const onClose = vi.fn(() => scrollY)
+
+            append(`${LONG_PAGE}<dialog id="dialog"><input id="field"></dialog>`)
+            get('dialog').addEventListener('close', onClose)
+            await scrollPage(1000)
+            showDialog(get('dialog'))
+            get('field').focus()
+            raiseKeyboard()
+            await scrollPage(1400)
+
+            get('dialog').close()
+            await closed(get('dialog'))
+
+            expect(onClose).toHaveReturnedWith(1000)
+          })
         })
 
         describe('closeDialog', () => {
@@ -202,6 +269,118 @@ describe('common', () => {
 
             expect(get('opener')).toHaveFocus()
           })
+
+          it('should give it back to a field', () => {
+            append('<input id="opener"><dialog id="dialog"></dialog>')
+            get('opener').focus()
+
+            showDialog(get('dialog'))
+            closeDialog(get('dialog'))
+
+            expect(get('opener')).toHaveFocus()
+          })
+
+          describe('under a finger', () => {
+            beforeEach(stubFinger)
+
+            // On an iPhone focus opens the list of a select and the picker of a date or a color too
+            it.each([
+              '<input id="opener">',
+              '<textarea id="opener"></textarea>',
+              '<p id="opener" contenteditable></p>',
+              '<select id="opener"></select>',
+              '<input id="opener" type="date">',
+              '<input id="opener" type="color">'
+            ])('should not give it back to a field: %s', (field) => {
+              const onFocus = vi.fn()
+
+              append(`${field}<dialog id="dialog"></dialog>`)
+              get('opener').focus()
+              get('opener').addEventListener('focus', onFocus)
+
+              showDialog(get('dialog'))
+              closeDialog(get('dialog'))
+
+              expect(onFocus).not.toHaveBeenCalled()
+              expect(document.body).toHaveFocus()
+            })
+
+            it.each([
+              '<button id="opener"></button>',
+              '<input id="opener" type="checkbox">',
+              '<input id="opener" readonly>'
+            ])('should give it back, and once, to what raises no keyboard: %s', (control) => {
+              const onFocus = vi.fn()
+
+              append(`${control}<dialog id="dialog"></dialog>`)
+              get('opener').focus()
+              get('opener').addEventListener('focus', onFocus)
+
+              showDialog(get('dialog'))
+              closeDialog(get('dialog'))
+
+              expect(onFocus).toHaveBeenCalledOnce()
+              expect(get('opener')).toHaveFocus()
+            })
+
+            it('should give it to the dialog around the field', () => {
+              const onFocus = vi.fn()
+
+              append('<dialog id="outer"><input id="field"><dialog id="inner"></dialog></dialog>')
+              showDialog(get('outer'))
+              get('field').focus()
+              get('field').addEventListener('focus', onFocus)
+
+              showDialog(get('inner'))
+              closeDialog(get('inner'))
+
+              expect(onFocus).not.toHaveBeenCalled()
+              expect(get('outer')).toHaveFocus()
+            })
+
+            it('should give it there too when the browser closes the dialog on its own', () => {
+              const onFocus = vi.fn()
+
+              append('<dialog id="outer"><input id="field"><dialog id="inner"></dialog></dialog>')
+              showDialog(get('outer'))
+              get('field').focus()
+              get('field').addEventListener('focus', onFocus)
+
+              showDialog(get('inner'))
+              get('inner').close()
+
+              expect(onFocus).not.toHaveBeenCalled()
+              expect(get('outer')).toHaveFocus()
+            })
+          })
+
+          it('should put back at once a page that the on-screen keyboard has moved', async () => {
+            append(`${LONG_PAGE}<dialog id="dialog"><input id="field"></dialog>`)
+            await scrollPage(1000)
+            showDialog(get('dialog'))
+            get('field').focus()
+            raiseKeyboard()
+            await scrollPage(1400)
+
+            closeDialog(get('dialog'))
+
+            expect(scrollY).toBe(1000)
+          })
+
+          it('should leave the page where the application has scrolled it', async () => {
+            append(`${LONG_PAGE}<dialog id="dialog"><input id="field"></dialog>`)
+            await scrollPage(1000)
+            showDialog(get('dialog'))
+            get('field').focus()
+            raiseKeyboard()
+            await scrollPage(1400)
+
+            scrollTo(0, 0)
+            closeDialog(get('dialog'))
+            await closed(get('dialog'))
+
+            expect(scrollY).toBe(0)
+          })
         })
 
         describe('hideDialog', () => {
@@ -234,14 +413,6 @@ describe('common', () => {
               }
             </style>
           `
-
-          function closed(dialog: HTMLDialogElement) {
-            return new Promise((resolve) => {
-              dialog.addEventListener('close', resolve, {
-                once: true
-              })
-            })
-          }
 
           it('should close at once when nothing runs', () => {
             append('<dialog id="dialog"></dialog>')
@@ -337,6 +508,248 @@ describe('common', () => {
             await new Promise(resolve => setTimeout(resolve, 150))
 
             expect(get('dialog').open).toBe(true)
+          })
+
+          describe('on-screen keyboard', () => {
+            async function showWithField(top = 1000) {
+              append(`${STYLES}${LONG_PAGE}<dialog id="dialog" class="${styles.root}"><input id="field"><button id="button"></button></dialog>`)
+              await scrollPage(top)
+              showDialog(get('dialog'))
+            }
+
+            it('should put back the page it has moved, as the dialog starts to leave', async () => {
+              await showWithField()
+              get('field').focus()
+              raiseKeyboard()
+              await scrollPage(1400)
+
+              hideDialog(get('dialog'))
+
+              expect(get('dialog').open).toBe(true)
+              expect(scrollY).toBe(1000)
+            })
+
+            it('should put it back after a finger has moved it further, and after the keyboard has gone', async () => {
+              await showWithField()
+              get('field').focus()
+              raiseKeyboard()
+              await scrollPage(1400)
+              await scrollPage(600)
+              get('button').focus()
+              vi.unstubAllGlobals()
+
+              hideDialog(get('dialog'))
+
+              expect(scrollY).toBe(1000)
+            })
+
+            it('should put it back when it has moved for one field after another', async () => {
+              await showWithField()
+              get('field').focus()
+              raiseKeyboard()
+              await scrollPage(1400)
+              get('button').focus()
+              get('field').focus()
+              await scrollPage(1500)
+
+              hideDialog(get('dialog'))
+
+              expect(scrollY).toBe(1000)
+            })
+
+            it('should put it back where the application has scrolled it since the dialog opened', async () => {
+              await showWithField(0)
+              await scrollPage(1000)
+              get('field').focus()
+              raiseKeyboard()
+              await scrollPage(1400)
+
+              hideDialog(get('dialog'))
+
+              expect(scrollY).toBe(1000)
+            })
+
+            it('should put it back at once when the page scrolls smoothly', async () => {
+              await showWithField()
+              append('<style>html { scroll-behavior: smooth }</style>')
+              get('field').focus()
+              raiseKeyboard()
+              await scrollPage(1400)
+
+              hideDialog(get('dialog'))
+
+              expect(scrollY).toBe(1000)
+            })
+
+            // Safari refuses to scroll a page that is both locked and zoomed in, and it zooms in for a
+            // field with words of less than 16 px
+            it('should put it back as the dialog closes when it could not be as the dialog started to leave', async () => {
+              await showWithField()
+              get('field').focus()
+              raiseKeyboard()
+              await scrollPage(1400)
+              hideDialog(get('dialog'))
+              await scrollPage(1400)
+
+              await closed(get('dialog'))
+
+              expect(scrollY).toBe(1000)
+            })
+
+            it('should put it back with the last of the dialogs', async () => {
+              await showWithField()
+              append(`<dialog id="question" class="${styles.root}"></dialog>`)
+              get('field').focus()
+              raiseKeyboard()
+              await scrollPage(1400)
+              showDialog(get('question'))
+              hideDialog(get('question'))
+
+              expect(scrollY).toBe(1400)
+
+              await closed(get('question'))
+              await scrollPage(1500)
+              hideDialog(get('dialog'))
+
+              expect(scrollY).toBe(1000)
+            })
+
+            it('should put it back after a dialog that takes the place of another', async () => {
+              await showWithField()
+              append(`<dialog id="next" class="${styles.root}"><input id="code"></dialog>`)
+              get('field').focus()
+              raiseKeyboard()
+              await scrollPage(1400)
+              hideDialog(get('dialog'))
+              showDialog(get('next'))
+              get('code').focus()
+              await scrollPage(1500)
+
+              hideDialog(get('next'))
+
+              expect(scrollY).toBe(1000)
+            })
+
+            it('should put it back after a dialog that has turned back', async () => {
+              await showWithField()
+              hideDialog(get('dialog'))
+              showDialog(get('dialog'))
+              get('field').focus()
+              raiseKeyboard()
+              await scrollPage(1400)
+
+              hideDialog(get('dialog'))
+
+              expect(scrollY).toBe(1000)
+            })
+
+            it('should leave together with the dialog, as Safari would move the page again for a field in focus', async () => {
+              await showWithField()
+              get('field').focus()
+              raiseKeyboard()
+
+              hideDialog(get('dialog'))
+
+              expect(get('dialog').open).toBe(true)
+              expect(get('dialog')).toHaveFocus()
+            })
+
+            it('should leave focus in a field without it', async () => {
+              await showWithField()
+              get('field').focus()
+
+              hideDialog(get('dialog'))
+
+              expect(get('field')).toHaveFocus()
+            })
+
+            it('should leave the page where the application has scrolled it', async () => {
+              await showWithField()
+              get('field').focus()
+              raiseKeyboard()
+              await scrollPage(1400)
+
+              scrollTo(0, 2500)
+              hideDialog(get('dialog'))
+
+              expect(scrollY).toBe(2500)
+            })
+
+            it('should leave it where the application scrolls it on the way out', async () => {
+              await showWithField()
+              get('field').focus()
+              raiseKeyboard()
+              await scrollPage(1400)
+
+              hideDialog(get('dialog'))
+              await scrollPage(0)
+              await closed(get('dialog'))
+
+              expect(scrollY).toBe(0)
+            })
+
+            it('should let the application scroll it smoothly when the keyboard has not moved it', async () => {
+              await showWithField()
+              get('field').focus()
+              raiseKeyboard()
+              get('button').focus()
+
+              scrollTo({
+                top: 1500,
+                behavior: 'smooth'
+              })
+              hideDialog(get('dialog'))
+              await vi.waitFor(() => expect(scrollY).toBe(1500), 3000)
+            })
+
+            it('should leave alone a page scrolled without it', async () => {
+              await showWithField()
+              get('field').focus()
+              await scrollPage(1200)
+
+              hideDialog(get('dialog'))
+
+              expect(scrollY).toBe(1200)
+            })
+
+            it('should not be taken for a height that the browser rounds', async () => {
+              await showWithField()
+              get('field').focus()
+              vi.stubGlobal('visualViewport', {
+                height: innerHeight - 0.5
+              })
+              await scrollPage(1200)
+
+              hideDialog(get('dialog'))
+
+              expect(scrollY).toBe(1200)
+              expect(get('field')).toHaveFocus()
+            })
+
+            it('should leave alone a page whose own field has raised it', async () => {
+              raiseKeyboard()
+              await showWithField()
+
+              hideDialog(get('dialog'))
+
+              expect(scrollY).toBe(1000)
+            })
+
+            it('should leave alone the page of the next dialog', async () => {
+              await showWithField()
+              get('field').focus()
+              raiseKeyboard()
+              await scrollPage(1400)
+              hideDialog(get('dialog'))
+              await closed(get('dialog'))
+              vi.unstubAllGlobals()
+              await scrollPage(1400)
+
+              showDialog(get('dialog'))
+              hideDialog(get('dialog'))
+
+              expect(scrollY).toBe(1400)
+            })
           })
         })
 
@@ -457,13 +870,10 @@ describe('common', () => {
           })
 
           it('should leave focus on the dialog under a finger', () => {
-            vi.stubGlobal('matchMedia', (query: string) => ({
-              matches: query === '(pointer: coarse)'
-            }))
+            stubFinger()
             show('<input>')
 
             focusDialog(get('dialog'))
-            vi.unstubAllGlobals()
 
             expect(get('dialog')).toHaveFocus()
           })
