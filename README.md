@@ -228,6 +228,7 @@ A sheet of a phone is the same dialog with a `DialogHandle` in it. A finger pull
 ```
 
 - The pull is the `translate` of the dialog. With a motion of `translate` it goes on from where the finger left it, away or back.
+- Pulled away it leaves with `data-hiding=pulled`, and goes on down by itself, whatever way out the application draws. So a dialog that fades at a press keeps from that here: `[data-hiding=pulled] { opacity: 1 }`.
 - While the handle is hidden, as here on a wide screen, the dialog is not pulled.
 - What takes the finger itself keeps it: a list that still scrolls up, a slider, text that is being selected, a map with `touch-action: none`. The handle always pulls.
 - Not everyone can drag, so the dialog has a button that closes it too.

@@ -15,7 +15,7 @@
     "name": "Popover",
     "path": "dist/components/Popover/index.js",
     "import": "*",
-    "limit": "900 B"
+    "limit": "950 B"
   },
   {
     "name": "PullToRefresh",

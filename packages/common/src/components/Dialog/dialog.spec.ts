@@ -963,6 +963,38 @@ describe('common', () => {
             expect(get('dialog').style.translate).toBe('')
           })
 
+          it('should send it out on down, whatever the way out of the application', async () => {
+            const { onCancel } = show()
+
+            append(`
+              <style>
+                #dialog { transition: opacity 100ms, translate 100ms }
+                #dialog[data-hiding] { opacity: 0 }
+              </style>
+            `)
+
+            const dialog = get('dialog')
+
+            dialog.className = styles.root
+            onCancel.mockImplementation(event => cancelDialog(dialog, event, false, undefined))
+            pull(get('text'))
+            touch(get('text'), 'touchend', 24)
+
+            const { top } = dialog.getBoundingClientRect()
+
+            expect(dialog.dataset.hiding).toBe('pulled')
+
+            await new Promise(resolve => setTimeout(resolve, 50))
+
+            expect(dialog.getBoundingClientRect().top).toBeGreaterThan(top)
+
+            await closed(dialog)
+            showDialog(dialog)
+            hideDialog(dialog)
+
+            expect(dialog.dataset.hiding).toBe('')
+          })
+
           it('should ask to close at a flick', () => {
             const { onCancel } = show()
 

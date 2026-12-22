@@ -72,7 +72,7 @@ export function hidePopover(popover: HTMLElement, onHidden: () => void) {
 
   leavePopover(popover)
   popover.inert = true
-  startHiding(popover, () => {
+  startHiding(popover, '', () => {
     popover.hidePopover()
     stopHiding(popover)
     onHidden()

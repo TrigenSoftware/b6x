@@ -32,6 +32,8 @@ const AHEAD = 4
 // Where the page under a dialog stands, and where the on-screen keyboard has moved it from there
 let place: number | undefined
 let keyboardPlace: number | undefined
+// How a dialog that is asked to close now goes out, for its `data-hiding`
+let way = ''
 
 function stay(dialog: HTMLDialogElement) {
   stopHiding(dialog)
@@ -135,6 +137,7 @@ export function closeDialog(dialog: HTMLDialogElement) {
 
 /**
  * Send a dialog out: it stays open with `data-hiding` while the motion of that runs, and then closes.
+ * After a pull the attribute is `pulled`, and by the stylesheet of the component the dialog goes on down.
  * On its way out it refuses a press, the second of a double one among them.
  * @param dialog - The dialog to hide.
  */
@@ -147,7 +150,7 @@ export function hideDialog(dialog: HTMLDialogElement) {
       dialog.focus()
     }
 
-    startHiding(dialog, () => closeDialog(dialog))
+    startHiding(dialog, way, () => closeDialog(dialog))
     returnPage()
   }
 }
@@ -302,7 +305,9 @@ export function watchHandle(handle: HTMLElement) {
           const [from] = path.findLast(([, moment]) => time - moment >= MOMENT)!
 
           if (down + (down - from) * AHEAD > dialog.offsetHeight * FAR) {
+            way = 'pulled'
             askDialog(dialog)
+            way = ''
           }
         }
       }

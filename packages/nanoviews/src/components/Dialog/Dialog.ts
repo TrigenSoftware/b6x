@@ -41,7 +41,7 @@ export interface DialogProps extends Omit<Attributes<'dialog'>, 'open' | 'closed
    */
   autoFocus?: Signalish<boolean | undefined>
   /**
-   * Set while it leaves, for its motion.
+   * Set while it leaves, for its motion. After a pull it is `pulled`, and the dialog goes on down.
    */
   'data-hiding'?: never
 }

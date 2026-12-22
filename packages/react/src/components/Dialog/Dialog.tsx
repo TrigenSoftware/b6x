@@ -38,7 +38,7 @@ export interface DialogProps extends Omit<ComponentPropsWithRef<'dialog'>, 'open
    */
   autoFocus?: boolean
   /**
-   * Set while it leaves, for its motion.
+   * Set while it leaves, for its motion. After a pull it is `pulled`, and the dialog goes on down.
    */
   'data-hiding'?: never
   /**

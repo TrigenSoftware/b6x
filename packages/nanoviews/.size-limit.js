@@ -82,7 +82,7 @@ export default [
     name: 'Dialog',
     path: 'dist/components/Dialog/index.js',
     import: '{ Dialog }',
-    limit: '1.35 kB',
+    limit: '1.4 kB',
     modifyRolldownConfig
   },
   {
@@ -96,7 +96,7 @@ export default [
     name: 'Popover',
     path: 'dist/components/Popover/index.js',
     import: '*',
-    limit: '1.15 kB',
+    limit: '1.2 kB',
     modifyRolldownConfig
   },
   {

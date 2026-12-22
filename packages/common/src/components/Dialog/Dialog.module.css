@@ -7,6 +7,13 @@
   outline: none;
 }
 
+/* Pulled down it goes on down. With nothing but the way out that the application draws for a press or
+   a key, such as a fade, it would go back up to its place as it leaves */
+
+:where(.root[data-hiding=pulled]) {
+  translate: 0 100%;
+}
+
 /* Out of `:where()`, unlike the look: these two hold whatever the application writes */
 
 /* A `display` of the application's would show a closed dialog too, and a transition of `all` with

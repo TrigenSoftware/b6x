@@ -26,15 +26,16 @@ export function stopHiding(element: HTMLElement) {
  * it goes at once. Taken out of the top layer first, it would be gone before they run: only Chrome
  * keeps it over the page.
  * @param element - The element.
+ * @param how - The value of `data-hiding`: empty, or the name of a way out of its own.
  * @param onHidden - Takes it out of the top layer. Not called when it has turned back.
  */
-export function startHiding(element: HTMLElement, onHidden: () => void) {
+export function startHiding(element: HTMLElement, how: string, onHidden: () => void) {
   const options = {
     subtree: true
   }
   const running = element.getAnimations(options)
 
-  element.dataset.hiding = ''
+  element.dataset.hiding = how
 
   // What ran before, such as a spinner, may never end
   const leaving = element.getAnimations(options).filter(animation => !running.includes(animation))
