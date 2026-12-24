@@ -5,8 +5,10 @@
   position: absolute;
 }
 
-/* Clipped to nothing whatever its size, until it takes focus. In Safari a press of a mouse takes focus off a
-   link, and gone from under it the link would hear of no press */
+/**
+ * Clipped to nothing whatever its size, until it takes focus. In Safari a press of a mouse takes focus off a
+ * link, and gone from under it the link would hear of no press
+ */
 
 :where(.root:not(:focus, :active)) {
   clip-path: inset(50%);

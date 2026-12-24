@@ -1,7 +1,9 @@
 /* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
 
-/* At least as wide as its field, and no longer than there is room for. It opens on the side with more of
-   that, so it does not change sides as the options do */
+/**
+ * At least as wide as its field, and no longer than there is room for. It opens on the side with more of
+ * that, so it does not change sides as the options do
+ */
 
 :where(.popover) {
   box-sizing: border-box;
@@ -16,8 +18,10 @@
   flex-direction: column;
 }
 
-/* The words of an option start where those of the others do, and a button centres its own. With `html` this
-   wins over the button whichever stylesheet loads last, and a class of the application over both */
+/**
+ * The words of an option start where those of the others do, and a button centres its own. With `html` this
+ * wins over the button whichever stylesheet loads last, and a class of the application over both
+ */
 
 html :where(.option) {
   justify-content: start;

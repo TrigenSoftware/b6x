@@ -4,8 +4,10 @@
   flex-direction: column;
 }
 
-/* The words of an item start where those of the others do, and a button centres its own. With `html` this
-   wins over the button whichever stylesheet loads last, and a class of the application over both */
+/**
+ * The words of an item start where those of the others do, and a button centres its own. With `html` this
+ * wins over the button whichever stylesheet loads last, and a class of the application over both
+ */
 
 html :where(.item) {
   justify-content: start;

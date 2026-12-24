@@ -5,8 +5,10 @@
   align-items: center;
 }
 
-/* Over the words, unseen: it takes the press, the focus and the keys. An iPhone zooms the page to a field
-   of a smaller font */
+/**
+ * Over the words, unseen: it takes the press, the focus and the keys. An iPhone zooms the page to a field
+ * of a smaller font
+ */
 
 :where(.root > input) {
   position: absolute;
@@ -25,15 +27,19 @@
   cursor: pointer;
 }
 
-/* Its focus is seen round the whole, by the ring of the browser. As in any text field it is there after a
-   press too, and Safari matches no `:focus-visible` while a part of a date has focus */
+/**
+ * Its focus is seen round the whole, by the ring of the browser. As in any text field it is there after a
+ * press too, and Safari matches no `:focus-visible` while a part of a date has focus
+ */
 
 :where(.root:has(> input:focus)) {
   outline: auto;
 }
 
-/* Of its parts the day alone stays, for one stop of Tab in Chrome and Safari, where each part is one.
-   With none left both pass the field over on the way back */
+/**
+ * Of its parts the day alone stays, for one stop of Tab in Chrome and Safari, where each part is one.
+ * With none left both pass the field over on the way back
+ */
 
 :where(.root > input)::-webkit-datetime-edit-month-field,
 :where(.root > input)::-webkit-datetime-edit-year-field,

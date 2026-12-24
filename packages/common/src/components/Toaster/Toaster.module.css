@@ -1,8 +1,10 @@
 /* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
 
-/* A place and not a box: nothing is seen of it but the toasts, and a press between them is for the page.
-   Where it stands is the application's, by `inset`: without that the browser leaves it in the middle of
-   the window, as any popover */
+/**
+ * A place and not a box: nothing is seen of it but the toasts, and a press between them is for the page.
+ * Where it stands is the application's, by `inset`: without that the browser leaves it in the middle of
+ * the window, as any popover
+ */
 
 :where(.root) {
   pointer-events: none;

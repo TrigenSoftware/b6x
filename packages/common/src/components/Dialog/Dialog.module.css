@@ -1,14 +1,18 @@
 /* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
 
-/* Focus starts on the dialog itself under a finger, and while its contents are on their way: a place
-   to start from, not a control. Safari would draw a ring round it each time */
+/**
+ * Focus starts on the dialog itself under a finger, and while its contents are on their way: a place
+ * to start from, not a control. Safari would draw a ring round it each time
+ */
 
 :where(.root) {
   outline: none;
 }
 
-/* Pulled down it goes on down. With nothing but the way out that the application draws for a press or
-   a key, such as a fade, it would go back up to its place as it leaves */
+/**
+ * Pulled down it goes on down. With nothing but the way out that the application draws for a press or
+ * a key, such as a fade, it would go back up to its place as it leaves
+ */
 
 :where(.root[data-hiding=pulled]) {
   translate: 0 100%;
@@ -16,18 +20,22 @@
 
 /* Out of `:where()`, unlike the look: these two hold whatever the application writes */
 
-/* A `display` of the application's would show a closed dialog too, and a transition of `all` with
-   `allow-discrete` would bring it back, empty, once it has left */
+/**
+ * A `display` of the application's would show a closed dialog too, and a transition of `all` with
+ * `allow-discrete` would bring it back, empty, once it has left
+ */
 
 .root:not([open]) {
   display: none;
   transition: none;
 }
 
-/* The page behind a modal does not scroll. Its scrollbar goes, and the room of it stays, measured
-   as the dialog opens, so nothing moves sideways. On the right in a page of either direction.
-   The property is there for what the application fixes to that edge, as long as the lock is,
-   whoever ends it: the browser closes a dialog on its own too */
+/**
+ * The page behind a modal does not scroll. Its scrollbar goes, and the room of it stays, measured
+ * as the dialog opens, so nothing moves sideways. On the right in a page of either direction.
+ * The property is there for what the application fixes to that edge, as long as the lock is,
+ * whoever ends it: the browser closes a dialog on its own too
+ */
 
 html:has(.root:modal) {
   --dialogSizeScrollbar: var(--dialogSizeScrollbarMeasured, 0px);

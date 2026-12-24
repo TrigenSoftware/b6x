@@ -1,9 +1,11 @@
-/* Under its anchor, in the middle of it, and where the window has no room, over it or beside it. The first
-   turn is both flips at once: that is the other side for one that the application puts beside its anchor
-   too. The two places after it are for Chrome before 144, which does not slide it along the edge of the
-   window to keep it in: there it stands from the start of its anchor or from the end. Chrome tries no
-   more than five. By the `margin: auto` that a popover has from the browser, Chrome before 143 would
-   leave it in the middle of the room beside its anchor */
+/**
+ * Under its anchor, in the middle of it, and where the window has no room, over it or beside it. The first
+ * turn is both flips at once: that is the other side for one that the application puts beside its anchor
+ * too. The two places after it are for Chrome before 144, which does not slide it along the edge of the
+ * window to keep it in: there it stands from the start of its anchor or from the end. Chrome tries no
+ * more than five. By the `margin: auto` that a popover has from the browser, Chrome before 143 would
+ * leave it in the middle of the room beside its anchor
+ */
 
 :where(.root) {
   margin: 0;
@@ -16,9 +18,11 @@
   pointer-events: none;
 }
 
-/* Out of `:where()`, as it holds whatever the application writes: a `display` of the application's
-   would show a closed one too, and a transition of `all` with `allow-discrete` would bring it back
-   once it has left */
+/**
+ * Out of `:where()`, as it holds whatever the application writes: a `display` of the application's
+ * would show a closed one too, and a transition of `all` with `allow-discrete` would bring it back
+ * once it has left
+ */
 
 .root:not(:popover-open) {
   display: none;

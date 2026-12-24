@@ -11,8 +11,10 @@
   grid-area: 1 / 1;
 }
 
-/* With something after it, it keeps the room alone. A `<template>` is nothing yet: React leaves one for what
-   is still on its way from the server */
+/**
+ * With something after it, it keeps the room alone. A `<template>` is nothing yet: React leaves one for what
+ * is still on its way from the server
+ */
 
 :where(.placeholder:has(~ :not(template))) {
   visibility: hidden;

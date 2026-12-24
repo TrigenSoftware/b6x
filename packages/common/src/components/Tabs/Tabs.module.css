@@ -1,5 +1,7 @@
-/* Out of `:where()`, as it holds whatever the application writes: a `display` of the application's would
-   show the panels that are not selected too */
+/**
+ * Out of `:where()`, as it holds whatever the application writes: a `display` of the application's would
+ * show the panels that are not selected too
+ */
 
 .panel[hidden] {
   display: none;
