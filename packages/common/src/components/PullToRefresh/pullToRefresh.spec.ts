@@ -143,6 +143,30 @@ describe('common', () => {
             expect(getPull()).toEqual([undefined, 0.5])
           })
 
+          it('should stay where letting go refreshes until the answer, and go back by the transition', () => {
+            const { onRefresh } = show()
+
+            onRefresh.mockImplementation(() => {
+              get('pull').dataset.refreshing = ''
+            })
+            append('<style>.custom { transition: --pullToRefreshProgress 1s linear }</style>')
+            pull(140)
+
+            expect(getPull()).toEqual(['far', 1])
+
+            touch(get('text'), 'touchend', 500)
+
+            expect(getPull()).toEqual([undefined, 1])
+
+            delete get('pull').dataset.refreshing
+
+            const [transition] = get('pull').getAnimations()
+
+            transition.currentTime = 500
+
+            expect(getPull()).toEqual([undefined, 0.5])
+          })
+
           it('should leave a page that is not at its top', async () => {
             show()
             await scrollPage(50)

@@ -299,18 +299,20 @@ A way in by `@starting-style` plays twice in Safari 27, which starts it again at
 - As it closes, focus that is in it goes back to what had it, or else to the anchor. Under a finger a field does not get it, as the on-screen keyboard would come with it. Where the person goes on typing, as after an emoji, the application gives focus to the field itself.
 - Put it right after its button in the page, so that Tab goes from the button into it.
 - With no `onCancel` nothing asks to close it, and Escape is left to a dialog around it.
+- The page stays in reach, so a press outside also presses what is there, such as a link. Under a finger `event.preventDefault()` in `onCancel` stops that: the tap closes the popover and does nothing else.
 - Its role and its name are the application's: what is in it decides them.
 
 ### PullToRefresh
 
-It goes where the pull shows, at the top of the page or over it. `onRefresh` is called as the finger lets go far enough down:
+It goes where the pull shows, at the top of the page or over it. `onRefresh` is called as the finger lets go far enough down, and `refreshing` holds the pull there until the answer:
 
 ```tsx
 <PullToRefresh
   className={styles.pull}
+  refreshing={refreshing}
   onRefresh={refetch}
 >
-  <ArrowIcon/>
+  {refreshing ? <Spinner/> : <ArrowIcon/>}
 </PullToRefresh>
 ```
 
@@ -329,7 +331,7 @@ The application draws the pull. `--pullToRefreshProgress` is 0 at rest and 1 whe
 ```
 
 - The transition is for the way back, and takes all that is drawn by the progress at once. Under the finger there is none.
-- It goes back as the finger lets go, whatever the refresh takes. To hold it open until the answer, the application gives it a `min-block-size` for that time.
+- While `refreshing` the progress stays at 1, there is `data-refreshing`, and the page is not pulled again. Without `refreshing` it goes back as the finger lets go, and the next pull refreshes again.
 - Assistive technologies pass over it: how the refresh goes is said in a `Status`. Not everyone can drag, so the page has a button that refreshes it too.
 - What takes the finger itself keeps it, as in a dialog with a `DialogHandle`, and so does a dialog or a popover over the page.
 - A gap moves the page, and the browser paints all of it again at each step. A sign that floats over a heavy page and moves by its `translate` costs less.

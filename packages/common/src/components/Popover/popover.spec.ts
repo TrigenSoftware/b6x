@@ -12,6 +12,7 @@ import {
   append,
   get
 } from '../../page.mock.ts'
+import { touch } from '../../touch.mock.ts'
 import {
   closeDialog,
   showDialog
@@ -43,9 +44,10 @@ const POINTERS: [name: string, stub: () => void][] = [
   ['a finger', stubFinger]
 ]
 
-function press(from: Element, to = from) {
+function press(from: Element, to = from, pointerType = 'mouse') {
   const options = {
-    bubbles: true
+    bubbles: true,
+    pointerType
   }
 
   from.dispatchEvent(new PointerEvent('pointerdown', options))
@@ -489,6 +491,63 @@ describe('common', () => {
             expect(onCancel).not.toHaveBeenCalled()
 
             stop()
+          })
+
+          describe('under a finger', () => {
+            beforeEach(() => append('<button id="anchor"></button><p id="text"></p><div id="popover" popover="manual"></div>'))
+
+            it('should hear a press outside by the event that a click comes of', () => {
+              const {
+                onCancel,
+                stop
+              } = watch()
+
+              press(get('text'), get('text'), 'touch')
+
+              expect(onCancel).not.toHaveBeenCalled()
+
+              const event = touch(get('text'), 'touchend', 0)
+
+              expect(onCancel).toHaveBeenCalledExactlyOnceWith(event)
+
+              stop()
+            })
+
+            it('should not hear one that has scrolled the page', () => {
+              const {
+                onCancel,
+                stop
+              } = watch()
+
+              get('text').dispatchEvent(new PointerEvent('pointerdown', {
+                bubbles: true,
+                pointerType: 'touch'
+              }))
+              get('text').dispatchEvent(new TouchEvent('touchend', {
+                bubbles: true
+              }))
+
+              expect(onCancel).not.toHaveBeenCalled()
+
+              stop()
+            })
+
+            it('should not hear the one that has opened it, as by a long press', () => {
+              const {
+                onCancel,
+                stop
+              } = watch()
+
+              get('text').dispatchEvent(new PointerEvent('pointerup', {
+                bubbles: true,
+                pointerType: 'touch'
+              }))
+              touch(get('text'), 'touchend', 0)
+
+              expect(onCancel).not.toHaveBeenCalled()
+
+              stop()
+            })
           })
 
           it('should hear focus that goes outside, and not into the popover or its anchor', () => {

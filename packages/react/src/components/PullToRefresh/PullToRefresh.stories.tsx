@@ -40,8 +40,7 @@ const GAP = `
     place-content: center;
     overflow: clip;
     block-size: calc(56px * var(--pullToRefreshProgress));
-    transition: 200ms ease-out;
-    transition-property: --pullToRefreshProgress, min-block-size;
+    transition: --pullToRefreshProgress 200ms ease-out;
   }
 
   .gap[data-pulling=far] > span {
@@ -52,13 +51,6 @@ const GAP = `
     .gap {
       transition: none;
     }
-  }
-`
-// At once, as the pull closes to this height, and back by the transition of the gap
-const HELD = `
-  .held {
-    min-block-size: 56px;
-    transition-property: --pullToRefreshProgress;
   }
 `
 const FLOATING = `
@@ -105,8 +97,14 @@ const meta = {
       isRotated: false
     }
   },
+  argTypes: {
+    refreshing: {
+      control: 'boolean'
+    }
+  },
   args: {
     className: 'gap',
+    refreshing: false,
     onRefresh: fn()
   },
   render: props => (
@@ -153,8 +151,13 @@ export const Floating: Story = {
   play: ({ canvasElement }) => hold(canvasElement, 170)
 }
 
-/** Held open by the application until the answer, by a class of its own: the pull itself is over by then */
+/** Until the answer it stays where letting go refreshes, and takes no other pull */
 export const Refreshing: Story = {
+  parameters: {
+    controls: {
+      exclude: ['refreshing']
+    }
+  },
   render: function Render({ onRefresh }) {
     const [refreshing, setRefreshing] = useState(true)
     const onRefreshCallback = () => {
@@ -172,10 +175,11 @@ export const Refreshing: Story = {
     return (
       <>
         <style>
-          {GAP + HELD}
+          {GAP}
         </style>
         <PullToRefresh
-          className={refreshing ? 'gap held' : 'gap'}
+          className='gap'
+          refreshing={refreshing}
           onRefresh={onRefreshCallback}
         >
           <span>

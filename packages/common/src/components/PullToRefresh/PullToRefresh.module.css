@@ -7,6 +7,11 @@
   initial-value: 0;
 }
 
+/* Until the answer it stays where letting go refreshes, and goes back from there */
+:where(.root[data-refreshing]) {
+  --pullToRefreshProgress: 1;
+}
+
 /* The browser's own pull loads the document anew, and what is typed in it goes. Where this one leaves
    a finger to what is under it, that one would come. `none`, as Safari does not heed `contain` */
 

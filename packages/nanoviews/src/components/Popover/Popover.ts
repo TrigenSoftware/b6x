@@ -34,7 +34,8 @@ export interface PopoverProps extends Omit<Attributes<'div'>, 'popover' | 'inert
   'data-hiding'?: never
   /**
    * It is asked to close, by Escape, the back gesture, a press outside or focus that goes outside:
-   * its owner closes it, or it stays.
+   * its owner closes it, or it stays. A finger outside presses what is under it too, unless the event
+   * is prevented.
    */
   onCancel?(event: Event): void
   /**

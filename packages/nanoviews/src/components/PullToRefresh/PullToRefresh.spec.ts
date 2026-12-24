@@ -1,6 +1,7 @@
 import {
   describe,
   expect,
+  expectTypeOf,
   it,
   vi
 } from 'vitest'
@@ -14,7 +15,10 @@ import {
   p
 } from 'nanoviews'
 import { pull } from '../../shared/touch.mock.ts'
-import { PullToRefresh } from './PullToRefresh.ts'
+import {
+  type PullToRefreshProps,
+  PullToRefresh
+} from './PullToRefresh.ts'
 
 describe('nanoviews', () => {
   describe('components', () => {
@@ -35,6 +39,26 @@ describe('nanoviews', () => {
         pull(screen.getByText('Basil'), 140)
 
         expect(onRefresh).toHaveBeenCalledExactlyOnceWith()
+      })
+
+      it('should take no other pull until the answer, and say so to the stylesheet', () => {
+        const onRefresh = vi.fn()
+        const $refreshing = signal(true)
+
+        render(PullToRefresh({
+          refreshing: $refreshing,
+          onRefresh
+        })('Pull'))
+        pull(screen.getByText('Pull'), 140)
+
+        expect(onRefresh).not.toHaveBeenCalled()
+        expect(screen.getByText('Pull')).toHaveAttribute('data-refreshing', '')
+
+        $refreshing(false)
+        pull(screen.getByText('Pull'), 140)
+
+        expect(onRefresh).toHaveBeenCalledOnce()
+        expect(screen.getByText('Pull')).not.toHaveAttribute('data-refreshing')
       })
 
       it('should be for the eye alone', () => {
@@ -58,6 +82,11 @@ describe('nanoviews', () => {
         expect($pull()).toBe(screen.getByText('Pull'))
         expect($pull()).toHaveClass('custom')
         expect($pull()).toHaveAttribute('id', 'pull')
+      })
+
+      it('should take only what works', () => {
+        expectTypeOf<PullToRefreshProps['data-pulling']>().toEqualTypeOf<undefined>()
+        expectTypeOf<PullToRefreshProps['data-refreshing']>().toEqualTypeOf<undefined>()
       })
 
       it('should hear no finger once it has gone', () => {

@@ -99,7 +99,8 @@ function isCovered(popover: HTMLElement, target: Element) {
 
 /**
  * Hear when an open popover is asked to close: by Escape, the back gesture, a press outside it or
- * focus that goes outside it. Its anchor is not outside: a press on it is for its own handler.
+ * focus that goes outside it. Its anchor is not outside: a press on it is for its own handler. A finger
+ * asks by its `touchend`: with that prevented it presses nothing on the page.
  * @param popover - The open popover.
  * @param getAnchor - Its anchor.
  * @param onCancel - Called with the event that asks.
@@ -162,7 +163,13 @@ export function watchPopover(
   }, options)
   // Once it is released, so a finger that scrolls the page does not count, nor the end of a selection
   document.addEventListener('pointerup', (event) => {
-    if (pressed && isOutside(event)) {
+    if (pressed && isOutside(event) && event.pointerType !== 'touch') {
+      onCancel(event)
+    }
+  }, options)
+  // The click of a finger comes of this one, and after a scroll there is none to prevent
+  document.addEventListener('touchend', (event) => {
+    if (pressed && event.cancelable) {
       onCancel(event)
     }
   }, options)

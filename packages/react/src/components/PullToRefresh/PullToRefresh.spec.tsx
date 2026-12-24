@@ -1,6 +1,7 @@
 import {
   describe,
   expect,
+  expectTypeOf,
   it,
   vi
 } from 'vitest'
@@ -10,7 +11,10 @@ import {
   screen
 } from '@testing-library/react'
 import { pull } from '../../shared/touch.mock.ts'
-import { PullToRefresh } from './PullToRefresh.tsx'
+import {
+  type PullToRefreshProps,
+  PullToRefresh
+} from './PullToRefresh.tsx'
 
 describe('react', () => {
   describe('components', () => {
@@ -31,6 +35,36 @@ describe('react', () => {
         pull(screen.getByText('Basil'), 140)
 
         expect(onRefresh).toHaveBeenCalledExactlyOnceWith()
+      })
+
+      it('should take no other pull until the answer, and say so to the stylesheet', () => {
+        const onRefresh = vi.fn()
+        const { rerender } = render(
+          <PullToRefresh
+            refreshing
+            onRefresh={onRefresh}
+          >
+            Pull
+          </PullToRefresh>
+        )
+
+        pull(screen.getByText('Pull'), 140)
+
+        expect(onRefresh).not.toHaveBeenCalled()
+        expect(screen.getByText('Pull')).toHaveAttribute('data-refreshing', '')
+
+        rerender(
+          <PullToRefresh
+            refreshing={false}
+            onRefresh={onRefresh}
+          >
+            Pull
+          </PullToRefresh>
+        )
+        pull(screen.getByText('Pull'), 140)
+
+        expect(onRefresh).toHaveBeenCalledOnce()
+        expect(screen.getByText('Pull')).not.toHaveAttribute('data-refreshing')
       })
 
       it('should hear a finger before the page is drawn', () => {
@@ -88,6 +122,11 @@ describe('react', () => {
         expect(ref).toHaveBeenCalledExactlyOnceWith(screen.getByText('Pull'))
         expect(screen.getByText('Pull')).toHaveClass('custom')
         expect(screen.getByText('Pull')).toHaveAttribute('id', 'pull')
+      })
+
+      it('should take only what works', () => {
+        expectTypeOf<PullToRefreshProps['data-pulling']>().toEqualTypeOf<undefined>()
+        expectTypeOf<PullToRefreshProps['data-refreshing']>().toEqualTypeOf<undefined>()
       })
 
       it('should hear no finger once it has gone', () => {
