@@ -21,4 +21,4 @@ catalog:
   vitest: ^5.1.2
 workspaceConcurrency: 0
 minimumReleaseAgeExclude:
-  - nanoviews@2.1.0
+  - nanoviews@2.1.1
