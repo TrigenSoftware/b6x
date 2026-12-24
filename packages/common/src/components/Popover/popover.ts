@@ -1,5 +1,6 @@
 import { isComposing } from '../../events.ts'
 import {
+  isFocusLost,
   opensOnFocus,
   rememberFocus,
   returnFocus
@@ -58,14 +59,13 @@ export function showPopover(popover: HTMLElement, anchor: HTMLElement | null) {
  */
 export function leavePopover(popover: HTMLElement) {
   if (popover.matches(OPEN)) {
-    const { activeElement, body } = document
-    // An item that its own press takes out of the page leaves focus to nobody
-    const isLost = activeElement === body && focused && !focused.isConnected
+    // Such as with an item that its own press takes out of the page
+    const isLost = isFocusLost(focused)
 
     // Or it would be kept, and the page it was in with it
     focused = undefined
 
-    if (isLost || popover.contains(activeElement)) {
+    if (isLost || popover.contains(document.activeElement)) {
       returnFocus(popover)
     }
   }

@@ -5,12 +5,16 @@ import {
   it,
   vi
 } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import {
   render,
   screen,
   waitFor
 } from '@testing-library/react'
-import { createRef } from 'react'
+import {
+  type ReactNode,
+  createRef
+} from 'react'
 import {
   type InfiniteScrollProps,
   InfiniteScroll
@@ -133,6 +137,84 @@ describe('react', () => {
         await wait()
 
         expect(onLoadMore).toHaveBeenCalledExactlyOnceWith('ahead')
+      })
+
+      it('should ask for none by itself while paused', async () => {
+        const onLoadMore = vi.fn()
+        const { rerender } = render(
+          <InfiniteScroll
+            loading={false}
+            paused
+            onLoadMore={onLoadMore}
+          />
+        )
+
+        await wait()
+
+        expect(onLoadMore).not.toHaveBeenCalled()
+
+        rerender(
+          <InfiniteScroll
+            loading={false}
+            onLoadMore={onLoadMore}
+          />
+        )
+        await waitFor(() => expect(onLoadMore).toHaveBeenCalledOnce())
+      })
+
+      describe('with focus on a button in it', () => {
+        function renderList(plants: string[], end: ReactNode) {
+          return (
+            <>
+              <ul>
+                {plants.map(plant => (
+                  <li key={plant}>
+                    <a href='#plant'>
+                      {plant}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {end}
+              <a href='#about'>About</a>
+            </>
+          )
+        }
+
+        function renderEnd(failed: boolean) {
+          return (
+            <InfiniteScroll
+              loading={!failed}
+              paused={failed}
+              onLoadMore={vi.fn()}
+            >
+              {failed && <button>Try again</button>}
+            </InfiniteScroll>
+          )
+        }
+
+        it('should lead Tab to the new rows once the button has gone with its press', async () => {
+          const { rerender } = render(renderList(['Basil', 'Mint'], renderEnd(true)))
+
+          screen.getByText('Try again').focus()
+          rerender(renderList(['Basil', 'Mint'], renderEnd(false)))
+          await waitFor(() => expect(screen.getByText('Mint')).toHaveFocus())
+          rerender(renderList(['Basil', 'Mint', 'Sage'], renderEnd(false)))
+          await userEvent.tab()
+
+          expect(screen.getByText('Sage')).toHaveFocus()
+        })
+
+        it('should lead it there as it goes itself with the last page', async () => {
+          const { rerender } = render(renderList(['Basil', 'Mint'], renderEnd(true)))
+
+          screen.getByText('Try again').focus()
+          rerender(renderList(['Basil', 'Mint', 'Sage'], null))
+          await waitFor(() => expect(screen.getByText('Mint')).toHaveFocus())
+          await userEvent.tab()
+
+          expect(screen.getByText('Sage')).toHaveFocus()
+        })
       })
 
       it('should pass its props and its ref on', () => {

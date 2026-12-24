@@ -8,7 +8,8 @@ import {
   isTouch,
   opensOnFocus,
   rememberFocus,
-  returnFocus
+  returnFocus,
+  tryFocus
 } from '../../focus.ts'
 import {
   isHiding,
@@ -222,13 +223,8 @@ export function focusDialog(dialog: HTMLDialogElement) {
       return
     }
 
-    if (element.tabIndex >= 0) {
-      element.focus()
-
-      // One that is disabled or hidden does not take it
-      if (document.activeElement === element) {
-        return
-      }
+    if (tryFocus(element)) {
+      return
     }
   }
 }

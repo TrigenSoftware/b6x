@@ -5,6 +5,7 @@ import {
   it,
   vi
 } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { COMPOSING } from '../../events.mock.ts'
 import {
   append,
@@ -13,6 +14,7 @@ import {
 } from '../../page.mock.ts'
 import {
   type ComboboxStart,
+  pressCombobox,
   pressComboboxKey,
   watchOptions
 } from './combobox.ts'
@@ -109,6 +111,55 @@ describe('common', () => {
         afterEach(() => {
           document.body.replaceChildren()
           vi.restoreAllMocks()
+        })
+
+        describe('pressCombobox', () => {
+          // Whether the list is to open, at each press
+          function hear() {
+            const opens: boolean[] = []
+
+            get('field').addEventListener('click', event => opens.push(pressCombobox(event)))
+
+            return opens
+          }
+
+          it('should open the list at a press on the field', async () => {
+            appendCombobox()
+
+            const opens = hear()
+
+            await userEvent.click(get('field'))
+
+            expect(opens).toEqual([true])
+            expect(get('field').inputMode).toBe('')
+          })
+
+          it('should open it at the `click()` of a script, with focus in the field and the on-screen keyboard down', () => {
+            appendCombobox()
+
+            const opens = hear()
+
+            get('field').click()
+
+            expect(opens).toEqual([true])
+            expect(document.activeElement).toBe(get('field'))
+            expect(get('field').inputMode).toBe('none')
+          })
+
+          it('should do nothing in a field that is read-only, nor at a press that is prevented', () => {
+            appendCombobox()
+            get<HTMLInputElement>('field').readOnly = true
+
+            const opens = hear()
+
+            get('field').click()
+            get<HTMLInputElement>('field').readOnly = false
+            get('field').addEventListener('click', event => event.preventDefault(), true)
+            get('field').click()
+
+            expect(opens).toEqual([false, false])
+            expect(document.activeElement).toBe(document.body)
+          })
         })
 
         describe('pressComboboxKey', () => {

@@ -184,6 +184,12 @@ They have no props of their own. A `FormLabel` takes those of a `<label>`, but f
 - `busy` alone is not heard everywhere, so say what the form waits for in a [`Status`](../Status/README.md), as in the example.
 - While the form is busy a `FormLabel` refuses a press: on an iPhone it would open the list of a busy select.
 
+## Rendered on a server
+
+- The form is `inert` until its page hydrates: it takes no press, no focus and no key. Nothing hears its submit before that, and the browser would send it itself, with its fields in the address, a password among them.
+- One with an `action` is live from the start, as that says where to send it.
+- A field with `autoFocus` gets focus as the page hydrates, unless a person has put it elsewhere by then.
+
 ## Styles
 
 It brings only two things: a fieldset that may be narrower than the longest line in it, and an empty message that opens no gap in the layout. All else is the application's.

@@ -16,6 +16,7 @@ import {
 } from 'react'
 import {
   type ComboboxStart,
+  pressCombobox,
   pressComboboxKey,
   watchOptions
 } from '@b6x/common/components/Combobox'
@@ -67,8 +68,9 @@ export interface ComboboxProps {
 /**
  * A field that suggests as a person types: a `ComboboxInput`, and a `ComboboxPopover` with a
  * `ComboboxList` of `ComboboxOption`s. It renders nothing of its own. Typing, a press on the field and
- * the arrows open the list, and focus by itself does not. The arrows go through the options while focus
- * stays in the field, and the one they are at is `aria-selected`.
+ * the arrows open the list, and focus by itself does not. A button of the application's opens it by
+ * `click()` of the field, which takes focus then with the on-screen keyboard down. The arrows go through the
+ * options while focus stays in the field, and the one they are at is `aria-selected`.
  */
 export function Combobox({
   autoHighlight,
@@ -141,7 +143,7 @@ export function ComboboxInput({
       onClick={(event) => {
         onClick?.(event)
 
-        if (!event.defaultPrevented && !event.currentTarget.readOnly) {
+        if (pressCombobox(event)) {
           setStart(start => start ?? 'none')
         }
       }}

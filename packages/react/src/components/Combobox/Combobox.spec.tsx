@@ -173,6 +173,29 @@ describe('react', () => {
         expect(isOpen()).toBe(false)
       })
 
+      it('should open by a button of the application, with the on-screen keyboard down', async () => {
+        render(
+          <>
+            <Plants/>
+            <button onClick={() => getField().click()}>Show plants</button>
+          </>
+        )
+        await userEvent.click(screen.getByText('Show plants'))
+
+        expect(isOpen()).toBe(true)
+        expect(getField()).toHaveFocus()
+        expect(getField()).toHaveAttribute('inputmode', 'none')
+
+        await userEvent.keyboard('{ArrowDown}')
+
+        expect(getHighlighted()).toBe('Basil')
+
+        await userEvent.click(getField())
+
+        expect(getHighlighted()).toBe('Basil')
+        expect(getField()).not.toHaveAttribute('inputmode', 'none')
+      })
+
       it('should open by the arrows and go through the options, with focus in the field', async () => {
         render(
           <Plants/>

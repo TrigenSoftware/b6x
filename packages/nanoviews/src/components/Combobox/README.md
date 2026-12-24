@@ -180,4 +180,4 @@ It brings the options one under another, with their words at the start, and a po
 
 - While the list is `aria-busy` no option is highlighted by itself, and with `autoHighlight` Enter waits for the new ones.
 - Options that belong together stand in an element with `role='group'` and an `aria-label`.
-- A button of the application's opens the list as a person would: it gives focus to the field and calls `click()` of it.
+- A button of the application's opens the list by `click()` of the field. The field takes focus, and on a phone the keyboard, which would cover the list, stays down until a person presses the field.

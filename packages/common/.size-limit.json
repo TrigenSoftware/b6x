@@ -39,7 +39,7 @@
     "name": "Combobox",
     "path": "dist/components/Combobox/index.js",
     "import": "*",
-    "limit": "1.05 kB"
+    "limit": "1.2 kB"
   },
   {
     "name": "Tooltip",
@@ -63,7 +63,7 @@
     "name": "InfiniteScroll",
     "path": "dist/components/InfiniteScroll/index.js",
     "import": "*",
-    "limit": "250 B"
+    "limit": "550 B"
   },
   {
     "name": "SkipLink",

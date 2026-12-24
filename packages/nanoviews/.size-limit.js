@@ -124,7 +124,7 @@ export default [
     name: 'Dialog with a handle',
     path: 'dist/components/Dialog/index.js',
     import: '*',
-    limit: '2.15 kB',
+    limit: '2.2 kB',
     modifyRolldownConfig
   },
   {
@@ -145,7 +145,7 @@ export default [
     name: 'Combobox',
     path: 'dist/components/Combobox/index.js',
     import: '*',
-    limit: '2.8 kB',
+    limit: '2.9 kB',
     modifyRolldownConfig
   },
   {
@@ -180,7 +180,7 @@ export default [
     name: 'InfiniteScroll',
     path: 'dist/components/InfiniteScroll/index.js',
     import: '*',
-    limit: '400 B',
+    limit: '700 B',
     modifyRolldownConfig
   },
   {

@@ -3,7 +3,10 @@ import {
   type ComponentPropsWithRef,
   type ElementType,
   createContext,
-  use
+  use,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef
 } from 'react'
 import clsx from 'clsx'
 import {
@@ -14,6 +17,7 @@ import {
 import styles from '@b6x/common/components/Form/Form.module.css'
 import { useId } from '../../hooks/index.ts'
 import { onBusy } from '../../shared/busy.ts'
+import { useHydrated } from '../../shared/hooks.ts'
 
 interface FormFieldState {
   /**
@@ -74,16 +78,42 @@ export interface FormProps extends ComponentPropsWithRef<'form'> {
 /**
  * A form. While `busy` it refuses another submit, and so do its parts whatever would change what is
  * being sent. A button that stays live, such as Cancel, is a plain `Button`.
+ *
+ * One that the server has rendered is `inert` until the page hydrates: nothing takes its submit before that,
+ * and the browser would send it itself, with its fields in the address, a password among them. One with an
+ * `action` is live from the start, as it says where to send it.
  */
 export function Form({
+  ref,
   busy,
+  inert,
+  action,
   onSubmitCapture,
   children,
   ...props
 }: FormProps) {
+  const formRef = useRef<HTMLFormElement>(null)
+  const hydrated = useHydrated()
+
+  // The element has one ref, and it is taken: the consumer's gets the same element
+  useImperativeHandle(ref, () => formRef.current!, [])
+
+  // As the page loads, the browser passes over a field with `autoFocus` that is inert, and React leaves that
+  // to the browser. The attribute is in what the server has rendered alone
+  useLayoutEffect(() => {
+    if (hydrated && !action && document.activeElement === document.body) {
+      formRef.current!.querySelector<HTMLElement>('[autofocus]')?.focus({
+        preventScroll: true
+      })
+    }
+  }, [hydrated, action])
+
   return (
     <form
       {...props}
+      ref={formRef}
+      action={action}
+      inert={inert || !(hydrated || action)}
       onSubmitCapture={onBusy(busy, onSubmitCapture)}
     >
       <FormBusyContext value={busy}>

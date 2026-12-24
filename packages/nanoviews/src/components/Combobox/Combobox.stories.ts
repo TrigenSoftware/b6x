@@ -14,6 +14,7 @@ import {
   for_,
   if_
 } from 'nanoviews'
+import { Button } from '../Button/index.ts'
 import {
   Form,
   FormControl,
@@ -236,6 +237,45 @@ export const Groups: Story = {
       )
     )
   )
+}
+
+/** A button of the application opens the list by a press on the field: on a phone the keyboard stays down */
+export const ByButton: Story = {
+  render: ({ onClose }) => {
+    const $field = signal<HTMLInputElement | null>(null)
+
+    return (
+      fragment(
+        Combobox()(
+          ComboboxInput({
+            ref: $field,
+            'aria-label': 'Plant'
+          }),
+          ComboboxPopover({
+            onClose
+          })(
+            ComboboxList({
+              'aria-label': 'Plants'
+            })(
+              ComboboxOption()('Basil'),
+              ComboboxOption()('Begonia')
+            )
+          )
+        ),
+        Button({
+          onClick() {
+            $field()!.click()
+          }
+        })('Show my plants')
+      )
+    )
+  },
+  play: async ({
+    canvas,
+    userEvent
+  }) => {
+    await userEvent.click(canvas.getByRole('button'))
+  }
 }
 
 /** The field of a form: its label and its hint are those of its `FormField` */

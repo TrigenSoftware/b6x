@@ -1,4 +1,5 @@
 import {
+  afterEach,
   describe,
   expect,
   expectTypeOf,
@@ -6,6 +7,8 @@ import {
   vi
 } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import type { ReactNode } from 'react'
+import { renderToString } from 'react-dom/server'
 import {
   fireEvent,
   render,
@@ -110,6 +113,129 @@ describe('react', () => {
           expect(control).toHaveAttribute('readonly')
           expect(save).toHaveAttribute('aria-disabled', 'true')
           expect(cancel).not.toHaveAttribute('aria-disabled')
+        })
+
+        it('should never be inert when the browser has rendered it', () => {
+          const inerts: boolean[] = []
+
+          render(
+            <Form
+              ref={(form) => {
+                if (form) {
+                  inerts.push(form.inert)
+                }
+              }}
+            />
+          )
+
+          expect(inerts).toEqual([false])
+        })
+
+        it('should be inert when its consumer says so', () => {
+          render(
+            <Form
+              inert
+              aria-label='Sign in'
+            />
+          )
+
+          expect(screen.getByLabelText('Sign in')).toHaveAttribute('inert')
+        })
+
+        describe('rendered by a server', () => {
+          afterEach(() => {
+            vi.restoreAllMocks()
+            document.body.replaceChildren()
+          })
+
+          // As the page comes, before its scripts, and then as they take it over
+          function renderOnServer(view: ReactNode) {
+            const container = document.body.appendChild(document.createElement('div'))
+
+            container.innerHTML = renderToString(view)
+
+            return () => render(view, {
+              container,
+              hydrate: true
+            })
+          }
+
+          it('should be inert until the page hydrates', () => {
+            const hydrate = renderOnServer(
+              <Form aria-label='Sign in'/>
+            )
+            const form = screen.getByLabelText('Sign in')
+
+            expect(form).toHaveAttribute('inert')
+
+            hydrate()
+
+            expect(screen.getByLabelText('Sign in')).toBe(form)
+            expect(form).not.toHaveAttribute('inert')
+          })
+
+          it('should hydrate with nothing for React to complain of', () => {
+            const onError = vi.spyOn(console, 'error')
+            const hydrate = renderOnServer(
+              <Form/>
+            )
+
+            hydrate()
+
+            expect(onError).not.toHaveBeenCalled()
+          })
+
+          it('should be live from the start with an `action`', () => {
+            renderOnServer(
+              <Form
+                action='/search'
+                aria-label='Search'
+              />
+            )
+
+            expect(screen.getByLabelText('Search')).not.toHaveAttribute('inert')
+          })
+
+          it('should give focus to a field with `autoFocus` once it is live', () => {
+            const hydrate = renderOnServer(
+              <Form>
+                <TextInput aria-label='Name'/>
+                <TextInput
+                  // oxlint-disable-next-line jsx-a11y/no-autofocus -- what is under test
+                  autoFocus
+                  aria-label='Email'
+                />
+              </Form>
+            )
+
+            screen.getByLabelText('Email').focus()
+
+            expect(document.body).toHaveFocus()
+
+            hydrate()
+
+            expect(screen.getByLabelText('Email')).toHaveFocus()
+          })
+
+          it('should leave focus where the person has put it by then', () => {
+            const hydrate = renderOnServer(
+              <>
+                <button>Menu</button>
+                <Form>
+                  <TextInput
+                    // oxlint-disable-next-line jsx-a11y/no-autofocus -- what is under test
+                    autoFocus
+                    aria-label='Email'
+                  />
+                </Form>
+              </>
+            )
+
+            screen.getByText('Menu').focus()
+            hydrate()
+
+            expect(screen.getByText('Menu')).toHaveFocus()
+          })
         })
       })
 

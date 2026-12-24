@@ -18,6 +18,7 @@ import {
 } from 'nanoviews'
 import {
   type ComboboxStart,
+  pressCombobox,
   pressComboboxKey,
   watchOptions
 } from '@b6x/common/components/Combobox'
@@ -70,8 +71,9 @@ export interface ComboboxProps {
 /**
  * A field that suggests as a person types: a `ComboboxInput`, and a `ComboboxPopover` with a
  * `ComboboxList` of `ComboboxOption`s, there while there is something to show. It renders nothing of its
- * own. Typing, a press on the field and the arrows open the list, and focus by itself does not. The
- * arrows go through the options while focus stays in the field, and the one they are at is
+ * own. Typing, a press on the field and the arrows open the list, and focus by itself does not. A button of
+ * the application's opens it by `click()` of the field, which takes focus then with the on-screen keyboard
+ * down. The arrows go through the options while focus stays in the field, and the one they are at is
  * `aria-selected`.
  */
 export const Combobox = /* @__PURE__ */ component$(({ autoHighlight }: ComboboxProps, children) => (
@@ -125,7 +127,7 @@ export const ComboboxInput = /* @__PURE__ */ component$(({
       onClick(event) {
         onClick?.(event)
 
-        if (!event.defaultPrevented && !event.target.readOnly) {
+        if (pressCombobox(event)) {
           $start($start() ?? 'none')
         }
       },

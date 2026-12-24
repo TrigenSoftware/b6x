@@ -2,8 +2,12 @@ import type {
   Meta,
   StoryObj
 } from '@storybook/react-vite'
-import { useState } from 'react'
+import {
+  useRef,
+  useState
+} from 'react'
 import { fn } from 'storybook/test'
+import { Button } from '../Button/index.ts'
 import {
   Form,
   FormControl,
@@ -208,6 +212,37 @@ export const Groups: Story = {
       </Combobox>
     </>
   )
+}
+
+/** A button of the application opens the list by a press on the field: on a phone the keyboard stays down */
+export const ByButton: Story = {
+  render: function Render({ onClose }) {
+    const fieldRef = useRef<HTMLInputElement>(null)
+
+    return (
+      <>
+        <Combobox>
+          <ComboboxInput
+            ref={fieldRef}
+            aria-label='Plant'
+          />
+          <ComboboxPopover onClose={onClose}>
+            <ComboboxList aria-label='Plants'>
+              <ComboboxOption>Basil</ComboboxOption>
+              <ComboboxOption>Begonia</ComboboxOption>
+            </ComboboxList>
+          </ComboboxPopover>
+        </Combobox>
+        <Button onClick={() => fieldRef.current!.click()}>Show my plants</Button>
+      </>
+    )
+  },
+  play: async ({
+    canvas,
+    userEvent
+  }) => {
+    await userEvent.click(canvas.getByRole('button'))
+  }
 }
 
 /** The field of a form: its label and its hint are those of its `FormField` */

@@ -5,13 +5,23 @@ import {
   it,
   vi
 } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import {
   render,
   screen,
   waitFor
 } from '@nanoviews/testing-library'
 import { signal } from 'nanoviews/store'
-import { div } from 'nanoviews'
+import {
+  a,
+  button,
+  div,
+  fragment,
+  li,
+  ul,
+  for_,
+  if_
+} from 'nanoviews'
 import {
   type InfiniteScrollProps,
   InfiniteScroll
@@ -77,6 +87,92 @@ describe('nanoviews', () => {
         await wait()
 
         expect(onLoadMore).toHaveBeenCalledExactlyOnceWith('ahead')
+      })
+
+      it('should ask for none by itself while paused', async () => {
+        const $paused = signal(true)
+        const onLoadMore = vi.fn()
+
+        render(InfiniteScroll({
+          loading: false,
+          paused: $paused,
+          onLoadMore
+        }))
+        await wait()
+
+        expect(onLoadMore).not.toHaveBeenCalled()
+
+        $paused(false)
+        await waitFor(() => expect(onLoadMore).toHaveBeenCalledOnce())
+      })
+
+      describe('with focus on a button in it', () => {
+        function renderList() {
+          const $plants = signal(['Basil', 'Mint'])
+          const $hasNext = signal(true)
+          const $failed = signal(true)
+
+          render(() => (
+            fragment(
+              ul()(
+                for_($plants, plant => plant)((_$plant, _$index, plant) => (
+                  li()(
+                    a({
+                      href: '#plant'
+                    })(plant)
+                  )
+                ))
+              ),
+              if_($hasNext)(() => (
+                InfiniteScroll({
+                  loading: () => !$failed(),
+                  paused: $failed,
+                  onLoadMore: vi.fn()
+                })(
+                  if_($failed)(() => button()('Try again'))
+                )
+              )),
+              a({
+                href: '#about'
+              })('About')
+            )
+          ))
+          screen.getByText('Try again').focus()
+
+          return {
+            $plants,
+            $hasNext,
+            $failed
+          }
+        }
+
+        it('should lead Tab to the new rows once the button has gone with its press', async () => {
+          const {
+            $plants,
+            $failed
+          } = renderList()
+
+          $failed(false)
+          await waitFor(() => expect(screen.getByText('Mint')).toHaveFocus())
+          $plants(['Basil', 'Mint', 'Sage'])
+          await userEvent.tab()
+
+          expect(screen.getByText('Sage')).toHaveFocus()
+        })
+
+        it('should lead it there as it goes itself with the last page', async () => {
+          const {
+            $plants,
+            $hasNext
+          } = renderList()
+
+          $plants(['Basil', 'Mint', 'Sage'])
+          $hasNext(false)
+          await waitFor(() => expect(screen.getByText('Mint')).toHaveFocus())
+          await userEvent.tab()
+
+          expect(screen.getByText('Sage')).toHaveFocus()
+        })
       })
 
       it('should pass its props and its ref on', () => {

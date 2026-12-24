@@ -44,6 +44,61 @@ export function returnFocus(overlay: HTMLElement) {
 }
 
 /**
+ * Give focus to an element if it is a stop of Tab.
+ * @param element - The element.
+ * @param options - Those of `focus()`.
+ * @returns Whether it has focus now: one that is disabled or hidden does not take it.
+ */
+export function tryFocus(element: HTMLElement, options?: FocusOptions) {
+  if (element.tabIndex >= 0) {
+    element.focus(options)
+  }
+
+  return document.activeElement === element
+}
+
+/**
+ * Whether focus has gone with the element that had it, such as a button that its own press takes out of the
+ * page: the browser leaves it to nobody then.
+ * @param focused - What has had focus last.
+ * @returns Whether it has.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function isFocusLost(focused: Node | undefined) {
+  return document.activeElement === document.body && focused && !focused.isConnected
+}
+
+/**
+ * Give focus to a field with the on-screen keyboard down, where it would cover what has been asked for. It
+ * comes up as a person presses the field. One that has focus already is left as it is.
+ * @param field - The field.
+ */
+export function focusWithoutKeyboard(field: HTMLInputElement) {
+  const { inputMode } = field
+
+  if (document.activeElement !== field) {
+    const controller = new AbortController()
+    const options = {
+      signal: controller.signal
+    }
+    const restore = ({ isTrusted }: Event) => {
+      // Not by the `click()` of a script
+      if (isTrusted) {
+        controller.abort()
+        field.inputMode = inputMode
+      }
+    }
+
+    field.inputMode = 'none'
+    field.focus()
+    // As the press ends: the keyboard may scroll the page, and in Safari a press that has only started would
+    // end on what has come under the finger
+    field.addEventListener('click', restore, options)
+    field.addEventListener('blur', restore, options)
+  }
+}
+
+/**
  * Whether the on-screen keyboard is up.
  * @returns Whether it takes a part of the window.
  */

@@ -9,6 +9,7 @@ import {
 import clsx from 'clsx'
 import { watchTooltip } from '@b6x/common/components/Tooltip'
 import styles from '@b6x/common/components/Tooltip/Tooltip.module.css'
+import { subscribeToNothing } from '../../shared/hooks.ts'
 
 export interface TooltipProps extends Omit<ComponentPropsWithRef<'div'>, 'popover'> {
   /**
@@ -23,11 +24,6 @@ export interface TooltipProps extends Omit<ComponentPropsWithRef<'div'>, 'popove
    * Set while it leaves, for its motion.
    */
   'data-hiding'?: never
-}
-
-// A ref tells of no change: React reads it again after each render
-function subscribe() {
-  return () => { /* Nothing to stop */ }
 }
 
 function getServerControl() {
@@ -51,8 +47,8 @@ export function Tooltip({
   ...props
 }: TooltipProps) {
   const tooltipRef = useRef<HTMLDivElement>(null)
-  // It is there after the first render, and may become another element, such as a link
-  const control = useSyncExternalStore(subscribe, () => anchor.current, getServerControl)
+  // It is there after the first render, and may become another element, such as a link. A ref tells of neither
+  const control = useSyncExternalStore(subscribeToNothing, () => anchor.current, getServerControl)
 
   // The element has one ref, and it is taken: the consumer's gets the same element
   useImperativeHandle(ref, () => tooltipRef.current!, [])

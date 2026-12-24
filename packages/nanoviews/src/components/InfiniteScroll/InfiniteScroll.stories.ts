@@ -5,17 +5,15 @@ import type {
 import { fn } from 'storybook/test'
 import { signal } from 'nanoviews/store'
 import {
+  a,
   component$,
   fragment,
   h2,
   li,
   ol,
   p,
-  default_,
   for_,
-  if_,
-  match_,
-  when_
+  if_
 } from 'nanoviews'
 import { Button } from '../Button/index.ts'
 import { Dialog } from '../Dialog/index.ts'
@@ -33,7 +31,7 @@ const PlantsRender = component$(({
   failsAt,
   onLoadMore,
   ...props
-}: Omit<InfiniteScrollProps, 'loading'> & {
+}: Omit<InfiniteScrollProps, 'loading' | 'paused'> & {
   failsAt?: number
 }) => {
   const $count = signal(PAGE)
@@ -65,37 +63,42 @@ const PlantsRender = component$(({
               style: {
                 paddingBlock: '8px'
               }
-            })(`Plant ${plant}`)
+            })(
+              a({
+                href: `#plant-${plant}`
+              })(`Plant ${plant}`)
+            )
           )
         )
       ),
-      match_(
-        when_($failed, () => (
-          p({
-            role: 'alert'
-          })(
-            'Could not load more ',
-            Button({
-              onClick() {
-                load(false)
-              }
-            })('Try again')
-          )
-        )),
-        when_(() => $count() < TOTAL, () => (
+      if_(() => $count() < TOTAL)(
+        () => (
           InfiniteScroll({
             ...props,
             loading: $loading,
+            paused: $failed,
             onLoadMore() {
               load($count() === failsAt)
             }
           })(
             Status()(
               if_($loading)(() => 'Loading more…')
-            )
+            ),
+            if_($failed)(() => (
+              p({
+                role: 'alert'
+              })(
+                'Could not load more ',
+                Button({
+                  onClick() {
+                    load(false)
+                  }
+                })('Try again')
+              )
+            ))
           )
-        )),
-        default_(() => p()('These are all your plants'))
+        ),
+        () => p()('These are all your plants')
       )
     )
   )
@@ -129,7 +132,7 @@ type Story = StoryObj<typeof meta>
 /** The next page is there before a person comes to the end, and the first ones come until it is out of sight */
 export const Default: Story = {}
 
-/** A page that could not come: it asks for no more by itself, only the button does */
+/** A page that could not come: only the button asks for it again, and gives focus to the last plant as it goes */
 export const Failed: Story = {
   render: props => (
     PlantsRender({

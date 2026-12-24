@@ -4,16 +4,70 @@ import {
   expect,
   it
 } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import {
   append,
   get
 } from './page.mock.ts'
-import { isKeyTaken } from './focus.ts'
+import {
+  focusWithoutKeyboard,
+  isKeyTaken
+} from './focus.ts'
 
 describe('common', () => {
   describe('focus', () => {
     afterEach(() => {
       document.body.replaceChildren()
+    })
+
+    describe('focusWithoutKeyboard', () => {
+      it('should keep the on-screen keyboard down until a person presses the field', async () => {
+        append('<input id="name" inputmode="search">')
+
+        const field = get<HTMLInputElement>('name')
+
+        focusWithoutKeyboard(field)
+
+        expect(document.activeElement).toBe(field)
+        expect(field.inputMode).toBe('none')
+
+        field.click()
+
+        expect(field.inputMode).toBe('none')
+
+        await userEvent.click(field)
+
+        expect(field.inputMode).toBe('search')
+      })
+
+      it('should let it come up again once focus has left the field', () => {
+        append('<input id="name">')
+
+        const field = get<HTMLInputElement>('name')
+
+        focusWithoutKeyboard(field)
+        field.blur()
+
+        expect(field.inputMode).toBe('')
+      })
+
+      it('should leave a field in focus as it is, asked twice too', () => {
+        append('<input id="name"><input id="city">')
+
+        const field = get<HTMLInputElement>('name')
+        const other = get<HTMLInputElement>('city')
+
+        other.focus()
+        focusWithoutKeyboard(other)
+
+        expect(other.inputMode).toBe('')
+
+        focusWithoutKeyboard(field)
+        focusWithoutKeyboard(field)
+        field.blur()
+
+        expect(field.inputMode).toBe('')
+      })
     })
 
     describe('isKeyTaken', () => {

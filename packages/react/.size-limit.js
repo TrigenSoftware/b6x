@@ -145,7 +145,7 @@ export default [
     name: 'Combobox',
     path: 'dist/components/Combobox/index.js',
     import: '*',
-    limit: '3 kB',
+    limit: '3.1 kB',
     modifyRolldownConfig
   },
   {
@@ -180,7 +180,7 @@ export default [
     name: 'InfiniteScroll',
     path: 'dist/components/InfiniteScroll/index.js',
     import: '*',
-    limit: '450 B',
+    limit: '700 B',
     modifyRolldownConfig
   },
   {
@@ -215,7 +215,7 @@ export default [
     name: 'Form',
     path: 'dist/components/Form/index.js',
     import: '*',
-    limit: '950 B',
+    limit: '1.15 kB',
     modifyRolldownConfig
   },
   {

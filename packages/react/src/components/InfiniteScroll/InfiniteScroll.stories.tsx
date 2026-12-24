@@ -43,24 +43,24 @@ function PlantsRender({
   }
   let end = <p>These are all your plants</p>
 
-  if (failed) {
-    end = (
-      <p role='alert'>
-        Could not load more
-        {' '}
-        <Button onClick={() => load(false)}>Try again</Button>
-      </p>
-    )
-  } else if (count < TOTAL) {
+  if (count < TOTAL) {
     end = (
       <InfiniteScroll
         {...props}
         loading={loading}
+        paused={failed}
         onLoadMore={() => load(count === failsAt)}
       >
         <Status>
           {loading && 'Loading more…'}
         </Status>
+        {failed && (
+          <p role='alert'>
+            Could not load more
+            {' '}
+            <Button onClick={() => load(false)}>Try again</Button>
+          </p>
+        )}
       </InfiniteScroll>
     )
   }
@@ -77,7 +77,9 @@ function PlantsRender({
               paddingBlock: '8px'
             }}
           >
-            {`Plant ${index + 1}`}
+            <a href={`#plant-${index + 1}`}>
+              {`Plant ${index + 1}`}
+            </a>
           </li>
         ))}
       </ol>
@@ -91,7 +93,7 @@ const meta = {
   component: InfiniteScroll,
   parameters: {
     controls: {
-      exclude: ['loading']
+      exclude: ['loading', 'paused']
     }
   },
   argTypes: {
@@ -119,7 +121,7 @@ type Story = StoryObj<typeof meta>
 /** The next page is there before a person comes to the end, and the first ones come until it is out of sight */
 export const Default: Story = {}
 
-/** A page that could not come: it asks for no more by itself, only the button does */
+/** A page that could not come: only the button asks for it again, and gives focus to the last plant as it goes */
 export const Failed: Story = {
   render: props => (
     <PlantsRender

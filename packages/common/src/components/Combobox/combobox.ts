@@ -3,6 +3,7 @@ import type {
   KeyEvent
 } from '../../events.types.ts'
 import { isComposing } from '../../events.ts'
+import { focusWithoutKeyboard } from '../../focus.ts'
 import {
   getNextItem,
   getPreviousItem
@@ -42,6 +43,27 @@ function highlight(input: Element, option: HTMLElement | undefined) {
   } else {
     input.removeAttribute('aria-activedescendant')
   }
+}
+
+/**
+ * Do what a press does on the field of a combobox, which opens its list. A script presses it too, by `click()`,
+ * as a button of the application does that opens the list. The field takes focus then, as the keys of the list
+ * are in it, and leaves the on-screen keyboard down, which would cover the list.
+ * @param event - The `click` of the field.
+ * @returns Whether the list is to open.
+ */
+export function pressCombobox(event: Pick<MouseEvent, 'target' | 'isTrusted' | 'defaultPrevented'>) {
+  const input = event.target as HTMLInputElement
+
+  if (event.defaultPrevented || input.readOnly) {
+    return false
+  }
+
+  if (!event.isTrusted) {
+    focusWithoutKeyboard(input)
+  }
+
+  return true
 }
 
 /**
