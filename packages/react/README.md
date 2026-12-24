@@ -35,7 +35,12 @@ yarn add @b6x/react
 import { Button } from '@b6x/react/components/Button'
 import styles from './SaveButton.module.css'
 
-export function SaveButton({ saving, onSave }) {
+interface SaveButtonProps {
+  saving: boolean
+  onSave(): void
+}
+
+export function SaveButton({ saving, onSave }: SaveButtonProps) {
   return (
     <Button
       className={styles.root}
@@ -48,44 +53,31 @@ export function SaveButton({ saving, onSave }) {
 }
 ```
 
-Every component has an entry of its own, `@b6x/react/components/<Name>`. The root, `@b6x/react`, holds what the components are built of, such as `onBusy`, for the controls you write yourself.
+It brings the behavior, and the look is your own:
 
-## Hooks
+```css
+.root {
+  border: 0;
+  border-radius: 8px;
+  background: #2e7d32;
+  padding: 8px 16px;
+  color: white;
+}
 
-A control takes its native props, `value` or `checked` and `onChange`. For a state of its own, outside of any form library, there are hooks in `@b6x/react/hooks`. Each gives what `useState` does and the props of the control:
-
-```tsx
-import { TextInput } from '@b6x/react/components/TextInput'
-import { Radio } from '@b6x/react/components/Radio'
-import { useRadioState, useTextState } from '@b6x/react/hooks'
-
-const [search, setSearch, searchProps] = useTextState('')
-const [size, setSize, getSizeProps] = useRadioState<'S' | 'M'>('S')
-
-<TextInput {...searchProps} aria-label='Search'/>
-<Radio {...getSizeProps('S')} name='size' aria-label='Small'/>
-<Radio {...getSizeProps('M')} name='size' aria-label='Medium'/>
-```
-
-| Hook | State |
-|------|-------|
-| `useTextState` | The text of a `TextInput`, a `TextArea`, a `Select` or a `DateInput`. |
-| `useNumberState` | The number of a `TextInput`, `undefined` while there is none in it. Its props set `type='number'`. |
-| `useCheckboxState` | Whether a `Checkbox` is ticked. |
-| `useRadioState` | The chosen value of a group of `Radio`. In place of the props it gives a function that makes them for the radio of a value. |
-
-A component of your own that wires its parts by an id, such as a field and its hint, takes it from `useId`. Unlike the one of React, it takes the `id` of the consumer and gives it back, and makes one only where there is none:
-
-```tsx
-import { useId } from '@b6x/react/hooks'
-
-function AmountField({ id, hint }: AmountFieldProps) {
-  const fieldId = useId(id)
-  // …
+.root[aria-disabled=true] {
+  opacity: 0.6;
 }
 ```
 
-`useLongPress` is not about a state: it hears a finger that is held on an element, see [A long press](https://github.com/TrigenSoftware/b6x#a-long-press).
+## Entries
+
+There is no entry with everything in it, so an import names what it takes:
+
+| Entry | What it holds |
+|-------|---------------|
+| `@b6x/react/components/<Name>` | A [component](https://github.com/TrigenSoftware/b6x#components). Each has a README with examples and its props. |
+| `@b6x/react/hooks` | All the [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/react/src/hooks#readme): the state of a control, an id for the parts of a component, a long press. |
+| `@b6x/react` | What the components are built of, such as `onBusy`, for the controls you write yourself. |
 
 ## Styles
 

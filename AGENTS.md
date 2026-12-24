@@ -59,7 +59,7 @@ An import names what it takes: no entry gathers the components.
 - Everything else an application may need for a control of its own, neither a component nor a hook, such as `onBusy`: the root, `@b6x/react`. `src/index.ts` names the modules of `shared/` that are public, never a component or a hook. Once a clear group forms there, it gets an entry of its own.
 - The shared code of `@b6x/common`: its root. What is about one component alone is in the folder of that component, with an `index.ts`, and has the entry of it: `@b6x/common/components/Dialog`. The CSS Modules: `@b6x/common/components/<Name>/<Name>.module.css`.
 - What a root exports stands outside the folders of the components, in the module whose topic it fits: `isPickerKey` is about an event, so it is in `src/events.ts`. A module starts with a topic, not with one function.
-- `exports` points at `src`, and `publishConfig.exports` at `dist`: a new entry goes to both.
+- `exports` points at `src`, and `publishConfig.exports` at `dist`: a new entry goes to both. `sideEffects` cannot be split so: neither `clean-publish` nor pnpm takes it from `publishConfig`, and with `src` alone in it a bundler drops the event from every application. One pattern serves both, `./*/custom-events/*`.
 - Every entry with code has a limit of its own in size-limit.
 
 ## Styles
@@ -76,6 +76,7 @@ An import names what it takes: no entry gathers the components.
 ## Components
 
 - The React and the Nanoviews component are twins: the same name, props, behavior, stories and specs. A change reaches both, or none.
+- Each of the twins has a README of its own, `src/components/<Name>/README.md`: what it is, an example that is a whole module of its framework and passes the types, its props in a table, its keys, and what a stylesheet finds it by. A change of a prop or a behavior reaches both. The main README only names a component, in a few words, and links to them.
 - What is done and what may come is in [ROADMAP.md](ROADMAP.md). A component is checked there in the change that brings it.
 - Where one framework has a word for a state and the other has none, the component brings the same word to the other, not a prop of its own: a mixed checkbox is `Indeterminate` in `checked`, which Nanoviews exports itself and the React `Checkbox` exports beside it.
 - What both would write the same goes to `@b6x/common`.
@@ -110,6 +111,7 @@ An import names what it takes: no entry gathers the components.
 ## Hooks
 
 - Only React exports them. What a hook of a state does for React, a signal does in Nanoviews: one in `value` or `checked` holds the state of a control. What a hook of a behavior does, such as `useLongPress`, a custom event does, a prop of every element: `onLongPress`.
+- All of them have one README, `src/hooks/README.md`, and the custom events have theirs, `src/custom-events/README.md`: a section for each, under its name, with an example as in the README of a component, and what it takes and gives.
 - Inside a component Nanoviews has them too: a function that injects or opens an effect, and so is called only in the body of a component, is named `use*`, as its twin in React is.
 - A hook of a behavior takes the element in a ref, and then what it calls. It is off with nothing to call, as no hook stands under a condition.
 - What a hook of a behavior and its custom event do is one function of `@b6x/common`, such as `watchLongPress`: it takes any element, of HTML or SVG, and returns what stops it.

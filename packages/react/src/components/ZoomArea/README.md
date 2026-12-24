@@ -1,0 +1,89 @@
+# ZoomArea
+
+A picture that a person looks at closer, such as a photo or a plan. Two fingers, a double press, the keys + and -, or a wheel with Ctrl zoom it, and a finger, a mouse or the arrows move it.
+
+## Usage
+
+Its first child is the picture. It stands whole in the middle of the area until a person looks closer:
+
+```tsx
+import { ZoomArea } from '@b6x/react/components/ZoomArea'
+import styles from './GardenPlan.module.css'
+
+interface GardenPlanProps {
+  src: string
+}
+
+export function GardenPlan({ src }: GardenPlanProps) {
+  return (
+    <ZoomArea
+      className={styles.plan}
+      maxZoom={10}
+      // It takes focus for its keys, and so it needs a name. In a dialog it needs neither
+      role='group'
+      tabIndex={0}
+      aria-label='Plan of the garden'
+    >
+      <img
+        src={src}
+        alt='Herbs by the house, and tomatoes along the fence'
+      />
+    </ZoomArea>
+  )
+}
+```
+
+```css
+.plan {
+  block-size: 60dvb;
+}
+
+.plan > img {
+  transition: scale 200ms, translate 200ms;
+}
+```
+
+Photos that a person turns and looks at closer are a [photo viewer](../Carousel/README.md#a-photo-viewer).
+
+## Props
+
+All three are in times of the whole size of the picture:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `minZoom` | `number` | `1` | The smallest a person may make it. With less than 1 it may stand smaller than whole, in the middle. |
+| `maxZoom` | `number` | `4` | The largest they may make it. A plan or a scan asks for more. |
+| `doublePressZoom` | `number` | `2.5` | What a double press makes it. Another one makes it whole again. |
+
+All other props go to the `<div>`, `className` and `ref` too.
+
+## Keyboard
+
+| Key | What it does |
+|-----|--------------|
+| +, = | Twice as large. |
+| - | Half as large, with a stop at the whole size. |
+| ← → ↑ ↓ | Move it once it is zoomed in. |
+
+In a dialog the keys are heard wherever focus is. Elsewhere focus has to be in the area, so it takes `tabIndex={0}`, and then it needs a name: `role='group'` and `aria-label`. In a field, a select or a player the keys are its own.
+
+## Zoomed in
+
+- The finger is its own: a dialog with a [`DialogHandle`](../Dialog/README.md#a-sheet) is not pulled by it, and a [`Carousel`](../Carousel/README.md) around turns only once the picture is at its edge. So it is with the arrows.
+- It is whole again at another double press, and once the area is out of sight, as when a carousel turns, or of another size, as when a phone does.
+
+## Styles
+
+It brings the place of the picture: whole in the middle, as large as fits, in its own proportions. It scrolls once zoomed in, with no scrollbars, and the cursor is a hand that grabs it.
+
+The motion is the application's, a transition of `scale` and `translate` of the picture, as above. Under two fingers there is none.
+
+| Selector | What it finds |
+|----------|---------------|
+| `[data-zoomed]` | An area whose picture is zoomed in. |
+
+## Notes
+
+- Give it a height that does not come from its picture. An area that grows with the picture cannot zoom it.
+- What stands there beside the picture, such as a sign that it loads, goes after it.
+- A trackpad tells of a pinch as of a wheel with Ctrl, so two fingers on it zoom the picture as well.

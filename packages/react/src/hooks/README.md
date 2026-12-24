@@ -1,0 +1,248 @@
+# Hooks
+
+Hooks for the controls and for the components of your own. All of them have one entry, `@b6x/react/hooks`.
+
+| Hook | What it does |
+|------|--------------|
+| [`useTextState`](#usetextstate) | Holds the text of a `TextInput`, a `TextArea`, a `Select` or a `DateInput`. |
+| [`useNumberState`](#usenumberstate) | Holds the number of a `TextInput`. |
+| [`useCheckboxState`](#usecheckboxstate) | Holds whether a `Checkbox` is ticked. |
+| [`useRadioState`](#useradiostate) | Holds the chosen value of a group of `Radio`. |
+| [`useId`](#useid) | Gives the id that the parts of a component are wired by. |
+| [`useLongPress`](#uselongpress) | Hears a finger that is held on an element. |
+
+## The state of a control
+
+A control takes its native props, `value` or `checked` and `onChange`. For a state of its own, outside of any form library, there is a hook for each kind of value. It gives what `useState` does, and then the props of the control:
+
+```tsx
+import { Button } from '@b6x/react/components/Button'
+import { Radio } from '@b6x/react/components/Radio'
+import { TextInput } from '@b6x/react/components/TextInput'
+import { useRadioState, useTextState } from '@b6x/react/hooks'
+
+type Light = 'sun' | 'shade'
+
+interface PlantFilterProps {
+  onFilter(search: string, light: Light): void
+}
+
+export function PlantFilter({ onFilter }: PlantFilterProps) {
+  const [search, setSearch, searchProps] = useTextState('')
+  const [light, , getLightProps] = useRadioState<Light>('sun')
+
+  return (
+    <>
+      <TextInput
+        {...searchProps}
+        type='search'
+        aria-label='Name of the plant'
+      />
+      <Button onClick={() => setSearch('')}>Clear</Button>
+      <label>
+        <Radio
+          {...getLightProps('sun')}
+          name='light'
+        />
+        Sun
+      </label>
+      <label>
+        <Radio
+          {...getLightProps('shade')}
+          name='light'
+        />
+        Shade
+      </label>
+      <Button onClick={() => onFilter(search, light)}>Show</Button>
+    </>
+  )
+}
+```
+
+| Hook | `initial` | The value | The props |
+|------|-----------|-----------|-----------|
+| `useTextState(initial)` | `string` | `string` | `value`, `onChange` |
+| `useNumberState(initial?)` | `number` | `number \| undefined` | `type`, `value`, `onChange` |
+| `useCheckboxState(initial)` | `boolean` | `boolean` | `checked`, `onChange` |
+| `useRadioState(initial?)` | `string` | `string`, or `undefined` while none is chosen | `getProps(value)`, which gives `value`, `checked`, `onChange` |
+
+`initial` is the value it starts with, or a function that gives it, as in `useState`. The setter is the one of `useState` too: it takes a value, or a function of the one before.
+
+### useTextState
+
+The text of a `TextInput`, a `TextArea` or a `Select`. The day of a `DateInput` is text too, such as `2026-10-31`. An empty control holds `''`.
+
+An `onChange` of your own stands after the props and takes the place of theirs, so it calls theirs first:
+
+```tsx
+import { useState } from 'react'
+import { TextInput } from '@b6x/react/components/TextInput'
+import { useTextState } from '@b6x/react/hooks'
+
+interface PlantNameProps {
+  /** The names of the plants there are */
+  taken: string[]
+}
+
+export function PlantName({ taken }: PlantNameProps) {
+  const [name, , nameProps] = useTextState('')
+  const [left, setLeft] = useState(false)
+  const refused = left && taken.includes(name)
+
+  return (
+    <>
+      <TextInput
+        {...nameProps}
+        onChange={(event) => {
+          nameProps.onChange(event)
+          // The message goes as the name changes
+          setLeft(false)
+        }}
+        onBlur={() => setLeft(true)}
+        aria-label='Name of the plant'
+        aria-invalid={refused}
+      />
+      {refused && <p role='alert'>There is such a plant already</p>}
+    </>
+  )
+}
+```
+
+### useNumberState
+
+The number of a `TextInput`. It is `undefined` while there is none in the field: while that is empty, or half typed, such as `-`. The setter takes `undefined` too, and empties the field. The props set `type='number'`, as a field of text tells no number:
+
+```tsx
+import { Button } from '@b6x/react/components/Button'
+import { TextInput } from '@b6x/react/components/TextInput'
+import { useNumberState } from '@b6x/react/hooks'
+
+export function WateringDays() {
+  const [days, setDays, daysProps] = useNumberState()
+
+  return (
+    <>
+      <TextInput
+        {...daysProps}
+        min={1}
+        aria-label='Days between waterings'
+      />
+      <Button onClick={() => setDays(7)}>Every week</Button>
+      {days === undefined ? 'How often is it watered?' : `The next time is in ${days} days`}
+    </>
+  )
+}
+```
+
+### useCheckboxState
+
+Whether a `Checkbox` is ticked:
+
+```tsx
+import { Button } from '@b6x/react/components/Button'
+import { Checkbox } from '@b6x/react/components/Checkbox'
+import { useCheckboxState } from '@b6x/react/hooks'
+
+interface GiveAwayProps {
+  onGiveAway(): void
+}
+
+export function GiveAway({ onGiveAway }: GiveAwayProps) {
+  const [agreed, , agreedProps] = useCheckboxState(false)
+
+  return (
+    <>
+      <label>
+        <Checkbox {...agreedProps}/>
+        Show my address to the new owner
+      </label>
+      <Button
+        disabled={!agreed}
+        onClick={onGiveAway}
+      >
+        Give the plant away
+      </Button>
+    </>
+  )
+}
+```
+
+### useRadioState
+
+The chosen value of a group of `Radio`: one hook for the whole group. In place of the props it gives a function that makes them for the radio of a value, such as `getLightProps('sun')` of the example above. The `name` that makes the radios a group is up to you.
+
+The type argument names the values, as `Light` does there. Without `initial` none of them is chosen, and the value is `undefined` until one is.
+
+## useId
+
+A component of your own that wires its parts by an id, such as a field and its hint, takes it from `useId`. Unlike the one of React, it takes the `id` of the consumer and gives it back, and makes one only where there is none. That one is the same on the server and in the browser:
+
+```tsx
+import { TextInput } from '@b6x/react/components/TextInput'
+import { useId } from '@b6x/react/hooks'
+
+interface HeightFieldProps {
+  id?: string
+  hint: string
+}
+
+export function HeightField({ id, hint }: HeightFieldProps) {
+  const fieldId = useId(id)
+
+  return (
+    <>
+      <label htmlFor={fieldId}>Height</label>
+      <TextInput
+        id={fieldId}
+        type='number'
+        aria-describedby={`${fieldId}-hint`}
+      />
+      <p id={`${fieldId}-hint`}>{hint}</p>
+    </>
+  )
+}
+```
+
+## useLongPress
+
+Where a finger is held, a phone opens a preview or a menu of its own, or selects a word. `useLongPress` gives that finger to the application, such as to select a card:
+
+```tsx
+import { useRef } from 'react'
+import { Checkbox } from '@b6x/react/components/Checkbox'
+import { useCheckboxState, useLongPress } from '@b6x/react/hooks'
+
+interface PlantCardProps {
+  href: string
+  name: string
+}
+
+export function PlantCard({ href, name }: PlantCardProps) {
+  const cardRef = useRef<HTMLLIElement>(null)
+  const [selected, setSelected, selectedProps] = useCheckboxState(false)
+
+  // One that is selected leaves the finger to the phone
+  useLongPress(cardRef, selected ? undefined : () => setSelected(true))
+
+  return (
+    <li ref={cardRef}>
+      <a href={href}>{name}</a>
+      <label>
+        <Checkbox {...selectedProps}/>
+        Selected
+      </label>
+    </li>
+  )
+}
+```
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `ref` | `RefObject<HTMLElement \| SVGElement \| null>` | The element, in this component or below it. It is in the page as long as there is a handler. |
+| `onLongPress` | `(() => void) \| undefined` | Called while the finger is still there. With `undefined` the phone does what it would. |
+
+- A tap is still a press on the link, and a finger that moves still scrolls the page. The one that was held presses nothing as it is let go of.
+- How long it takes is up to the phone: half a second, or as its user has set on Android.
+- A field in the card keeps the finger held on it, and so does a menu that is open over the card.
+- A finger selects no words of the card, and a mouse still does.
+- Neither a mouse nor a keyboard has a long press, and nobody is told that there is one: give another way to do the same, such as the checkbox here or an item of a menu.

@@ -1,0 +1,205 @@
+# Form
+
+A form, and the parts that join a control to its label, its hint and its message: `FormField`, `FormFieldset`, `FormLabel`, `FormControl`, `FormButton`, `FormHint` and `FormMessage`. While the form is `busy` it refuses another submit, and so do its controls and buttons whatever would change what is being sent.
+
+The ids and the `aria-*` attributes that join the parts are set by themselves. What is right and what is wrong in a field is for the application to say, by hand or with any library of forms.
+
+## Usage
+
+A `FormField` joins one control to its words. `FormControl` renders the control given in `as`, and `FormButton` the button:
+
+```tsx
+import { type SubmitEvent, useState } from 'react'
+import { Button } from '@b6x/react/components/Button'
+import { Form, FormButton, FormControl, FormField, FormHint, FormLabel, FormMessage } from '@b6x/react/components/Form'
+import { Status } from '@b6x/react/components/Status'
+import { TextInput } from '@b6x/react/components/TextInput'
+import { VisuallyHidden } from '@b6x/react/components/VisuallyHidden'
+import styles from './EmailForm.module.css'
+
+interface EmailFormProps {
+  saving: boolean
+  onSave(email: string): void
+  onCancel(): void
+}
+
+export function EmailForm({ saving, onSave, onCancel }: EmailFormProps) {
+  const [email, setEmail] = useState('')
+  const [error, setError] = useState('')
+  const onSubmit = (event: SubmitEvent) => {
+    event.preventDefault()
+
+    if (email.includes('@')) {
+      onSave(email)
+    } else {
+      setError('An email has an @ in it')
+    }
+  }
+
+  return (
+    <Form
+      busy={saving}
+      noValidate
+      onSubmit={onSubmit}
+    >
+      <FormField
+        className={styles.field}
+        invalid={Boolean(error)}
+      >
+        <FormLabel>Email</FormLabel>
+        <FormControl
+          as={TextInput}
+          type='email'
+          autoComplete='email'
+          value={email}
+          onChange={(event) => {
+            setEmail(event.target.value)
+            setError('')
+          }}
+        />
+        <FormHint>Only to sign in</FormHint>
+        <FormMessage className={styles.message}>{error}</FormMessage>
+      </FormField>
+      <Button onClick={onCancel}>Cancel</Button>
+      <FormButton
+        as={Button}
+        type='submit'
+      >
+        Save
+      </FormButton>
+      <VisuallyHidden as={Status}>{saving && 'Saving…'}</VisuallyHidden>
+    </Form>
+  )
+}
+```
+
+A `FormFieldset` does the same for a few controls that answer one question. Its name is a `<legend>`, and its hint and its message are read with each of the controls:
+
+```tsx
+import { Checkbox } from '@b6x/react/components/Checkbox'
+import { FormControl, FormFieldset, FormHint, FormMessage } from '@b6x/react/components/Form'
+import { useCheckboxState } from '@b6x/react/hooks'
+
+/** The letters that a person asks for, in a `Form` */
+export function LettersField() {
+  const [plants, , plantsProps] = useCheckboxState(false)
+  const [news, , newsProps] = useCheckboxState(false)
+  const invalid = !plants && !news
+
+  return (
+    <FormFieldset invalid={invalid}>
+      <legend>Letters</legend>
+      <FormHint>Once a week at most</FormHint>
+      <label>
+        <FormControl
+          {...plantsProps}
+          as={Checkbox}
+          name='plants'
+        />
+        Plants to water
+      </label>
+      <label>
+        <FormControl
+          {...newsProps}
+          as={Checkbox}
+          name='news'
+        />
+        News
+      </label>
+      <FormMessage>{invalid && 'Choose one at least'}</FormMessage>
+    </FormFieldset>
+  )
+}
+```
+
+A control may stand deep in its field, in an [`InputGroup`](../InputGroup/README.md) too. A button there that changes the field, such as Clear, is a `FormButton`.
+
+## Props
+
+### Form
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `busy` | `boolean` | `false` | Its submit is on its way: it refuses another one, and every `FormControl` and `FormButton` in it is `busy` too. |
+
+All other props go to the `<form>`.
+
+### FormField
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `id` | `string` | made by itself | The id of its control, not of the field. Those of its hint and its message derive from it. |
+| `invalid` | `boolean` | | What is in it is wrong: its control gets `aria-invalid`. Without it the field is as the fieldset round it. |
+
+All other props go to the `<div>` round its parts.
+
+### FormFieldset
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `id` | `string` | made by itself | What the ids of its hint and its message derive from. |
+| `invalid` | `boolean` | | The answer is wrong: each of its controls gets `aria-invalid`. |
+
+All other props go to the `<fieldset>`.
+
+### FormControl
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `as` | `ElementType` | required | The control that it renders: any component that takes `busy`, such as `TextInput`, `Select`, `Checkbox`, `PasswordGroup` or one of your own. |
+| `busy` | `boolean` | that of the form | Its own answer is on its way, such as a check of the name on a server. |
+| `aria-describedby` | `string` | | The ids of more words about it, such as the rules of a password. They are read after the hint and the message. |
+| `aria-invalid` | `boolean` | that of the field | Says otherwise than the field, such as `false` on a choice that the message is not about. |
+
+All other props are those of the component in `as` and go to it, `className` and `ref` too.
+
+### FormButton
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `as` | `ElementType` | required | The button that it renders: any component that takes `busy`, such as `Button`. |
+| `busy` | `boolean` | that of the form | Its own answer is on its way. |
+
+All other props are those of the component in `as` and go to it.
+
+### FormLabel, FormHint and FormMessage
+
+They have no props of their own. A `FormLabel` takes those of a `<label>`, but for `htmlFor`, and a `FormHint` and a `FormMessage` those of a `<div>`, but for `id`: the field gives them.
+
+## How the parts are joined
+
+- The label names the control of its `FormField`, and a press on it goes there.
+- The control is described by the hint, then by the message, and then by its own `aria-describedby`. A `FormField` in a `FormFieldset` adds to it: its control is described by the field first, and then by the fieldset.
+- The parts find each other by the `id` of their field, in any order and however deep they stand.
+- A field has one `FormControl`. Another control beside it, such as the code of a country, is a plain one with a name of its own.
+
+## Messages
+
+- Render the `FormMessage` without a message too: it is announced as it comes when its place is in the page before it. Empty, it takes no room.
+- Say `invalid={false}` while nothing is wrong. Left to itself, Chrome tells a screen reader that an empty `required` select, checkbox or radio is invalid before anyone has touched it.
+
+## Busy
+
+- Only `FormControl` and `FormButton` are busy with the form. A button that stays live, such as Cancel, is a plain [`Button`](../Button/README.md).
+- `busy` alone is not heard everywhere, so say what the form waits for in a [`Status`](../Status/README.md), as in the example.
+- While the form is busy a `FormLabel` refuses a press: on an iPhone it would open the list of a busy select.
+
+## Styles
+
+It brings only two things: a fieldset that may be narrower than the longest line in it, and an empty message that opens no gap in the layout. All else is the application's.
+
+| Selector | What it finds |
+|----------|---------------|
+| `:has([aria-invalid=true])` | A field, or a fieldset, with something wrong in it. |
+| `:empty` | A message without words. |
+
+```css
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.field:has([aria-invalid=true]) > .message {
+  color: #c62828;
+}
+```

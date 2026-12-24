@@ -1,0 +1,135 @@
+# Popover
+
+What opens over the page at a control and leaves the page in reach, such as a filter or a few settings: the native popover with its `open` in the hands of its owner. It stands at its `anchor`, tells when it is asked to close, gives focus back, and waits for its way out.
+
+The actions of a button are a [`Menu`](../Menu/README.md), and what must be answered before anything else is a [`Dialog`](../Dialog/README.md).
+
+## Usage
+
+`anchor` is what it stands by, usually the button that opens it. Its owner alone opens and closes it: `onCancel` only asks.
+
+```tsx
+import { useRef, useState } from 'react'
+import { Button } from '@b6x/react/components/Button'
+import { Checkbox } from '@b6x/react/components/Checkbox'
+import { Popover } from '@b6x/react/components/Popover'
+import styles from './PlantFilter.module.css'
+
+export function PlantFilter() {
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const [herbs, setHerbs] = useState(false)
+
+  return (
+    <>
+      <Button
+        ref={buttonRef}
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+      >
+        Filter
+      </Button>
+      <Popover
+        className={styles.popover}
+        open={open}
+        anchor={buttonRef}
+        onCancel={() => setOpen(false)}
+        role='group'
+        aria-label='Filter'
+      >
+        <label>
+          <Checkbox
+            checked={herbs}
+            onChange={event => setHerbs(event.target.checked)}
+          />
+          Herbs alone
+        </label>
+      </Popover>
+    </>
+  )
+}
+```
+
+Put it right after its button in the page, so that Tab goes from the button into it. Its role and its name are the application's, as what is in it decides them.
+
+Its children are in the page only while it is open. What they show is needed until `onClose`: cleared together with `open`, it would go from a popover still on its way out.
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `open` | `boolean` | required | Whether it is open. Only its owner closes it. |
+| `anchor` | `RefObject<HTMLElement \| null>` | required | What it stands by, such as the button that opens it. |
+| `onCancel` | `(event: Event) => void` | | It is asked to close, see [Closing](#closing). Its owner closes it, or it stays. |
+| `onClose` | `(event: ToggleEvent<HTMLDivElement>) => void` | | It has closed, its way out included: what it showed may go. |
+
+All other props go to the `<div>`, `className` and `ref` too, but for `popover` and `inert`, which it sets itself.
+
+## Closing
+
+`onCancel` is called at Escape, the back gesture of a phone, a press outside and focus that goes outside. Its anchor is not outside: a press on it is for its own handler.
+
+- With no `onCancel` nothing asks to close it, and Escape is left to a dialog around it.
+- The page stays in reach, so a press outside also presses what is there, such as a link. Under a finger `event.preventDefault()` in `onCancel` stops that: the tap closes the popover and does nothing else.
+
+## Placement
+
+It stands under its anchor, from the start of it. Where the window has no room, it goes over the anchor, or from the end of it, or to the middle when it is too wide for either. The gap and the width are the application's:
+
+```css
+.popover {
+  inset-block: 8px;
+  inline-size: max-content;
+  max-inline-size: 320px;
+}
+```
+
+- The gap is on both sides, as the popover may go over its anchor. It is an `inset` and not a `margin`: a browser without anchor positioning, such as Safari 18, leaves the popover in the middle of the window, and a margin would take it to the edge.
+- With `max-content` it goes where its words have room. Without it the browser makes it narrower first, and wraps them.
+
+`position-area` puts it anywhere else, in a class or in `style`, and it turns over from there. It may change in a `@media`:
+
+| `position-area` | Where it stands |
+|-----------------|-----------------|
+| `block-end span-inline-end` | Under its anchor, starting where it starts. This is the default. |
+| `block-end span-inline-start` | Under its anchor, ending where it ends. |
+| `block-start` | Over its anchor, in the middle of it. |
+| `inline-end span-block-end` | Beside its anchor, starting at the top of it. |
+
+## Focus
+
+- Focus stays where it is as it opens, unless a control in it has `autoFocus`.
+- As it closes, focus that is in it goes back to what had it, or else to the anchor. Under a finger a field does not get it, as the on-screen keyboard would come with it. Where the person goes on typing, as after an emoji, the application gives focus to the field itself.
+
+## Motion
+
+The motion is the application's too. A popover that closes stays over the page while it leaves, with `data-hiding`, until the transitions and the animations which that starts have run. The way in is an animation:
+
+```css
+.popover {
+  animation: FadeIn 200ms;
+}
+
+.popover[data-hiding] {
+  transition: opacity 200ms;
+  opacity: 0;
+}
+
+@keyframes FadeIn {
+  from {
+    opacity: 0;
+  }
+}
+```
+
+A way in by `@starting-style` plays twice in Safari 27, which starts it again at the end of any transition of an element that turns over at the edge of the window.
+
+## Styles
+
+It brings its place and nothing else. The look is that of the browser until the application draws its own.
+
+| Selector | What it finds |
+|----------|---------------|
+| `:popover-open` | The popover while it is open, its way out included. |
+| `[data-hiding]` | The popover on its way out. |
+| `[aria-expanded=true]` | The button while the popover is open, where the application says so, as in the example. |

@@ -1,0 +1,236 @@
+# Dialog
+
+A modal dialog: the native `<dialog>` with its `open` in the hands of its owner. The page behind it is out of reach and does not scroll, focus goes back to what opened it, and it waits for its way out before it closes. With a `DialogHandle` in it a finger pulls it away, as [a sheet](#a-sheet) of a phone.
+
+## Usage
+
+```ts
+import { signal } from 'nanoviews/store'
+import { component$, form, fragment, h2 } from 'nanoviews'
+import { Button } from '@b6x/nanoviews/components/Button'
+import { Dialog } from '@b6x/nanoviews/components/Dialog'
+import { TextInput } from '@b6x/nanoviews/components/TextInput'
+import styles from './AddPlant.module.css'
+
+interface AddPlantProps {
+  onAdd(name: string): void
+}
+
+export const AddPlant = component$(({ onAdd }: AddPlantProps) => {
+  const $open = signal(false)
+  const $name = signal('')
+  const close = () => {
+    $open(false)
+  }
+
+  return (
+    fragment(
+      Button({
+        onClick() {
+          $open(true)
+        },
+        'aria-haspopup': 'dialog'
+      })(
+        'Add a plant'
+      ),
+      Dialog({
+        class: styles.dialog,
+        open: $open,
+        onClose: close,
+        'aria-labelledby': 'add-title'
+      })(
+        h2({
+          id: 'add-title'
+        })('Add a plant'),
+        form({
+          onSubmit(event) {
+            event.preventDefault()
+            onAdd($name())
+            close()
+          }
+        })(
+          TextInput({
+            value: $name,
+            'aria-label': 'Name'
+          }),
+          Button({
+            onClick: close
+          })(
+            'Cancel'
+          ),
+          Button({
+            type: 'submit'
+          })(
+            'Add'
+          )
+        )
+      )
+    )
+  )
+})
+```
+
+Its children are in the page only while it is open. What they show is needed until `onClose`: cleared together with `open`, it would go from a dialog still on its way out.
+
+A question that waits for an answer is the same dialog with `role='alertdialog'`, and the id of its text in `aria-describedby`.
+
+## Props
+
+### Dialog
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `open` | `Signalish<boolean>` | required | Whether it is open. One that closes itself while this stays `true` comes back. |
+| `closedBy` | `Signalish<'any' \| 'closerequest' \| 'none'>` | `'closerequest'` | What closes it besides its owner, see [Closing](#closing). |
+| `autoFocus` | `Signalish<boolean>` | `false` | Focus starts on the dialog itself, with a mouse and a keyboard too, and not on the first control in it. |
+| `onCancel` | `(event: Event) => void` | | It is asked to close. With `event.preventDefault()` it stays. |
+| `onClose` | `(event: Event) => void` | | It has closed, its way out included, whoever closed it. Focus is back by then. |
+
+All other props go to the `<dialog>`, `class` and `ref` too. Give it a name, by `aria-labelledby` or `aria-label`.
+
+### DialogHandle
+
+It has no props of its own. It takes those of a `<div>`, `class` and `ref` too.
+
+## Closing
+
+| `closedBy` | What closes it |
+|------------|----------------|
+| `closerequest` | Escape and the back gesture of a phone. |
+| `any` | The same, and a press on the backdrop. |
+| `none` | Nothing but its owner, as while a save that cannot be called back is on its way. |
+
+`onCancel` comes first, as it is asked to close, and may prevent it. A dialog that is not prevented leaves by itself, and `onClose` comes at the end, where its owner sets `open` to `false`.
+
+`onClose` comes after its owner has closed it as well. So where a button in the dialog calls the same handler, as in [the sheet](#a-sheet) below, that runs twice. Setting `open` to `false` again changes nothing, but a step back in the history would be made twice.
+
+A close button goes last in the dialog, or focus would start on it.
+
+## Focus
+
+- With a mouse and a keyboard focus starts on the first control, which in a group of radios is the checked one. `autoFocus: true` on another control starts it there, and on the dialog itself starts it on the dialog.
+- Under a finger focus starts on the dialog, so that a field does not raise the on-screen keyboard over half of it. So a field in a dialog takes no `autoFocus`: the keyboard would come with it.
+- While a part of the dialog is loading, mark it `aria-busy`: focus waits on the dialog for what it starts with, and does not go to a control below that part.
+- As it closes, focus goes back to what opened it. Under a finger a field does not get it back, as the keyboard would come again: the dialog around takes it, if there is one.
+
+## Motion
+
+The motion is the application's. A dialog that closes is still open while it leaves, with `data-hiding`, and it closes once the transitions and the animations which that starts have run. With no motion it closes at once.
+
+```css
+.dialog,
+.dialog::backdrop {
+  transition: opacity 200ms;
+}
+
+.dialog[data-hiding],
+.dialog[data-hiding]::backdrop {
+  opacity: 0;
+}
+
+@starting-style {
+  .dialog[open],
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+```
+
+## A sheet
+
+A sheet of a phone is the same dialog with a `DialogHandle` in it. A finger pulls it down, by the handle or by anything else in it, and a far pull or a flick asks it to close, as Escape does:
+
+```ts
+import type { Accessor } from 'nanoviews/store'
+import { component$, h2, p } from 'nanoviews'
+import { Button } from '@b6x/nanoviews/components/Button'
+import { Dialog, DialogHandle } from '@b6x/nanoviews/components/Dialog'
+import styles from './CareSheet.module.css'
+
+interface CareSheetProps {
+  $open: Accessor<boolean>
+  onClose(): void
+}
+
+export const CareSheet = component$(({ $open, onClose }: CareSheetProps) => (
+  Dialog({
+    class: styles.sheet,
+    open: $open,
+    closedBy: 'any',
+    onClose,
+    'aria-labelledby': 'care-title'
+  })(
+    DialogHandle({
+      class: styles.handle
+    }),
+    h2({
+      id: 'care-title'
+    })('Basil'),
+    p()('Likes light and warmth. Water it every other day.'),
+    Button({
+      onClick: onClose
+    })(
+      'Close'
+    )
+  )
+))
+```
+
+```css
+.sheet {
+  transition: translate 300ms;
+  margin-block-end: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 640px;
+}
+
+.sheet[data-hiding] {
+  translate: 0 100%;
+}
+
+@starting-style {
+  .sheet[open] {
+    translate: 0 100%;
+  }
+}
+
+.handle {
+  margin-inline: auto;
+  border-radius: 2px;
+  background: #888;
+  block-size: 4px;
+  inline-size: 40px;
+}
+
+@media (width >= 600px) {
+  .handle {
+    display: none;
+  }
+}
+```
+
+- The pull is the `translate` of the dialog. With a transition of `translate` it goes on from where the finger has left it, away or back.
+- While the handle is hidden, as here on a wide screen, the dialog is not pulled.
+- What takes the finger itself keeps it: a list that still scrolls up, a slider, text that is being selected, a map with `touch-action: none`. The handle always pulls.
+- Pulled away it leaves with `data-hiding=pulled`, and goes on down by itself, whatever way out the application draws. So a dialog that fades at a press keeps from that here, with `[data-hiding=pulled] { opacity: 1 }`.
+- Not everyone can drag, so give the dialog a button that closes it too.
+
+## Styles
+
+It brings the lock of the page while it is open, and takes off the ring round the dialog itself, which is a place to start from and not a control. The look, the size and the place are those of the browser until the application draws its own.
+
+| Selector | What it finds |
+|----------|---------------|
+| `[open]` | The dialog while it is open, its way out included. |
+| `::backdrop` | What lies between it and the page. |
+| `[data-hiding]` | The dialog on its way out. |
+| `[data-hiding=pulled]` | The same, after a finger has pulled it away. |
+
+The scrollbar of the page goes while the dialog is open, and the page keeps the room of it, so nothing moves sideways. What the application fixes to the right edge of the window keeps it too, with `margin-right: var(--dialogSizeScrollbar, 0)`.
+
+## Notes
+
+- Safari on an iPhone moves the page for a field that the on-screen keyboard would cover, and the dialog puts it back as it leaves. What scrolls the page goes to `onClose`: a smooth scroll already on its way would stop.
+- What a person must reach while it is open stands in it, as all else is out of reach: a [`Tooltip`](../Tooltip/README.md) of a control in it, and a [`Toaster`](../Toaster/README.md) for its own messages.
+- Photos over the page are a dialog with a [`Carousel`](../Carousel/README.md#a-photo-viewer) in it.
