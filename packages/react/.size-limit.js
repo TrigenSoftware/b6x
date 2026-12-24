@@ -12,7 +12,7 @@ export default [
     name: 'Hooks',
     path: 'dist/hooks/index.js',
     import: '*',
-    limit: '350 B',
+    limit: '900 B',
     modifyRolldownConfig
   },
   {
@@ -68,7 +68,7 @@ export default [
     name: 'PasswordGroup',
     path: 'dist/components/PasswordGroup/index.js',
     import: '*',
-    limit: '1.4 kB',
+    limit: '1.45 kB',
     modifyRolldownConfig
   },
   {
@@ -96,21 +96,21 @@ export default [
     name: 'Dialog with a handle',
     path: 'dist/components/Dialog/index.js',
     import: '*',
-    limit: '2.3 kB',
+    limit: '2.35 kB',
     modifyRolldownConfig
   },
   {
     name: 'Popover',
     path: 'dist/components/Popover/index.js',
     import: '*',
-    limit: '1.4 kB',
+    limit: '1.5 kB',
     modifyRolldownConfig
   },
   {
     name: 'PullToRefresh',
     path: 'dist/components/PullToRefresh/index.js',
     import: '*',
-    limit: '1.15 kB',
+    limit: '1.2 kB',
     modifyRolldownConfig
   },
   {
@@ -124,7 +124,7 @@ export default [
     name: 'ZoomArea',
     path: 'dist/components/ZoomArea/index.js',
     import: '*',
-    limit: '2.25 kB',
+    limit: '2.2 kB',
     modifyRolldownConfig
   },
   {

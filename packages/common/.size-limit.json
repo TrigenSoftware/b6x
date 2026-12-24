@@ -3,25 +3,25 @@
     "name": "All publics",
     "path": "dist/index.js",
     "import": "*",
-    "limit": "300 B"
+    "limit": "850 B"
   },
   {
     "name": "Dialog",
     "path": "dist/components/Dialog/index.js",
     "import": "*",
-    "limit": "1.75 kB"
+    "limit": "1.85 kB"
   },
   {
     "name": "Popover",
     "path": "dist/components/Popover/index.js",
     "import": "*",
-    "limit": "950 B"
+    "limit": "1 kB"
   },
   {
     "name": "PullToRefresh",
     "path": "dist/components/PullToRefresh/index.js",
     "import": "*",
-    "limit": "800 B"
+    "limit": "850 B"
   },
   {
     "name": "Carousel",

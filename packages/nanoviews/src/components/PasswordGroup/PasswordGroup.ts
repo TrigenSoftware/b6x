@@ -235,7 +235,10 @@ export const PasswordToggle = /* @__PURE__ */ component$(({
       disabled,
       onClick(event) {
         onClick?.(event)
-        onToggle?.()
+
+        if (!event.defaultPrevented) {
+          onToggle?.()
+        }
       },
       'aria-label': when($shown, hideLabel, showLabel),
       'aria-controls': id

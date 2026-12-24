@@ -6,6 +6,7 @@ import {
 } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import {
+  fireEvent,
   render,
   screen,
   waitFor
@@ -105,6 +106,25 @@ describe('nanoviews', () => {
 
         expect(popover).not.toBeVisible()
         expect(popover).toHaveTextContent('')
+      })
+
+      it('should stand clear of its anchor when it is too wide for either side of it', async () => {
+        render(Owner({
+          style: {
+            boxSizing: 'border-box',
+            inlineSize: '70vi'
+          }
+        })('Basil'))
+
+        const anchor = screen.getByText('Filter')
+
+        anchor.style.cssText = 'position: fixed; inset: auto 45vi 0; inline-size: 10vi'
+
+        const box = (await open()).getBoundingClientRect()
+
+        expect(box.bottom).toBeCloseTo(anchor.getBoundingClientRect().top)
+        expect(box.left).toBeGreaterThanOrEqual(0)
+        expect(box.right).toBeLessThanOrEqual(window.innerWidth)
       })
 
       it('should find an anchor that comes after it', () => {
@@ -405,7 +425,9 @@ describe('nanoviews', () => {
 
         const popover = await open()
 
-        await userEvent.keyboard('{Escape}')
+        fireEvent.keyDown(popover, {
+          key: 'Escape'
+        })
 
         expect(popover).toHaveAttribute('data-hiding')
         expect(popover).toHaveTextContent('Basil')

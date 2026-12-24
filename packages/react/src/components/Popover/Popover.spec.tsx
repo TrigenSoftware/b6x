@@ -11,6 +11,7 @@ import {
   useState
 } from 'react'
 import {
+  fireEvent,
   render,
   screen,
   waitFor
@@ -103,6 +104,29 @@ describe('react', () => {
 
         expect(popover).not.toBeVisible()
         expect(popover).toBeEmptyDOMElement()
+      })
+
+      it('should stand clear of its anchor when it is too wide for either side of it', async () => {
+        render(
+          <Owner
+            style={{
+              boxSizing: 'border-box',
+              inlineSize: '70vi'
+            }}
+          >
+            Basil
+          </Owner>
+        )
+
+        const anchor = screen.getByText('Filter')
+
+        anchor.style.cssText = 'position: fixed; inset: auto 45vi 0; inline-size: 10vi'
+
+        const box = (await open()).getBoundingClientRect()
+
+        expect(box.bottom).toBeCloseTo(anchor.getBoundingClientRect().top)
+        expect(box.left).toBeGreaterThanOrEqual(0)
+        expect(box.right).toBeLessThanOrEqual(window.innerWidth)
       })
 
       it('should open with its contents in it, before the next frame', async () => {
@@ -493,7 +517,9 @@ describe('react', () => {
 
         const popover = await open()
 
-        await userEvent.keyboard('{Escape}')
+        fireEvent.keyDown(popover, {
+          key: 'Escape'
+        })
 
         expect(popover).toHaveAttribute('data-hiding')
         expect(popover).toHaveTextContent('Basil')

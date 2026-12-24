@@ -1,5 +1,6 @@
 import {
   type ComponentPropsWithRef,
+  useEffectEvent,
   useImperativeHandle,
   useLayoutEffect,
   useRef
@@ -36,23 +37,18 @@ export function ZoomArea({
   children,
   ...props
 }: ZoomAreaProps) {
-  const options = {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const getOptions = useEffectEvent(() => ({
     minZoom,
     maxZoom,
     doublePressZoom
-  }
-  const rootRef = useRef<HTMLDivElement>(null)
-  const optionsRef = useRef(options)
+  }))
 
   // The element has one ref, and it is taken: the consumer's gets the same element
   useImperativeHandle(ref, () => rootRef.current!, [])
 
-  useLayoutEffect(() => {
-    optionsRef.current = options
-  })
-
   // Before the browser draws: with nothing to draw after that, Chrome may be seconds late to hear a finger
-  useLayoutEffect(() => watchZoom(rootRef.current!, () => optionsRef.current), [])
+  useLayoutEffect(() => watchZoom(rootRef.current!, getOptions), [])
 
   return (
     <div

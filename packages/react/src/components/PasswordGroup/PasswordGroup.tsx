@@ -223,7 +223,10 @@ export function PasswordToggle({
       disabled={disabled}
       onClick={(event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event)
-        onToggle?.()
+
+        if (!event.defaultPrevented) {
+          onToggle?.()
+        }
       }}
       aria-label={shown ? hideLabel : showLabel}
       aria-controls={id}

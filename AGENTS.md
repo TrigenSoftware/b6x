@@ -86,6 +86,7 @@ An import names what it takes: no entry gathers the components.
 - A part of a form always stands in a `Form`, and in Nanoviews it reads the context with a plain `inject`. `getContext` is never used, and no component is written for the case of no context.
 - No part tells its root that it is there. The ids flow from the root, and an `aria-describedby` names a part whether it is in the page or not, since the browser passes over an id of nothing.
 - In React a component that is polymorphic and may stand in the `as` of another has a last overload that is not generic, as `Button` does: it is the one its props are read from.
+- In React a handler of the consumer's that an effect calls is a `useEffectEvent`, not a ref written after each render. The least React is 19.3 for that: in 19.2 one in a `memo` calls the handler of the first render.
 - A state in the hands of the owner is as the owner says: a dialog that the browser closes while its `open` stays `true` opens again, and a carousel goes back from a page that its `index` does not become. That page has come by then, as a scroll cannot be refused, so its owner has a second to take it.
 - What stands over the page at a control is a `Popover`, which is `manual` and never `auto`: the browser takes an `auto` one out of the top layer before its way out, and in Safari Escape closes the dialog around it too.
 - `onCancel` is the word for being asked to close. A dialog then leaves by itself unless its owner prevents that, as the native one does. A popover only asks, as the page under it goes on and its owner has to know at once.
@@ -96,7 +97,7 @@ An import names what it takes: no entry gathers the components.
 - A finger is heard in `touch.ts` of `@b6x/common`, and a component says what its pull does. What is under the finger comes first, a list that still scrolls up, a slider or a photo zoomed in: only a handle always pulls. The browser holds each scroll for a listener that may refuse it, so there is one only while the gesture can start. In React it is added in a layout effect: by one that comes once the component is drawn, Chrome may not hear the first finger.
 - Two components in one element are put together with `as`, not made into a third: a status that is heard and not seen is `VisuallyHidden` with `as` `Status`.
 - What can be built outside on the native props is not a prop, however few its bytes: a control has no `onValueChange` beside `onChange`. It is a hook or a function, so that only those who import it pay for it.
-- A component passes on every prop it does not consume, its consumer's handlers included: one it must intercept is called when it lets the event through.
+- A component passes on every prop it does not consume, its consumer's handlers included: one it must intercept is called when it lets the event through, and before the component does its own. A `preventDefault` there stops that, as it stops the browser.
 - An attribute the component derives from its own prop, such as `aria-disabled` from `busy`, stands after the spread and is typed `never`.
 - The types let in only what works. A case they must refuse is checked in both packages.
 

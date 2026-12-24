@@ -48,7 +48,7 @@ const FADE = `
 // browser without anchor positioning can take
 const TOP = `
   .top {
-    inset-block-end: 8px;
+    inset-block: 8px;
     position-area: block-start;
   }
 `

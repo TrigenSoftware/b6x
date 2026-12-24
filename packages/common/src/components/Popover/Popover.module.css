@@ -1,10 +1,19 @@
-/* Under its anchor, from the start of it, and where the window has no room, over it or from its end.
-   With no anchor, or in a browser that cannot place by one, such as Safari 18, the browser leaves it
-   in the middle of the window */
+/* Under its anchor, from the start of it, and where the window has no room, over it or from its end, or
+   in the middle of it when it is too wide for either. A browser that cannot place it by an anchor, such
+   as Safari 18, leaves it in the middle of the window */
 
 :where(.root) {
   position-area: block-end span-inline-end;
-  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, block-end span-all, block-start span-all;
+}
+
+/* By the `margin: auto` that a popover has from the browser, Chrome before 143 would leave it in the middle
+   of the room beside its anchor */
+
+@supports (position-area: block-end) {
+  :where(.root) {
+    margin: 0;
+  }
 }
 
 /* Out of `:where()`, as it holds whatever the application writes: a `display` of the application's

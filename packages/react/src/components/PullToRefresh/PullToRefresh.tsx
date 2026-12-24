@@ -1,5 +1,6 @@
 import {
   type ComponentPropsWithRef,
+  useEffectEvent,
   useImperativeHandle,
   useLayoutEffect,
   useRef
@@ -35,17 +36,13 @@ export function PullToRefresh({
   ...props
 }: PullToRefreshProps) {
   const rootRef = useRef<HTMLDivElement>(null)
-  const onRefreshRef = useRef(onRefresh)
+  const onRefreshCallback = useEffectEvent(onRefresh)
 
   // The element has one ref, and it is taken: the consumer's gets the same element
   useImperativeHandle(ref, () => rootRef.current!, [])
 
-  useLayoutEffect(() => {
-    onRefreshRef.current = onRefresh
-  })
-
   // Before the browser draws: with nothing to draw after that, Chrome may be seconds late to hear a finger
-  useLayoutEffect(() => watchPullToRefresh(rootRef.current!, () => onRefreshRef.current()), [])
+  useLayoutEffect(() => watchPullToRefresh(rootRef.current!, onRefreshCallback), [])
 
   return (
     <div

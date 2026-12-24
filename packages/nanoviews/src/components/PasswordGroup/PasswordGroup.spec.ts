@@ -174,6 +174,17 @@ describe('nanoviews', () => {
         expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text')
       })
 
+      it('should keep the password hidden when the handler of the toggle prevents that', async () => {
+        render(renderPassword({
+          toggle: {
+            onClick: event => event.preventDefault()
+          }
+        }))
+        await userEvent.click(screen.getByRole('button'))
+
+        expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
+      })
+
       it('should call `onBlur` as focus leaves the input and the toggle both', async () => {
         const onBlur = vi.fn()
 

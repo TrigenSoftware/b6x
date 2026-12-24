@@ -216,6 +216,62 @@ describe('common', () => {
             expect(get('anchor')).toHaveFocus()
           })
 
+          it('should give it back when what had it in the popover has gone from the page', () => {
+            append('<button id="opener"></button><div id="popover" popover="manual"><button id="item"></button></div>')
+            get('opener').focus()
+            showPopover(get('popover'), get('opener'))
+
+            const unwatch = watchPopover(get('popover'), () => get('opener'), () => {})
+
+            get('item').focus()
+            get('item').remove()
+            unwatch()
+            leavePopover(get('popover'))
+
+            expect(get('opener')).toHaveFocus()
+          })
+
+          it('should leave it to nobody when a press has taken it off the popover', () => {
+            append('<button id="opener"></button><div id="popover" popover="manual"><button id="item"></button></div>')
+            get('opener').focus()
+            showPopover(get('popover'), get('opener'))
+
+            const unwatch = watchPopover(get('popover'), () => get('opener'), () => {})
+
+            get('item').focus()
+            // As the browser does with one on the page itself
+            get('item').blur()
+            unwatch()
+            leavePopover(get('popover'))
+
+            expect(document.body).toHaveFocus()
+          })
+
+          it('should not give it back from a closed popover when another one has lost it', () => {
+            append(`
+              <button id="former"></button><div id="closed" popover="manual"><button id="choice"></button></div>
+              <button id="opener"></button><div id="popover" popover="manual"><button id="item"></button></div>
+            `)
+            get('former').focus()
+            showPopover(get('closed'), get('former'))
+            get('closed').hidePopover()
+            get('opener').focus()
+            showPopover(get('popover'), get('opener'))
+
+            const unwatch = watchPopover(get('popover'), () => get('opener'), () => {})
+
+            get('item').focus()
+            get('item').remove()
+            unwatch()
+            leavePopover(get('closed'))
+
+            expect(document.body).toHaveFocus()
+
+            leavePopover(get('popover'))
+
+            expect(get('opener')).toHaveFocus()
+          })
+
           // In Safari a press on a button in a dialog gives focus to the dialog
           it.each(POINTERS)('should give it to the anchor when a dialog around had it, under %s', (_pointer, stub) => {
             append(`

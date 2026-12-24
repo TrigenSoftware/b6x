@@ -43,11 +43,15 @@ interface FormFieldState {
 }
 
 /**
- * The props of a part that renders the control given in `as`: a component that takes `busy`.
+ * The props of a part that renders the control given in `as`: a component that takes `busy`. What refuses
+ * any other stands beside `as`, not in it: there TypeScript would come to a polymorphic one, such as
+ * `Button`, too late for the handlers next to it to know their event.
  */
 type FormAsProps<T extends PolymorphicTarget, P = PropsOf<T>> = {
-  as: 'busy' extends keyof P ? T : never
-} & Omit<P, 'as'>
+  as: T
+} & Omit<P, 'as'> & ('busy' extends keyof P ? unknown : {
+  as: never
+})
 
 interface AnyControlProps extends Omit<Attributes<'input'>, 'aria-describedby'> {
   busy?: Signalish<boolean | undefined>

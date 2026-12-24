@@ -609,6 +609,22 @@ describe('nanoviews', () => {
           expect(onClick).not.toHaveBeenCalled()
         })
 
+        it('should give its handler the event of the button', async () => {
+          const onClick = vi.fn()
+
+          render(Form()(
+            FormButton({
+              as: Button,
+              onClick(event) {
+                onClick(event.target.type)
+              }
+            })('Clear')
+          ))
+          await userEvent.click(screen.getByRole('button'))
+
+          expect(onClick).toHaveBeenCalledWith('button')
+        })
+
         it('should be busy by itself', () => {
           render(Form()(
             FormButton({

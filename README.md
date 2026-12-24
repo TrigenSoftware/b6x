@@ -259,16 +259,19 @@ A sheet of a phone is the same dialog with a `DialogHandle` in it. A finger pull
 
 In Nanoviews `anchor` is a signal, and the same signal is the `ref` of the button.
 
-It stands under its anchor, from the start of it, and turns over where the window has no room. Another place is the application's, and so is the gap:
+It stands under its anchor, from the start of it. Where the window has no room, it goes over the anchor, or from the end of it, or to the middle when it is too wide for either. Another place is the application's, by `position-area`, and so are the gap and the width:
 
 ```css
 .popover {
-  position-area: block-start;
-  inset-block-end: 8px;
+  inset-block: 8px;
+  inline-size: max-content;
+  max-inline-size: 320px;
 }
 ```
 
-A gap by `inset` and not by `margin`: a browser that has no anchor positioning, such as Safari 18, leaves the popover in the middle of the window, and a margin would take it to the edge.
+- `position-area` puts it anywhere, in a class or in `style`, and it turns over from there: `block-start` is over its anchor, in the middle of it, and `inline-end span-block-end` is beside it. It may change in a `@media`.
+- The gap is on both sides, as the popover may go over its anchor. It is an `inset` and not a `margin`: a browser that has no anchor positioning, such as Safari 18, leaves the popover in the middle of the window, and a margin would take it to the edge.
+- With `max-content` it goes where its words have room. Without it the browser makes it narrower first, and wraps them.
 
 Its motion is the application's too. The way out is under `[data-hiding]`, as that of a dialog, and the way in is an animation:
 

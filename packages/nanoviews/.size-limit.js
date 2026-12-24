@@ -89,21 +89,21 @@ export default [
     name: 'Dialog with a handle',
     path: 'dist/components/Dialog/index.js',
     import: '*',
-    limit: '2.1 kB',
+    limit: '2.15 kB',
     modifyRolldownConfig
   },
   {
     name: 'Popover',
     path: 'dist/components/Popover/index.js',
     import: '*',
-    limit: '1.2 kB',
+    limit: '1.25 kB',
     modifyRolldownConfig
   },
   {
     name: 'PullToRefresh',
     path: 'dist/components/PullToRefresh/index.js',
     import: '*',
-    limit: '900 B',
+    limit: '1 kB',
     modifyRolldownConfig
   },
   {

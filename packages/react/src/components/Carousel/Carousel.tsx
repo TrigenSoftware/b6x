@@ -1,5 +1,6 @@
 import {
   type ComponentPropsWithRef,
+  useEffectEvent,
   useImperativeHandle,
   useLayoutEffect,
   useRef
@@ -37,18 +38,14 @@ export function Carousel({
 }: CarouselProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const turnRef = useRef<(index: number) => void>(null)
-  const onTurnRef = useRef(onTurn)
+  const onTurnCallback = useEffectEvent(onTurn)
 
   // The element has one ref, and it is taken: the consumer's gets the same element
   useImperativeHandle(ref, () => rootRef.current!, [])
 
-  useLayoutEffect(() => {
-    onTurnRef.current = onTurn
-  })
-
   // Before the browser draws: with nothing to draw after that, Chrome may be seconds late to hear a finger
   useLayoutEffect(() => {
-    const [turn, stop] = watchCarousel(rootRef.current!, next => onTurnRef.current(next))
+    const [turn, stop] = watchCarousel(rootRef.current!, onTurnCallback)
 
     turnRef.current = turn
 

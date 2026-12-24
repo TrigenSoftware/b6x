@@ -3,6 +3,7 @@ import {
   type RefObject,
   type ToggleEvent,
   useEffect,
+  useEffectEvent,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -61,7 +62,6 @@ export function Popover({
   ...props
 }: PopoverProps) {
   const popoverRef = useRef<HTMLDivElement>(null)
-  const onCancelRef = useRef(onCancel)
   const [shown, setShown] = useState(false)
   // With nobody to hear, Escape is not taken from the others
   const watched = open && Boolean(onCancel)
@@ -73,17 +73,14 @@ export function Popover({
       onClose?.(event)
     }
   }
+  const onCancelCallback = useEffectEvent((event: Event) => onCancel?.(event))
 
   // The element has one ref, and it is taken: the consumer's gets the same element
   useImperativeHandle(ref, () => popoverRef.current!, [])
 
   useLayoutEffect(() => {
-    onCancelRef.current = onCancel
-  })
-
-  useLayoutEffect(() => {
     if (watched) {
-      return watchPopover(popoverRef.current!, () => anchor.current, event => onCancelRef.current?.(event))
+      return watchPopover(popoverRef.current!, () => anchor.current, onCancelCallback)
     }
   }, [watched, anchor])
 

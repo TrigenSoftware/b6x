@@ -11,6 +11,8 @@ import {
 
 const OPEN = ':popover-open'
 let anchors: WeakMap<HTMLElement, HTMLElement | null> | undefined
+// What has had focus last while a popover was open
+let focused: Node | undefined
 
 /**
  * Show a popover at its anchor, over the page, or turn back one on its way out.
@@ -51,11 +53,20 @@ export function showPopover(popover: HTMLElement, anchor: HTMLElement | null) {
 /**
  * Give focus back as a popover goes, when it is still there: the page is in reach under a popover,
  * and focus may have moved on.
- * @param popover - The popover.
+ * @param popover - The popover. With one that is not open nothing happens.
  */
 export function leavePopover(popover: HTMLElement) {
-  if (popover.contains(document.activeElement)) {
-    returnFocus(popover)
+  if (popover.matches(OPEN)) {
+    const { activeElement, body } = document
+    // An item that its own press takes out of the page leaves focus to nobody
+    const isLost = activeElement === body && focused && !focused.isConnected
+
+    // Or it would be kept, and the page it was in with it
+    focused = undefined
+
+    if (isLost || popover.contains(activeElement)) {
+      returnFocus(popover)
+    }
   }
 }
 
@@ -138,9 +149,11 @@ export function watchPopover(
     signal: controller.signal
   })
   document.addEventListener('focusin', (event) => {
+    focused = event.target as Node
+
     // Not on what the popover stands in, such as a dialog: a press on words in the popover gives focus
     // there, and in Safari so does one on a button
-    if (isOutside(event) && !(event.target as Node).contains(popover)) {
+    if (isOutside(event) && !focused.contains(popover)) {
       onCancel(event)
     }
   }, options)
