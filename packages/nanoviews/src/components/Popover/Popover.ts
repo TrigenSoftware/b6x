@@ -71,6 +71,7 @@ export const Popover = /* @__PURE__ */ component$(({
       return watchPopover(element, () => $get(anchor), onCancel)
     }
   })
+
   effect$(() => {
     if ($get(open)) {
       showPopover(element, $get(anchor))
@@ -80,6 +81,7 @@ export const Popover = /* @__PURE__ */ component$(({
 
     $shown(element.matches(':popover-open'))
   })
+
   // Taken out of the page open, it would take focus along. It is watched no more by then, as focus
   // that goes back is not one that leaves it
   effect$(() => () => leavePopover(element))

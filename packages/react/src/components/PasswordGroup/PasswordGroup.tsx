@@ -92,6 +92,7 @@ export function PasswordGroup({
 
   // The element has one ref, and it is taken: the consumer's gets the same element
   useImperativeHandle(ref, () => rootRef.current!, [])
+
   useEffect(() => hideOnSubmit(rootRef.current!, () => setShown(undefined)), [])
 
   return (

@@ -88,7 +88,9 @@ export const Dialog = /* @__PURE__ */ component$(({
       focusDialog(element)
     }
   })
+
   effect$(sync)
+
   // Taken out of the page open, it would take focus along
   effect$(() => () => closeDialog(element))
 

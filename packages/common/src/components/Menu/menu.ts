@@ -33,17 +33,18 @@ export function getMenuId(id: string) {
 }
 
 /**
- * Open a menu by an arrow on its button.
+ * Do what a key does on the button of a menu: the arrows open it.
  * @param event - The `keydown` of the button.
- * @param onOpen - Opens it.
+ * @returns The item to open it on, if the key opens it.
  */
-export function pressMenuTriggerKey(event: KeyEvent & FocusingEvent, onOpen: (start: MenuStart) => void) {
+export function pressMenuTriggerKey(event: KeyEvent & FocusingEvent) {
   const start = STARTS[event.key]
 
   // A busy button refuses it as it does a press
   if (start && !event.defaultPrevented && !isShortcut(event) && (event.target as Element).ariaDisabled !== 'true') {
     event.preventDefault()
-    onOpen(start)
+
+    return start
   }
 }
 
@@ -68,19 +69,17 @@ export function focusMenu(id: string, start: MenuStart) {
  * Do what a key does in a menu: the arrows go through its items and round, Home and End go to the first
  * and the last, Space presses a link as it does a button, and Tab closes it.
  * @param event - The `keydown` of the item in focus, or of the menu itself.
- * @param onClose - Closes the menu. Focus is back on its button by the time Tab goes on from there.
+ * @returns Whether the menu is to close. Focus is back on its button by the time Tab goes on from there.
  */
-export function pressMenuKey(event: KeyEvent & FocusingEvent, onClose: () => void) {
+export function pressMenuKey(event: KeyEvent & FocusingEvent) {
   const { key } = event
   const target = event.target as HTMLElement
 
   if (event.defaultPrevented || isShortcut(event)) {
-    return
+    return false
   }
 
-  if (key === 'Tab') {
-    onClose()
-  } else if (key === ' ' && target.matches('a')) {
+  if (key === ' ' && target.matches('a')) {
     // Or it scrolls the page
     event.preventDefault()
     target.click()
@@ -89,4 +88,6 @@ export function pressMenuKey(event: KeyEvent & FocusingEvent, onClose: () => voi
     event.preventDefault()
     getItemByKey(getItems(target.closest('[role=menu]')!), target, key, ARROWS)?.focus()
   }
+
+  return key === 'Tab'
 }

@@ -11,6 +11,7 @@ import {
   get
 } from '../../page.mock.ts'
 import {
+  type MenuStart,
   focusMenu,
   getMenuId,
   pressMenuKey,
@@ -118,68 +119,70 @@ describe('common', () => {
         })
 
         describe('pressMenuTriggerKey', () => {
+          // The item that each key opens the menu on
           function appendButton(attributes = '') {
-            const onOpen = vi.fn()
+            const starts: (MenuStart | undefined)[] = []
 
             append(`<button id="basil" ${attributes}>Basil</button>`)
-            get('basil').addEventListener('keydown', event => pressMenuTriggerKey(event, onOpen))
+            get('basil').addEventListener('keydown', event => starts.push(pressMenuTriggerKey(event)))
             get('basil').focus()
 
-            return onOpen
+            return starts
           }
 
           it('should open it on the first item by the arrow down, and on the last by the arrow up', async () => {
-            const onOpen = appendButton()
+            const starts = appendButton()
 
             await userEvent.keyboard('{ArrowDown}{ArrowUp}')
 
-            expect(onOpen.mock.calls).toEqual([['first'], ['last']])
+            expect(starts).toEqual(['first', 'last'])
           })
 
           it('should leave the other keys alone', async () => {
-            const onOpen = appendButton()
+            const starts = appendButton()
 
             await userEvent.keyboard('{Enter}{Home}a')
 
-            expect(onOpen).not.toHaveBeenCalled()
+            expect(starts).toEqual([undefined, undefined, undefined])
           })
 
           it('should leave alone a key that is prevented', async () => {
-            const onOpen = appendButton()
+            const starts = appendButton()
 
             get('basil').addEventListener('keydown', event => event.preventDefault(), {
               capture: true
             })
             await userEvent.keyboard('{ArrowDown}')
 
-            expect(onOpen).not.toHaveBeenCalled()
+            expect(starts).toEqual([undefined])
           })
 
           it('should leave a shortcut alone', async () => {
-            const onOpen = appendButton()
+            const starts = appendButton()
 
             await userEvent.keyboard('{Meta>}{ArrowDown}{/Meta}')
 
-            expect(onOpen).not.toHaveBeenCalled()
+            expect(starts).toEqual([undefined, undefined])
           })
 
           it('should not open it from a busy button', async () => {
-            const onOpen = appendButton('aria-disabled="true"')
+            const starts = appendButton('aria-disabled="true"')
 
             await userEvent.keyboard('{ArrowDown}')
 
-            expect(onOpen).not.toHaveBeenCalled()
+            expect(starts).toEqual([undefined])
           })
         })
 
         describe('pressMenuKey', () => {
+          // Whether the menu is to close, by each key
           function appendOpenMenu(items: string) {
-            const onClose = vi.fn()
+            const closes: boolean[] = []
 
-            appendMenu(items).addEventListener('keydown', event => pressMenuKey(event, onClose))
+            appendMenu(items).addEventListener('keydown', event => closes.push(pressMenuKey(event)))
             focusMenu('basil', 'first')
 
-            return onClose
+            return closes
           }
 
           it('should go through the items by the arrows', async () => {
@@ -218,7 +221,7 @@ describe('common', () => {
           it('should go in from the menu itself', async () => {
             const menu = appendMenu('Loading…')
 
-            menu.addEventListener('keydown', event => pressMenuKey(event, vi.fn()))
+            menu.addEventListener('keydown', pressMenuKey)
             focusMenu('basil', 'first')
             menu.innerHTML = ITEMS
             await userEvent.keyboard('{ArrowUp}')
@@ -232,7 +235,7 @@ describe('common', () => {
           })
 
           it('should leave alone a key that is prevented', async () => {
-            const onClose = appendOpenMenu(ITEMS)
+            const closes = appendOpenMenu(ITEMS)
 
             get('basil-menu').addEventListener('keydown', event => event.preventDefault(), {
               capture: true
@@ -240,7 +243,7 @@ describe('common', () => {
             await userEvent.keyboard('{ArrowDown}{Tab}')
 
             expect(get('water')).toHaveFocus()
-            expect(onClose).not.toHaveBeenCalled()
+            expect(closes).toEqual([false, false])
           })
 
           it('should leave a shortcut alone', async () => {
@@ -297,15 +300,15 @@ describe('common', () => {
           })
 
           it('should close it by Tab', async () => {
-            const onClose = appendOpenMenu(ITEMS)
+            const closes = appendOpenMenu(ITEMS)
 
             await userEvent.keyboard('{ArrowDown}{Enter}')
 
-            expect(onClose).not.toHaveBeenCalled()
+            expect(closes).toEqual([false, false])
 
             await userEvent.keyboard('{Tab}')
 
-            expect(onClose).toHaveBeenCalledOnce()
+            expect(closes).toEqual([false, false, true])
           })
         })
       })

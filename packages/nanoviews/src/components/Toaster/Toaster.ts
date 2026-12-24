@@ -120,6 +120,7 @@ export const Toast = /* @__PURE__ */ component$(({
   const hide = (way: ToastWay) => hideToast(toast, way, onClose)
 
   effect$(() => watchToast(toast, hide, $get(duration) ?? $get(toasterDuration)))
+
   // Its owner may take it out of the page at any time, and it would take focus along
   effect$(() => () => leaveToast(toast))
 

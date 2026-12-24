@@ -47,6 +47,7 @@ export const Carousel = /* @__PURE__ */ component$(({
 
     return stop
   })
+
   effect$(() => turn($get(index)))
 
   return (

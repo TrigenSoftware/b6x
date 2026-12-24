@@ -120,7 +120,12 @@ export const MenuTrigger = /* @__PURE__ */ component$(({
       },
       onKeyDown(event) {
         onKeyDown?.(event)
-        pressMenuTriggerKey(event, $start)
+
+        const nextStart = pressMenuTriggerKey(event)
+
+        if (nextStart) {
+          $start(nextStart)
+        }
       },
       'aria-haspopup': 'menu',
       'aria-expanded': () => Boolean($start()),
@@ -190,7 +195,10 @@ export const MenuList = /* @__PURE__ */ component$(({
       },
       onKeyDown(event) {
         onKeyDown?.(event)
-        pressMenuKey(event, onClose)
+
+        if (pressMenuKey(event)) {
+          onClose()
+        }
       },
       role: 'menu',
       // A press between its items leaves focus in it
