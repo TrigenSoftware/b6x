@@ -1,3 +1,4 @@
+import { isComposing } from '../../events.ts'
 import {
   opensOnFocus,
   rememberFocus,
@@ -139,7 +140,7 @@ export function watchPopover(
     if (
       event.key === 'Escape'
       && !event.defaultPrevented
-      && !event.isComposing
+      && !isComposing(event)
       && !isCovered(popover, event.target as Element)
     ) {
       // Or it closes the dialog around the popover too

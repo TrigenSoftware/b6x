@@ -1,0 +1,21 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+:where(.root) {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Over the words, unseen: it takes the press, the focus and what is dropped */
+:where(.root > input) {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+/* Its focus is seen round the whole, by the ring of the browser */
+:where(.root:has(> input:focus-visible)) {
+  outline: auto;
+}

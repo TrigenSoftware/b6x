@@ -1,0 +1,38 @@
+import type { ComponentPropsWithRef } from 'react'
+import clsx from 'clsx'
+import { skipTo } from '@b6x/common/components/SkipLink'
+import styles from '@b6x/common/components/SkipLink/SkipLink.module.css'
+
+export interface SkipLinkProps extends ComponentPropsWithRef<'a'> {
+  /**
+   * `#` and the id of the place it leads to, such as `<main>`. With `tabIndex={-1}` that takes focus.
+   */
+  href: `#${string}`
+}
+
+/**
+ * A link past what every page starts with, such as its header, to the contents of this one. Put it first in
+ * the page: it is out of sight until Tab comes to it. The address stays as it is, so Back leads to the page
+ * before.
+ */
+export function SkipLink({
+  className,
+  href,
+  onClick,
+  children,
+  ...props
+}: SkipLinkProps) {
+  return (
+    <a
+      className={clsx(styles.root, className)}
+      href={href}
+      onClick={(event) => {
+        onClick?.(event)
+        skipTo(event, href)
+      }}
+      {...props}
+    >
+      {children}
+    </a>
+  )
+}

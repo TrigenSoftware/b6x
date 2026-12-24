@@ -1,0 +1,23 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+:where(.root:disabled) {
+  cursor: default;
+}
+
+/* Busy: it keeps its look and says with the cursor why it takes no press */
+:where(.root[aria-disabled=true]) {
+  cursor: progress;
+}
+
+/* The button of the calendar in Chrome, which takes no cursor from the field */
+:where(.root)::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+:where(.root:is(:disabled, [aria-disabled=true]))::-webkit-calendar-picker-indicator {
+  cursor: inherit;
+}
+
+/* Without the native look an empty one has no line in it on an iPhone, and would stand lower */
+:where(.root)::-webkit-date-and-time-value {
+  min-block-size: 1lh;
+}

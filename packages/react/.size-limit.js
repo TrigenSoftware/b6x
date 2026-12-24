@@ -44,6 +44,34 @@ export default [
     modifyRolldownConfig
   },
   {
+    name: 'DateInput',
+    path: 'dist/components/DateInput/index.js',
+    import: '*',
+    limit: '800 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'DatePicker',
+    path: 'dist/components/DatePicker/index.js',
+    import: '*',
+    limit: '1.2 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'FileInput',
+    path: 'dist/components/FileInput/index.js',
+    import: '*',
+    limit: '1.05 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'FilePicker',
+    path: 'dist/components/FilePicker/index.js',
+    import: '*',
+    limit: '1.1 kB',
+    modifyRolldownConfig
+  },
+  {
     name: 'Checkbox',
     path: 'dist/components/Checkbox/index.js',
     import: '*',
@@ -104,6 +132,62 @@ export default [
     path: 'dist/components/Popover/index.js',
     import: '*',
     limit: '1.5 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Menu',
+    path: 'dist/components/Menu/index.js',
+    import: '*',
+    limit: '2.45 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Combobox',
+    path: 'dist/components/Combobox/index.js',
+    import: '*',
+    limit: '3 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Tooltip',
+    path: 'dist/components/Tooltip/index.js',
+    import: '*',
+    limit: '1.15 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Toaster',
+    path: 'dist/components/Toaster/index.js',
+    import: '*',
+    limit: '1.85 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Tabs',
+    path: 'dist/components/Tabs/index.js',
+    import: '*',
+    limit: '1.2 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Swap',
+    path: 'dist/components/Swap/index.js',
+    import: '*',
+    limit: '400 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'InfiniteScroll',
+    path: 'dist/components/InfiniteScroll/index.js',
+    import: '*',
+    limit: '450 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'SkipLink',
+    path: 'dist/components/SkipLink/index.js',
+    import: '*',
+    limit: '450 B',
     modifyRolldownConfig
   },
   {

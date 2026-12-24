@@ -7,6 +7,7 @@ import {
   vi
 } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import { COMPOSING } from '../../events.mock.ts'
 import { stubFinger } from '../../focus.mock.ts'
 import {
   append,
@@ -640,9 +641,7 @@ describe('common', () => {
             })
             pressEscape(get('field'))
 
-            expect(pressEscape(get('field'), {
-              isComposing: true
-            }).defaultPrevented).toBe(false)
+            expect(pressEscape(get('field'), COMPOSING).defaultPrevented).toBe(false)
             expect(onCancel).not.toHaveBeenCalled()
 
             stop()

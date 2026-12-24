@@ -1,3 +1,5 @@
+import { isShortcut } from './events.ts'
+
 interface Opening {
   /** What gets focus back */
   opener: HTMLElement | null | undefined
@@ -79,20 +81,12 @@ export function opensOnFocus(element: Element | null) {
  * @returns Whether it is.
  */
 /* @__NO_SIDE_EFFECTS__ */
-export function isKeyTaken(area: Element, {
-  target,
-  key,
-  defaultPrevented,
-  altKey,
-  ctrlKey,
-  metaKey,
-  shiftKey
-}: KeyboardEvent) {
-  const element = target as Element
+export function isKeyTaken(area: Element, event: KeyboardEvent) {
+  const element = event.target as Element
 
-  return defaultPrevented || altKey || ctrlKey || metaKey
+  return event.defaultPrevented || isShortcut(event)
     // With an arrow it makes a selection longer, and many a keyboard has no plus without it
-    || (shiftKey && key !== '+')
+    || (event.shiftKey && event.key !== '+')
     || !(area.closest('dialog') ?? area).contains(element)
     || element.closest(':read-write, input, select, audio, video')
 }

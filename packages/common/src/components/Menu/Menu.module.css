@@ -1,0 +1,18 @@
+/* One item under another, each as wide as the menu, those of a group too */
+:where(.list, .list > [role=group]) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The words of an item start where those of the others do, and a button centres its own. With `html` this
+   wins over the button whichever stylesheet loads last, and a class of the application over both */
+
+html :where(.item) {
+  justify-content: start;
+  text-align: start;
+}
+
+/* The browser's own margins would leave a line in a column no width */
+:where(.list > hr) {
+  margin-inline: 0;
+}

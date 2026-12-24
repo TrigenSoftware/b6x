@@ -1,0 +1,275 @@
+import {
+  type JSX,
+  type ComponentPropsWithRef,
+  type ElementType,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+  createContext,
+  use,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState
+} from 'react'
+import {
+  type MenuStart,
+  focusMenu,
+  getMenuId,
+  pressMenuKey,
+  pressMenuTriggerKey
+} from '@b6x/common/components/Menu'
+import clsx from 'clsx'
+import styles from '@b6x/common/components/Menu/Menu.module.css'
+import { useId } from '../../hooks/index.ts'
+import {
+  type ButtonProps,
+  Button
+} from '../Button/index.ts'
+import {
+  type PopoverProps,
+  Popover
+} from '../Popover/index.ts'
+
+interface MenuState {
+  id: string
+  triggerRef: RefObject<HTMLButtonElement | null>
+  /**
+   * The item that focus starts on, while it is open.
+   */
+  start: MenuStart | undefined
+  setStart(start: MenuStart | undefined): void
+}
+
+const MenuContext = /* @__PURE__ */ createContext<MenuState | null>(null)
+
+export interface MenuProps {
+  /**
+   * The id of its button. That of its list derives from it. Left out, it is made.
+   */
+  id?: string
+  /**
+   * A `MenuTrigger` and a `MenuList`.
+   */
+  children: ReactNode
+}
+
+/**
+ * The actions of a button: a `MenuTrigger`, and a `MenuList` of `MenuItem`s that it opens. It renders
+ * nothing of its own. A press, Enter, Space or the arrow down opens it with focus on its first item,
+ * or in a menu of choices alone on the chosen one, and the arrow up with focus on the last. As it
+ * closes, focus is back on the button, unless the person has taken it elsewhere.
+ */
+export function Menu({
+  id,
+  children
+}: MenuProps) {
+  const triggerId = useId(id)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const [start, setStart] = useState<MenuStart>()
+
+  return (
+    <MenuContext
+      value={{
+        id: triggerId,
+        triggerRef,
+        start,
+        setStart
+      }}
+    >
+      {children}
+    </MenuContext>
+  )
+}
+
+interface BaseMenuTriggerProps {
+  /**
+   * That of its `Menu`.
+   */
+  id?: never
+  'aria-haspopup'?: never
+  'aria-expanded'?: never
+  'aria-controls'?: never
+}
+
+export type MenuTriggerProps<T extends ElementType> = BaseMenuTriggerProps & {
+  as: T
+} & Omit<ComponentPropsWithRef<T>, keyof BaseMenuTriggerProps | 'as'>
+
+interface AnyTriggerProps extends ComponentPropsWithRef<'button'> {
+  as: ElementType
+}
+
+/**
+ * The button that opens a `Menu`, the one given in `as`. A second press of it closes the menu.
+ */
+export function MenuTrigger<T extends ElementType>(props: MenuTriggerProps<T>): JSX.Element
+
+export function MenuTrigger({
+  ref,
+  as: Component,
+  onClick,
+  onKeyDown,
+  children,
+  ...props
+}: AnyTriggerProps) {
+  const {
+    id,
+    triggerRef,
+    start,
+    setStart
+  } = use(MenuContext)!
+
+  // The element has one ref, and it is taken: the consumer's gets the same element
+  useImperativeHandle(ref, () => triggerRef.current!, [triggerRef])
+
+  return (
+    <Component
+      {...props}
+      ref={triggerRef}
+      id={id}
+      onClick={(event: MouseEvent<HTMLButtonElement>) => {
+        onClick?.(event)
+
+        if (!event.defaultPrevented) {
+          setStart(start ? undefined : 'first')
+        }
+      }}
+      onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
+        onKeyDown?.(event)
+        pressMenuTriggerKey(event, setStart)
+      }}
+      aria-haspopup='menu'
+      aria-expanded={Boolean(start)}
+      aria-controls={getMenuId(id)}
+    >
+      {children}
+    </Component>
+  )
+}
+
+export interface MenuListProps extends Omit<PopoverProps, 'id' | 'open' | 'anchor' | 'role' | 'tabIndex' | 'onCancel' | 'aria-label' | 'aria-labelledby'> {
+  /**
+   * Its button names it.
+   */
+  'aria-label'?: never
+  'aria-labelledby'?: never
+}
+
+// Comes with the items, so that they are there as it gives focus to one
+function MenuContents({ children }: Pick<MenuProps, 'children'>) {
+  const {
+    id,
+    start
+  } = use(MenuContext)!
+
+  // Not in the layout effect: a menu that turns back from its way out takes no focus until its own
+  // effect has run, after those in it
+  useEffect(() => {
+    if (start) {
+      focusMenu(id, start)
+    }
+  }, [id, start])
+
+  return children
+}
+
+/**
+ * The menu itself, a `Popover` of `MenuItem`s at its button. The arrows go through them and round, and
+ * Home and End to the first and the last. Escape, a press outside and Tab close it, and a finger outside
+ * does nothing else: what is under it is not pressed. A group in it is an element with `role='group'` and
+ * a name, and a line between items an `<hr>`. Items still on their way leave focus on the menu, which is
+ * `aria-busy` then.
+ */
+export function MenuList({
+  className,
+  onKeyDown,
+  children,
+  ...props
+}: MenuListProps) {
+  const {
+    id,
+    triggerRef,
+    start,
+    setStart
+  } = use(MenuContext)!
+  const onClose = () => setStart(undefined)
+
+  return (
+    <Popover
+      className={clsx(styles.list, className)}
+      {...props}
+      id={getMenuId(id)}
+      open={Boolean(start)}
+      anchor={triggerRef}
+      onCancel={(event) => {
+        // As on a phone: a finger outside closes the menu and presses nothing there
+        event.preventDefault()
+        onClose()
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        pressMenuKey(event, onClose)
+      }}
+      role='menu'
+      // A press between its items leaves focus in it
+      tabIndex={-1}
+      aria-labelledby={id}
+    >
+      <MenuContents>
+        {children}
+      </MenuContents>
+    </Popover>
+  )
+}
+
+interface BaseMenuItemProps {
+  /**
+   * A choice is a `menuitemradio`, or a `menuitemcheckbox` where a few may be chosen, with
+   * `aria-checked`.
+   */
+  role?: 'menuitem' | 'menuitemradio' | 'menuitemcheckbox'
+  /**
+   * Out of the way of Tab: the arrows go from item to item.
+   */
+  tabIndex?: never
+}
+
+export type MenuItemProps<T extends ElementType = 'button'> = BaseMenuItemProps & {
+  as?: T
+} & Omit<ButtonProps<T>, keyof BaseMenuItemProps | 'as'>
+
+/**
+ * An item of a `MenuList`: a `Button`, or with `as` a link, which Space presses too. Chosen, it closes the
+ * menu, unless its `onClick` prevents that, as the item of a choice of a few may. The arrows pass over a
+ * disabled one.
+ */
+export function MenuItem<T extends ElementType = 'button'>(props: MenuItemProps<T>): JSX.Element
+
+export function MenuItem({
+  className,
+  onClick,
+  children,
+  ...props
+}: MenuItemProps) {
+  const { setStart } = use(MenuContext)!
+
+  return (
+    <Button
+      className={clsx(styles.item, className)}
+      role='menuitem'
+      {...props}
+      tabIndex={-1}
+      onClick={(event: MouseEvent<HTMLButtonElement>) => {
+        onClick?.(event)
+
+        if (!event.defaultPrevented) {
+          setStart(undefined)
+        }
+      }}
+    >
+      {children}
+    </Button>
+  )
+}

@@ -1,0 +1,27 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+
+/* A place and not a box: nothing is seen of it but the toasts, and a press between them is for the page.
+   Where it stands is the application's, by `inset`: without that the browser leaves it in the middle of
+   the window, as any popover */
+
+:where(.root) {
+  pointer-events: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  overflow: visible;
+  color: inherit;
+}
+
+:where(.toast) {
+  pointer-events: auto;
+}
+
+/* After a finger that has pulled it aside it goes on out of the window that way */
+:where(.toast[data-hiding=left]) {
+  translate: -100vi;
+}
+
+:where(.toast[data-hiding=right]) {
+  translate: 100vi;
+}

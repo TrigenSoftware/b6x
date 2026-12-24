@@ -4,6 +4,9 @@ import type {
   RefusableEvent
 } from './events.types.ts'
 
+// What every browser says of a key that is for the input method
+const COMPOSING_CODE = 229
+
 /**
  * Refuse an event: no default action, and no handler after this one hears of it. Called in the
  * capture phase, it keeps the event from the control's own handlers and from the bubbling ones of
@@ -16,21 +19,40 @@ export function refuseEvent(event: RefusableEvent) {
 }
 
 /**
- * Whether a key changes the value of a closed select or opens its list: one that moves along the
- * options or presses it, whatever is held with it, since browsers differ there, or a character,
- * which finds an option by its first letters. With Ctrl, Alt or Meta a character is a shortcut.
+ * Whether a key is a shortcut, one with Alt, Ctrl or Meta: with them an arrow goes back in the history,
+ * and a letter is a command.
  * @param event - The event of the key.
- * @returns Whether the select acts on it.
+ * @returns Whether it is.
  */
 /* @__NO_SIDE_EFFECTS__ */
-export function isSelectKey({
-  key,
-  altKey,
-  ctrlKey,
-  metaKey
-}: KeyEvent) {
-  return /^( |Arrow|End|Enter|F4|Home|Page)/.test(key)
-    || (key.length === 1 && !altKey && !ctrlKey && !metaKey)
+export function isShortcut(event: KeyEvent) {
+  return event.altKey || event.ctrlKey || event.metaKey
+}
+
+/**
+ * Whether a key changes the value of a select or a date, or opens its picker, the list or the calendar:
+ * one that moves along the options or steps a part of the date, clears it or presses it, whatever is held
+ * with it, since browsers differ there, or a character, which finds an option by its first letters or is
+ * typed into the date. With Ctrl, Alt or Meta a character is a shortcut.
+ * @param event - The event of the key.
+ * @returns Whether the control acts on it.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function isPickerKey(event: KeyEvent) {
+  return /^( |Arrow|Backspace|Delete|End|Enter|F4|Home|Page)/.test(event.key)
+    || (event.key.length === 1 && !isShortcut(event))
+}
+
+/**
+ * Whether a key is for the input method that a person types with, such as the Enter that takes a word of
+ * Japanese: the page leaves it alone.
+ * @param event - The `keydown`.
+ * @returns Whether it is.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function isComposing(event: Pick<KeyboardEvent, 'keyCode'>) {
+  // oxlint-disable-next-line typescript/no-deprecated -- `isComposing` is false in Safari for the last key of a word
+  return event.keyCode === COMPOSING_CODE
 }
 
 /**

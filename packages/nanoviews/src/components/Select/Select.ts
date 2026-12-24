@@ -1,4 +1,4 @@
-import { isSelectKey } from '@b6x/common'
+import { isPickerKey } from '@b6x/common'
 import {
   type SingleSelectHTMLAttributes,
   component$,
@@ -42,7 +42,7 @@ export const Select = /* @__PURE__ */ component$(({
       // The mouse opens the list as it goes down, and a press on the label as a click
       onMouseDownCapture: onBusy($busy, onMouseDownCapture),
       onClickCapture: onBusy($busy, onClickCapture),
-      onKeyDownCapture: onBusyKey($busy, isSelectKey, onKeyDownCapture),
+      onKeyDownCapture: onBusyKey($busy, isPickerKey, onKeyDownCapture),
       onInputCapture: onBusy($busy, onInputCapture),
       onChangeCapture: onBusy($busy, onChangeCapture),
       'aria-disabled': $busy

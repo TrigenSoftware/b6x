@@ -1,0 +1,13 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+
+/* Out of the flow: it moves nothing as it comes into sight */
+:where(.root) {
+  position: absolute;
+}
+
+/* Clipped to nothing whatever its size, until it takes focus. In Safari a press of a mouse takes focus off a
+   link, and gone from under it the link would hear of no press */
+
+:where(.root:not(:focus, :active)) {
+  clip-path: inset(50%);
+}

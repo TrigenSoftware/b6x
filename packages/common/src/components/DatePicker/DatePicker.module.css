@@ -1,0 +1,42 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+:where(.root) {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+}
+
+/* Over the words, unseen: it takes the press, the focus and the keys. An iPhone zooms the page to a field
+   of a smaller font */
+
+:where(.root > input) {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  opacity: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  block-size: 100%;
+  inline-size: 100%;
+  font-size: 16px;
+}
+
+:where(.root > input:enabled:not([aria-disabled=true])) {
+  cursor: pointer;
+}
+
+/* Its focus is seen round the whole, by the ring of the browser. As in any text field it is there after a
+   press too, and Safari matches no `:focus-visible` while a part of a date has focus */
+
+:where(.root:has(> input:focus)) {
+  outline: auto;
+}
+
+/* Of its parts the day alone stays, for one stop of Tab in Chrome and Safari, where each part is one.
+   With none left both pass the field over on the way back */
+
+:where(.root > input)::-webkit-datetime-edit-month-field,
+:where(.root > input)::-webkit-datetime-edit-year-field,
+:where(.root > input)::-webkit-calendar-picker-indicator {
+  display: none;
+}

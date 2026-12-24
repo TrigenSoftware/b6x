@@ -1,0 +1,19 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+
+/* No wider than its place, whatever is in it */
+:where(.root) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* One cell for both: it is as large as the larger of the two */
+:where(.root > *) {
+  grid-area: 1 / 1;
+}
+
+/* With something after it, it keeps the room alone. A `<template>` is nothing yet: React leaves one for what
+   is still on its way from the server */
+
+:where(.placeholder:has(~ :not(template))) {
+  visibility: hidden;
+}

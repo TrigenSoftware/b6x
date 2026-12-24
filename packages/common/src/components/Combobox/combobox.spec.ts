@@ -1,0 +1,592 @@
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi
+} from 'vitest'
+import { COMPOSING } from '../../events.mock.ts'
+import {
+  append,
+  drawPage,
+  get
+} from '../../page.mock.ts'
+import {
+  type ComboboxStart,
+  pressComboboxKey,
+  watchOptions
+} from './combobox.ts'
+
+const OPTIONS = `
+  <button id="basil" role="option" aria-selected="false">Basil</button>
+  <button id="cactus" role="option" aria-selected="false" disabled>Cactus</button>
+  <a id="dill" role="option" aria-selected="false" href="#dill">Dill</a>
+  <button id="mint" role="option" aria-selected="false">Mint</button>
+`
+
+function appendCombobox(options = OPTIONS) {
+  append(`
+    <input id="field" aria-expanded="false" aria-controls="list">
+    <div id="popover" popover="manual">
+      <div id="list" role="listbox">${options}</div>
+    </div>
+  `)
+  get('popover').showPopover()
+}
+
+function press(key: string, {
+  autoHighlight,
+  ...init
+}: KeyboardEventInit & {
+  autoHighlight?: boolean
+} = {}) {
+  const setStart = vi.fn()
+  const event = new KeyboardEvent('keydown', {
+    key,
+    bubbles: true,
+    cancelable: true,
+    ...init
+  })
+
+  get('field').addEventListener('keydown', event => pressComboboxKey(event, autoHighlight, setStart), {
+    once: true
+  })
+  get('field').dispatchEvent(event)
+
+  return {
+    setStart,
+    event
+  }
+}
+
+function watch({
+  start = 'none',
+  autoHighlight
+}: {
+  start?: ComboboxStart
+  autoHighlight?: boolean
+} = {}) {
+  const onClose = vi.fn()
+
+  return {
+    onClose,
+    stop: watchOptions(get('popover'), get('field'), start, autoHighlight, onClose)
+  }
+}
+
+function setOptions(options: string) {
+  get('list').innerHTML = options
+
+  return drawPage()
+}
+
+function type(text: string) {
+  get<HTMLInputElement>('field').value = text
+  get('field').dispatchEvent(new InputEvent('input', {
+    bubbles: true
+  }))
+}
+
+function move(id: string) {
+  get(id).dispatchEvent(new MouseEvent('mousemove', {
+    bubbles: true
+  }))
+}
+
+function getHighlighted() {
+  const highlighted = document.querySelectorAll('[aria-selected=true]')
+
+  expect(get('field').getAttribute('aria-activedescendant')).toBe(highlighted[0]?.id ?? null)
+  expect(highlighted.length).toBeLessThanOrEqual(1)
+
+  return highlighted[0]?.id
+}
+
+describe('common', () => {
+  describe('components', () => {
+    describe('Combobox', () => {
+      describe('combobox', () => {
+        afterEach(() => {
+          document.body.replaceChildren()
+          vi.restoreAllMocks()
+        })
+
+        describe('pressComboboxKey', () => {
+          it('should open a closed list by the arrows', () => {
+            appendCombobox()
+
+            const {
+              setStart,
+              event
+            } = press('ArrowDown')
+
+            expect(setStart).toHaveBeenCalledWith('first')
+            expect(event.defaultPrevented).toBe(true)
+            expect(press('ArrowUp').setStart).toHaveBeenCalledWith('last')
+          })
+
+          it('should go through the options of an open one and round, past a disabled one', () => {
+            appendCombobox()
+
+            const { stop } = watch()
+            const visited = [
+              'ArrowDown',
+              'ArrowDown',
+              'ArrowDown',
+              'ArrowDown',
+              'ArrowUp',
+              'ArrowUp'
+            ].map((key) => {
+              expect(press(key).setStart).not.toHaveBeenCalled()
+
+              return getHighlighted()
+            })
+
+            expect(visited).toEqual([
+              'basil',
+              'dill',
+              'mint',
+              'basil',
+              'mint',
+              'dill'
+            ])
+
+            stop()
+          })
+
+          it('should bring the option into sight', () => {
+            appendCombobox()
+            get('popover').style.cssText = 'block-size: 60px; overflow: auto'
+            get('list').style.cssText = 'display: grid; block-size: 200px'
+
+            const { stop } = watch()
+
+            press('ArrowUp')
+
+            expect(get('mint').getBoundingClientRect().bottom).toBeLessThanOrEqual(
+              get('popover').getBoundingClientRect().bottom
+            )
+
+            stop()
+          })
+
+          it('should take the highlighted option by Enter', () => {
+            appendCombobox()
+
+            const { stop } = watch()
+            const onClick = vi.fn()
+
+            get('basil').addEventListener('click', onClick)
+            press('ArrowDown')
+
+            const {
+              setStart,
+              event
+            } = press('Enter')
+
+            expect(onClick).toHaveBeenCalledOnce()
+            expect(event.defaultPrevented).toBe(true)
+            expect(setStart).not.toHaveBeenCalled()
+
+            stop()
+          })
+
+          it('should close the list by Enter with none highlighted, and let the form have it', () => {
+            appendCombobox()
+
+            const { stop } = watch()
+            const {
+              setStart,
+              event
+            } = press('Enter')
+
+            expect(setStart).toHaveBeenCalledWith(undefined)
+            expect(event.defaultPrevented).toBe(false)
+
+            stop()
+          })
+
+          it('should wait with Enter for the options where the first of them is highlighted by itself', () => {
+            appendCombobox()
+            get('list').ariaBusy = 'true'
+
+            const { stop } = watch({
+              autoHighlight: true
+            })
+            const {
+              setStart,
+              event
+            } = press('Enter', {
+              autoHighlight: true
+            })
+
+            expect(setStart).not.toHaveBeenCalled()
+            expect(event.defaultPrevented).toBe(true)
+            expect(press('Enter').setStart).toHaveBeenCalledWith(undefined)
+
+            stop()
+          })
+
+          it('should leave a key of the input method, of another handler and of the caret alone', () => {
+            appendCombobox()
+
+            const { stop } = watch()
+
+            expect(press('ArrowDown', COMPOSING).event.defaultPrevented).toBe(false)
+            expect(press('Enter', COMPOSING).setStart).not.toHaveBeenCalled()
+            expect(press('ArrowLeft').event.defaultPrevented).toBe(false)
+            expect(press('Home').event.defaultPrevented).toBe(false)
+
+            get('field').addEventListener('keydown', event => event.preventDefault())
+            press('ArrowDown')
+
+            expect(getHighlighted()).toBe(undefined)
+
+            stop()
+          })
+
+          it('should leave an arrow held with Ctrl, Meta or Shift to the caret', () => {
+            appendCombobox()
+
+            for (const held of ['ctrlKey', 'metaKey', 'shiftKey']) {
+              const {
+                setStart,
+                event
+              } = press('ArrowDown', {
+                [held]: true
+              })
+
+              expect(setStart).not.toHaveBeenCalled()
+              expect(event.defaultPrevented).toBe(false)
+            }
+          })
+
+          it('should open the list by an arrow with Alt, as that of a select', () => {
+            appendCombobox()
+
+            expect(press('ArrowDown', {
+              altKey: true
+            }).setStart).toHaveBeenCalledWith('first')
+          })
+
+          it('should do nothing in a field that is read-only', () => {
+            appendCombobox()
+            get<HTMLInputElement>('field').readOnly = true
+
+            const {
+              setStart,
+              event
+            } = press('ArrowDown')
+
+            expect(setStart).not.toHaveBeenCalled()
+            expect(event.defaultPrevented).toBe(false)
+          })
+        })
+
+        describe('watchOptions', () => {
+          it('should say that the field is expanded while there are options', async () => {
+            appendCombobox('')
+
+            const { stop } = watch()
+
+            expect(get('field')).toHaveAttribute('aria-expanded', 'false')
+
+            await setOptions(OPTIONS)
+
+            expect(get('field')).toHaveAttribute('aria-expanded', 'true')
+
+            stop()
+
+            expect(get('field')).toHaveAttribute('aria-expanded', 'false')
+          })
+
+          it('should start on the first option or the last, once there is one', async () => {
+            appendCombobox()
+
+            const { stop } = watch({
+              start: 'last'
+            })
+
+            expect(getHighlighted()).toBe('mint')
+
+            stop()
+
+            expect(getHighlighted()).toBe(undefined)
+
+            await setOptions('')
+
+            const { stop: stopAnother } = watch({
+              start: 'first'
+            })
+
+            await setOptions(OPTIONS)
+
+            expect(getHighlighted()).toBe('basil')
+
+            stopAnother()
+          })
+
+          it('should highlight none by itself', async () => {
+            appendCombobox()
+
+            const { stop } = watch()
+
+            expect(getHighlighted()).toBe(undefined)
+
+            await setOptions(OPTIONS)
+
+            expect(getHighlighted()).toBe(undefined)
+
+            stop()
+          })
+
+          it('should highlight the first option by itself when asked, and go on to that of the new ones', async () => {
+            appendCombobox()
+
+            const { stop } = watch({
+              autoHighlight: true
+            })
+
+            expect(getHighlighted()).toBe('basil')
+
+            get('list').insertAdjacentHTML('afterbegin', '<button id="aloe" role="option" aria-selected="false">Aloe</button>')
+            await drawPage()
+
+            expect(getHighlighted()).toBe('aloe')
+
+            stop()
+          })
+
+          it('should highlight none by itself while the options are those of the former text', async () => {
+            appendCombobox()
+
+            const { stop } = watch({
+              autoHighlight: true
+            })
+
+            get('list').ariaBusy = 'true'
+            await drawPage()
+
+            expect(getHighlighted()).toBe(undefined)
+
+            get('list').ariaBusy = 'false'
+            await drawPage()
+
+            expect(getHighlighted()).toBe('basil')
+
+            stop()
+          })
+
+          it('should keep the option that the person has gone to while it is there', async () => {
+            appendCombobox()
+
+            const { stop } = watch({
+              autoHighlight: true
+            })
+
+            press('ArrowDown')
+            get('basil').remove()
+            await drawPage()
+
+            expect(getHighlighted()).toBe('dill')
+
+            get('dill').remove()
+            await drawPage()
+
+            expect(getHighlighted()).toBe('mint')
+
+            stop()
+          })
+
+          it('should take the highlight off as the person types', () => {
+            appendCombobox()
+
+            const { stop } = watch({
+              start: 'first'
+            })
+
+            type('b')
+
+            expect(getHighlighted()).toBe(undefined)
+
+            stop()
+          })
+
+          it('should start on none once the person has typed on before the options', async () => {
+            appendCombobox('')
+
+            const { stop } = watch({
+              start: 'first'
+            })
+
+            type('b')
+            await setOptions(OPTIONS)
+
+            expect(getHighlighted()).toBe(undefined)
+
+            stop()
+          })
+
+          it('should highlight an option that a mouse moves onto, and no disabled one', () => {
+            appendCombobox()
+
+            const { stop } = watch()
+
+            move('mint')
+
+            expect(getHighlighted()).toBe('mint')
+
+            move('cactus')
+            move('list')
+
+            expect(getHighlighted()).toBe('mint')
+
+            stop()
+          })
+
+          it('should keep the option that a mouse is at as the others change', async () => {
+            appendCombobox()
+
+            const { stop } = watch()
+
+            move('mint')
+            get('mint').textContent = '✓ Mint'
+            await drawPage()
+
+            expect(getHighlighted()).toBe('mint')
+
+            stop()
+          })
+
+          it('should leave none highlighted by a mouse that has only crossed the list', () => {
+            appendCombobox()
+
+            const { stop } = watch()
+
+            move('mint')
+            get('popover').dispatchEvent(new MouseEvent('mouseleave'))
+
+            expect(getHighlighted()).toBe(undefined)
+
+            stop()
+          })
+
+          it('should go back to the first option as the mouse leaves where that is highlighted by itself', () => {
+            appendCombobox()
+
+            const { stop } = watch({
+              autoHighlight: true
+            })
+
+            move('mint')
+            get('popover').dispatchEvent(new MouseEvent('mouseleave'))
+
+            expect(getHighlighted()).toBe('basil')
+
+            stop()
+          })
+
+          it('should keep the option that the arrows have gone to as the mouse leaves', () => {
+            appendCombobox()
+
+            const { stop } = watch()
+
+            move('basil')
+            press('ArrowDown')
+            get('popover').dispatchEvent(new MouseEvent('mouseleave'))
+
+            expect(getHighlighted()).toBe('dill')
+
+            stop()
+          })
+
+          it('should take the highlight off an option that comes to be disabled', async () => {
+            appendCombobox()
+
+            const { stop } = watch({
+              start: 'first'
+            })
+
+            get<HTMLButtonElement>('basil').disabled = true
+            await drawPage()
+
+            expect(getHighlighted()).toBe(undefined)
+
+            stop()
+          })
+
+          it('should leave focus in the field as the list is pressed', () => {
+            appendCombobox()
+
+            const { stop } = watch()
+            const event = new MouseEvent('mousedown', {
+              bubbles: true,
+              cancelable: true
+            })
+
+            get('mint').dispatchEvent(event)
+
+            expect(event.defaultPrevented).toBe(true)
+
+            stop()
+          })
+
+          it('should close as the field comes to take no value', async () => {
+            appendCombobox()
+
+            const {
+              onClose,
+              stop
+            } = watch()
+
+            get<HTMLInputElement>('field').readOnly = true
+            await drawPage()
+
+            expect(onClose).toHaveBeenCalledOnce()
+
+            stop()
+            get<HTMLInputElement>('field').readOnly = false
+
+            const {
+              onClose: onAnotherClose,
+              stop: stopAnother
+            } = watch()
+
+            get<HTMLInputElement>('field').disabled = true
+            await drawPage()
+
+            expect(onAnotherClose).toHaveBeenCalledOnce()
+
+            stopAnother()
+          })
+
+          it('should place the list under the field where the browser cannot', async () => {
+            vi.spyOn(CSS, 'supports').mockReturnValue(false)
+            append('<div id="box" style="block-size: 100px; overflow: auto"><div id="page" style="block-size: 300px"></div></div>')
+            appendCombobox()
+            get('page').append(get('field'))
+            get('field').style.cssText = 'margin: 50px 0 0 30px'
+            get('popover').showPopover()
+
+            const { stop } = watch()
+            const getPlace = () => {
+              const field = get('field').getBoundingClientRect()
+              const list = get('popover').getBoundingClientRect()
+
+              return [list.left - field.left, list.top - field.bottom, Math.max(field.width - list.width, 0)]
+            }
+
+            expect(getPlace()).toEqual([0, 0, 0])
+
+            get('box').scrollTop = 30
+            await drawPage()
+
+            expect(getPlace()).toEqual([0, 0, 0])
+
+            stop()
+          })
+        })
+      })
+    })
+  })
+})

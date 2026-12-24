@@ -146,7 +146,7 @@ describe('common', () => {
 
     describe('watchPull', () => {
       // Words in an area, and what hears of a pull by them
-      function show() {
+      function show(aside?: boolean) {
         const onMove = vi.fn<Pull['onMove']>()
         const onEnd = vi.fn<Pull['onEnd']>()
         const onStart = vi.fn((_target: Element): Pull | undefined => ({
@@ -161,7 +161,7 @@ describe('common', () => {
           onStart,
           onMove,
           onEnd,
-          stop: watchPull(get('area'), onStart)
+          stop: watchPull(get('area'), onStart, aside)
         }
       }
 
@@ -216,6 +216,30 @@ describe('common', () => {
         expect(touch(text, 'touchmove', 32, [30, 40]).defaultPrevented).toBe(false)
         expect(touch(text, 'touchmove', 48, [90, 40]).defaultPrevented).toBe(false)
         expect(onStart).not.toHaveBeenCalled()
+      })
+
+      it('should tell how far aside it is, either way, and leave alone one that goes down', () => {
+        const {
+          text,
+          onStart,
+          onMove
+        } = show(true)
+
+        touch(text, 'touchstart', 0, [0, 100])
+
+        expect(touch(text, 'touchmove', 16, [40, 90]).defaultPrevented).toBe(false)
+
+        touch(text, 'touchend', 32)
+
+        expect(onStart).not.toHaveBeenCalled()
+
+        touch(text, 'touchstart', 500, [0, 100])
+
+        expect(touch(text, 'touchmove', 516, [10, 60]).defaultPrevented).toBe(true)
+
+        touch(text, 'touchmove', 532, [90, 130])
+
+        expect(onMove.mock.calls).toEqual([[-40, 1516], [30, 1532]])
       })
 
       it('should leave the finger to a browser that scrolls already', () => {

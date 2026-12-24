@@ -4,14 +4,16 @@ import { fireEvent } from '@nanoviews/testing-library'
  * Describe the one finger on an element for an event of it.
  * @param target - The element.
  * @param clientY - How far down the finger is, in pixels.
+ * @param clientX - How far aside.
  * @returns The options of the event.
  */
-export function touchAt(target: Element, clientY: number) {
+export function touchAt(target: Element, clientY: number, clientX = 0) {
   return {
     touches: [
       new Touch({
         identifier: 0,
         target,
+        clientX,
         clientY
       })
     ]
@@ -19,13 +21,14 @@ export function touchAt(target: Element, clientY: number) {
 }
 
 /**
- * Put a finger on an element, take it down and let go of it, all within a moment.
+ * Put a finger on an element, take it down or aside and let go of it, all within a moment.
  * @param target - The element.
  * @param down - How far down it goes, in pixels.
+ * @param right - How far to the right.
  */
-export function pull(target: Element, down: number) {
+export function pull(target: Element, down: number, right = 0) {
   fireEvent.touchStart(target, touchAt(target, 0))
-  fireEvent.touchMove(target, touchAt(target, down))
+  fireEvent.touchMove(target, touchAt(target, down, right))
   fireEvent.touchEnd(target)
 }
 

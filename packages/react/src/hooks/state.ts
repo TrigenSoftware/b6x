@@ -33,7 +33,7 @@ export interface RadioStateProps<T extends string = string> {
 }
 
 /**
- * The state of a control that holds text: a text input, a text area or a select.
+ * The state of a control that holds text: a text input, a text area, a select or a date, "2026-10-31".
  * @param initial - The text it starts with, or a function that gives it.
  * @returns The text, its setter and the props of the control.
  */

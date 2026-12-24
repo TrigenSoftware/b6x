@@ -69,7 +69,7 @@ const [size, setSize, getSizeProps] = useRadioState<'S' | 'M'>('S')
 
 | Hook | State |
 |------|-------|
-| `useTextState` | The text of a `TextInput`, a `TextArea` or a `Select`. |
+| `useTextState` | The text of a `TextInput`, a `TextArea`, a `Select` or a `DateInput`. |
 | `useNumberState` | The number of a `TextInput`, `undefined` while there is none in it. Its props set `type='number'`. |
 | `useCheckboxState` | Whether a `Checkbox` is ticked. |
 | `useRadioState` | The chosen value of a group of `Radio`. In place of the props it gives a function that makes them for the radio of a value. |
@@ -79,8 +79,8 @@ A component of your own that wires its parts by an id, such as a field and its h
 ```tsx
 import { useId } from '@b6x/react/hooks'
 
-function Tooltip({ id, children }: TooltipProps) {
-  const tooltipId = useId(id)
+function AmountField({ id, hint }: AmountFieldProps) {
+  const fieldId = useId(id)
   // …
 }
 ```

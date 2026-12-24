@@ -4,8 +4,11 @@ import {
   it,
   vi
 } from 'vitest'
+import { COMPOSING } from './events.mock.ts'
 import {
-  isSelectKey,
+  isComposing,
+  isPickerKey,
+  isShortcut,
   keepFocus,
   refuseEvent
 } from './events.ts'
@@ -39,15 +42,31 @@ describe('common', () => {
       })
     })
 
-    describe('isSelectKey', () => {
-      function isSelectKeyPress(key: string, modifiers?: KeyboardEventInit) {
-        return isSelectKey(new KeyboardEvent('keydown', {
+    describe('isShortcut', () => {
+      it('should tell a key with Alt, Ctrl or Meta from one without them', () => {
+        for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
+          expect(isShortcut(new KeyboardEvent('keydown', {
+            key: 'ArrowLeft',
+            [modifier]: true
+          }))).toBe(true)
+        }
+
+        expect(isShortcut(new KeyboardEvent('keydown', {
+          key: 'ArrowLeft',
+          shiftKey: true
+        }))).toBe(false)
+      })
+    })
+
+    describe('isPickerKey', () => {
+      function isPickerKeyPress(key: string, modifiers?: KeyboardEventInit) {
+        return isPickerKey(new KeyboardEvent('keydown', {
           key,
           ...modifiers
         }))
       }
 
-      it('should tell a key that changes a select or opens its list', () => {
+      it('should tell a key that changes a select or a date, or opens its picker', () => {
         const keys = [
           'ArrowUp',
           'ArrowDown',
@@ -57,52 +76,70 @@ describe('common', () => {
           'End',
           'PageUp',
           'PageDown',
+          'Backspace',
+          'Delete',
           'Enter',
           'F4',
           ' '
         ]
 
-        expect(keys.filter(key => !isSelectKeyPress(key))).toEqual([])
+        expect(keys.filter(key => !isPickerKeyPress(key))).toEqual([])
       })
 
       it('should tell it whatever is held with it', () => {
-        expect(isSelectKeyPress('ArrowDown', {
+        expect(isPickerKeyPress('ArrowDown', {
           altKey: true
         })).toBe(true)
-        expect(isSelectKeyPress('Home', {
+        expect(isPickerKeyPress('Home', {
+          ctrlKey: true
+        })).toBe(true)
+        expect(isPickerKeyPress('Backspace', {
           ctrlKey: true
         })).toBe(true)
       })
 
       it('should tell a character', () => {
-        expect(isSelectKeyPress('a')).toBe(true)
-        expect(isSelectKeyPress('Я', {
+        expect(isPickerKeyPress('1')).toBe(true)
+        expect(isPickerKeyPress('Я', {
           shiftKey: true
         })).toBe(true)
       })
 
       it('should leave a shortcut alone', () => {
-        expect(isSelectKeyPress('c', {
+        expect(isPickerKeyPress('c', {
           ctrlKey: true
         })).toBe(false)
-        expect(isSelectKeyPress('r', {
+        expect(isPickerKeyPress('r', {
           metaKey: true
         })).toBe(false)
-        expect(isSelectKeyPress('f', {
+        expect(isPickerKeyPress('f', {
           altKey: true
         })).toBe(false)
       })
 
-      it('should leave alone a key that does nothing to a select', () => {
+      it('should leave alone a key that does nothing to either', () => {
         const keys = [
           'Tab',
           'Escape',
           'Shift',
-          'Backspace',
           'F5'
         ]
 
-        expect(keys.filter(key => isSelectKeyPress(key))).toEqual([])
+        expect(keys.filter(key => isPickerKeyPress(key))).toEqual([])
+      })
+    })
+
+    describe('isComposing', () => {
+      it('should tell a key that is for the input method from one for the page', () => {
+        const key = 'Enter'
+
+        expect(isComposing(new KeyboardEvent('keydown', {
+          key,
+          ...COMPOSING
+        }))).toBe(true)
+        expect(isComposing(new KeyboardEvent('keydown', {
+          key
+        }))).toBe(false)
       })
     })
 

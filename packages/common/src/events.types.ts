@@ -7,10 +7,11 @@ export interface RefusableEvent {
 }
 
 /**
- * What tells a key of a select: a DOM event and a React one both have it.
+ * What a key does is told by: a DOM event and a React one both have it.
  */
 export interface KeyEvent {
   key: string
+  defaultPrevented: boolean
   altKey: boolean
   ctrlKey: boolean
   metaKey: boolean

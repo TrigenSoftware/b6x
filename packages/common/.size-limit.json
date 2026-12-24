@@ -6,6 +6,18 @@
     "limit": "850 B"
   },
   {
+    "name": "DatePicker",
+    "path": "dist/components/DatePicker/index.js",
+    "import": "*",
+    "limit": "550 B"
+  },
+  {
+    "name": "FileInput",
+    "path": "dist/components/FileInput/index.js",
+    "import": "*",
+    "limit": "700 B"
+  },
+  {
     "name": "Dialog",
     "path": "dist/components/Dialog/index.js",
     "import": "*",
@@ -16,6 +28,48 @@
     "path": "dist/components/Popover/index.js",
     "import": "*",
     "limit": "1 kB"
+  },
+  {
+    "name": "Menu",
+    "path": "dist/components/Menu/index.js",
+    "import": "*",
+    "limit": "600 B"
+  },
+  {
+    "name": "Combobox",
+    "path": "dist/components/Combobox/index.js",
+    "import": "*",
+    "limit": "1.05 kB"
+  },
+  {
+    "name": "Tooltip",
+    "path": "dist/components/Tooltip/index.js",
+    "import": "*",
+    "limit": "750 B"
+  },
+  {
+    "name": "Toaster",
+    "path": "dist/components/Toaster/index.js",
+    "import": "*",
+    "limit": "1.3 kB"
+  },
+  {
+    "name": "Tabs",
+    "path": "dist/components/Tabs/index.js",
+    "import": "*",
+    "limit": "500 B"
+  },
+  {
+    "name": "InfiniteScroll",
+    "path": "dist/components/InfiniteScroll/index.js",
+    "import": "*",
+    "limit": "250 B"
+  },
+  {
+    "name": "SkipLink",
+    "path": "dist/components/SkipLink/index.js",
+    "import": "*",
+    "limit": "200 B"
   },
   {
     "name": "PullToRefresh",

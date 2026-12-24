@@ -1,0 +1,25 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+
+/* At least as wide as its field, and no longer than there is room for. It opens on the side with more of
+   that, so it does not change sides as the options do */
+
+:where(.popover) {
+  box-sizing: border-box;
+  max-block-size: 100%;
+  min-inline-size: anchor-size(inline);
+  position-try-order: most-block-size;
+}
+
+/* One option under another, each as wide as the list, those of a group too */
+:where(.list, .list > [role=group]) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The words of an option start where those of the others do, and a button centres its own. With `html` this
+   wins over the button whichever stylesheet loads last, and a class of the application over both */
+
+html :where(.option) {
+  justify-content: start;
+  text-align: start;
+}

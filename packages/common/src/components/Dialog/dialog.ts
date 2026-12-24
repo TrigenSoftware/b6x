@@ -16,6 +16,7 @@ import {
   stopHiding
 } from '../../motion.ts'
 import {
+  followPull,
   isTaken,
   watchPull
 } from '../../touch.ts'
@@ -23,12 +24,6 @@ import {
 // The stylesheet of the component gives the first the value of the second while it locks the page
 const SCROLLBAR = '--dialogSizeScrollbar'
 const SCROLLBAR_MEASURED = '--dialogSizeScrollbarMeasured'
-// Let go of further down than this part of its height, a dialog goes away
-const FAR = 0.3
-// The way of its last moment, in milliseconds, tells how fast it goes
-const MOMENT = 80
-// It would go on for so many such moments
-const AHEAD = 4
 // Where the page under a dialog stands, and where the on-screen keyboard has moved it from there
 let place: number | undefined
 let keyboardPlace: number | undefined
@@ -273,44 +268,16 @@ export function isOnBackdrop(dialog: HTMLDialogElement, {
  */
 export function watchHandle(handle: HTMLElement) {
   const dialog = handle.closest('dialog')!
-  const { style } = dialog
 
   return watchPull(dialog, (target) => {
     if (isHiding(dialog) || !handle.checkVisibility() || (!handle.contains(target) && isTaken(dialog, target))) {
       return
     }
 
-    // The inline styles from before the pull
-    const { transition, translate, willChange } = style
-    // How far down the finger has been and when. In its place since long ago: a flick may be over
-    // within a moment
-    const path = [[0, 0]]
-
-    style.transition = 'none'
-    // On a layer of its own it is moved, and not drawn again at each step
-    style.willChange = 'translate'
-
-    return {
-      onMove(down, time) {
-        path.push([down, time])
-        style.translate = `0 ${down}px`
-      },
-      onEnd(time) {
-        style.transition = transition
-        style.translate = translate
-        style.willChange = willChange
-
-        if (time) {
-          const [down] = path.at(-1)!
-          const [from] = path.findLast(([, moment]) => time - moment >= MOMENT)!
-
-          if (down + (down - from) * AHEAD > dialog.offsetHeight * FAR) {
-            way = 'pulled'
-            askDialog(dialog)
-            way = ''
-          }
-        }
-      }
-    }
+    return followPull(dialog, () => {
+      way = 'pulled'
+      askDialog(dialog)
+      way = ''
+    })
   })
 }

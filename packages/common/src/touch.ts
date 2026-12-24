@@ -4,20 +4,49 @@ export const SLOP = 4
 // Two presses of a finger so near each other are a double one, in milliseconds and in pixels
 const DOUBLE_TIME = 300
 const DOUBLE_WAY = 30
+// Let go of further than this part of its size, what a finger pulls goes away
+const FAR = 0.3
+// The way of its last moment, in milliseconds, tells how fast it goes
+const MOMENT = 80
+// It would go on for so many such moments
+const AHEAD = 4
+
+/**
+ * Whether the browser is that of an iPhone or an iPad: whatever its name, it is Safari.
+ * @returns Whether it is.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function isIOS() {
+  // No other browser knows this property
+  return CSS.supports('-webkit-touch-callout: none')
+}
 
 export interface Pull {
   /**
    * The finger has moved.
-   * @param down - How far down it is from where it was put, in pixels, and never less than none.
+   * @param way - How far it is from where it was put, in pixels: down, and never less than none, or aside,
+   * less than none to the left.
    * @param time - When.
    */
-  onMove(down: number, time: number): void
+  onMove(way: number, time: number): void
   /**
    * The pull is over.
    * @param time - When the finger was let go of. Nothing where it was taken away: by the browser, by a
    * second finger or by a stop.
    */
   onEnd(time?: number): void
+}
+
+/**
+ * Whether a selection has an end in an area: Safari tells the page of a finger on that too.
+ * @param area - The area.
+ * @returns Whether it does.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function isSelected(area: Element) {
+  const { isCollapsed, anchorNode } = getSelection()!
+
+  return !isCollapsed && area.contains(anchorNode)
 }
 
 /**
@@ -28,13 +57,10 @@ export interface Pull {
  */
 /* @__NO_SIDE_EFFECTS__ */
 export function isTaken(area: Element, target: Element) {
-  const { isCollapsed, anchorNode } = getSelection()!
-
   if (
     // The page, which still goes up: it is zoomed in, or the on-screen keyboard has moved it
     visualViewport!.offsetTop >= 1
-    // An end of a selection in the area, which Safari tells the page of too
-    || (!isCollapsed && area.contains(anchorNode))
+    || isSelected(area)
     // A dialog or a popover over it, a picture zoomed in, a slider, or the caret of a field
     || target.closest('html, dialog, [popover], [data-zoomed], [type=range], :read-write:focus') !== area
   ) {
@@ -55,13 +81,18 @@ export function isTaken(area: Element, target: Element) {
 }
 
 /**
- * Hear a finger that pulls an area down. The browser does nothing with it then.
+ * Hear a finger that pulls an area down, or aside. The browser does nothing with it then.
  * @param area - Where the finger is put.
- * @param onStart - Called with what is under the finger as it starts down, unless it goes aside, or the
+ * @param onStart - Called with what is under the finger as it starts, unless it goes another way, or the
  * browser or a script in the area has it. Gives what hears of this pull, or nothing to leave the finger.
+ * @param aside - Whether it pulls to the left and to the right, and not down.
  * @returns A function that stops it.
  */
-export function watchPull(area: HTMLElement, onStart: (target: Element) => Pull | undefined) {
+export function watchPull(
+  area: HTMLElement,
+  onStart: (target: Element) => Pull | undefined,
+  aside?: boolean
+) {
   const controller = new AbortController()
   const { signal } = controller
   // The finger that may pull
@@ -97,14 +128,16 @@ export function watchPull(area: HTMLElement, onStart: (target: Element) => Pull 
     }
 
     const { clientX, clientY } = event.touches[0]
-    const down = clientY - finger.clientY
+    const x = clientX - finger.clientX
+    const y = clientY - finger.clientY
+    const [way, across] = aside ? [x, y] : [Math.max(0, y), x]
 
     if (!pull) {
-      if (down < SLOP) {
+      if (Math.abs(way) < SLOP) {
         return
       }
 
-      if (down > Math.abs(clientX - finger.clientX) && event.cancelable && !event.defaultPrevented) {
+      if (Math.abs(way) > Math.abs(across) && event.cancelable && !event.defaultPrevented) {
         pull = onStart(event.target as Element)
       }
 
@@ -116,7 +149,7 @@ export function watchPull(area: HTMLElement, onStart: (target: Element) => Pull 
 
     // Or the browser scrolls
     event.preventDefault()
-    pull.onMove(Math.max(0, down), event.timeStamp)
+    pull.onMove(way, event.timeStamp)
   }, {
     passive: false,
     signal
@@ -125,6 +158,50 @@ export function watchPull(area: HTMLElement, onStart: (target: Element) => Pull 
   return () => {
     release()
     controller.abort()
+  }
+}
+
+/**
+ * Let an element follow a finger that pulls it. Let go of far away or with a flick, it is to leave. Out
+ * or back, it goes on from there by its own motion, the pull being its `translate`.
+ * @param element - The element.
+ * @param onAway - Called when it is to leave, with how far it would go on: less than none to the left.
+ * @param aside - Whether it is pulled to the left and to the right, and not down.
+ * @returns What hears of the pull.
+ */
+export function followPull(element: HTMLElement, onAway: (way: number) => void, aside?: boolean): Pull {
+  const { style } = element
+  // The inline styles from before the pull
+  const { transition, translate, willChange } = style
+  // How far the finger has been and when. In its place since long ago: a flick may be over within
+  // a moment
+  const path = [[0, 0]]
+
+  style.transition = 'none'
+  // On a layer of its own it is moved, and not drawn again at each step
+  style.willChange = 'translate'
+
+  return {
+    onMove(way, time) {
+      path.push([way, time])
+      style.translate = aside ? `${way}px` : `0 ${way}px`
+    },
+    onEnd(time) {
+      style.transition = transition
+      style.translate = translate
+      style.willChange = willChange
+
+      if (time) {
+        const [way] = path.at(-1)!
+        const [from] = path.findLast(([, moment]) => time - moment >= MOMENT)!
+        const end = way + (way - from) * AHEAD
+
+        // Not one that is on its way back
+        if (end * Math.sign(way) > (aside ? element.offsetWidth : element.offsetHeight) * FAR) {
+          onAway(end)
+        }
+      }
+    }
   }
 }
 

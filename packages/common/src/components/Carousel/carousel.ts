@@ -1,4 +1,5 @@
 import { isKeyTaken } from '../../focus.ts'
+import { isIOS } from '../../touch.ts'
 
 // How many pages on an arrow goes, where the pages go from left to right
 const STEPS: Record<string, number | undefined> = {
@@ -101,7 +102,7 @@ export function watchCarousel(root: HTMLElement, onTurn: (index: number) => void
     turning = false
 
     // Safari of a phone keeps to the stops, and would jump: it knows its own by the number among them
-    if (!CSS.supports('-webkit-touch-callout: none')) {
+    if (!isIOS()) {
       setStops(getNearest())
     }
   }, {

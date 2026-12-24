@@ -37,6 +37,34 @@ export default [
     modifyRolldownConfig
   },
   {
+    name: 'DateInput',
+    path: 'dist/components/DateInput/index.js',
+    import: '*',
+    limit: '550 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'DatePicker',
+    path: 'dist/components/DatePicker/index.js',
+    import: '*',
+    limit: '950 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'FileInput',
+    path: 'dist/components/FileInput/index.js',
+    import: '*',
+    limit: '950 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'FilePicker',
+    path: 'dist/components/FilePicker/index.js',
+    import: '*',
+    limit: '1 kB',
+    modifyRolldownConfig
+  },
+  {
     name: 'Checkbox',
     path: 'dist/components/Checkbox/index.js',
     import: '*',
@@ -97,6 +125,62 @@ export default [
     path: 'dist/components/Popover/index.js',
     import: '*',
     limit: '1.25 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Menu',
+    path: 'dist/components/Menu/index.js',
+    import: '*',
+    limit: '2.2 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Combobox',
+    path: 'dist/components/Combobox/index.js',
+    import: '*',
+    limit: '2.8 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Tooltip',
+    path: 'dist/components/Tooltip/index.js',
+    import: '*',
+    limit: '900 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Toaster',
+    path: 'dist/components/Toaster/index.js',
+    import: '*',
+    limit: '1.65 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Tabs',
+    path: 'dist/components/Tabs/index.js',
+    import: '*',
+    limit: '1.15 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Swap',
+    path: 'dist/components/Swap/index.js',
+    import: '*',
+    limit: '250 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'InfiniteScroll',
+    path: 'dist/components/InfiniteScroll/index.js',
+    import: '*',
+    limit: '400 B',
+    modifyRolldownConfig
+  },
+  {
+    name: 'SkipLink',
+    path: 'dist/components/SkipLink/index.js',
+    import: '*',
+    limit: '350 B',
     modifyRolldownConfig
   },
   {

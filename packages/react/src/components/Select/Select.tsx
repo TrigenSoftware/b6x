@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef } from 'react'
-import { isSelectKey } from '@b6x/common'
+import { isPickerKey } from '@b6x/common'
 import clsx from 'clsx'
 import styles from '@b6x/common/components/Select/Select.module.css'
 import {
@@ -43,7 +43,7 @@ export function Select({
       // The mouse opens the list as it goes down, and a press on the label as a click
       onMouseDownCapture={onBusy(busy, onMouseDownCapture)}
       onClickCapture={onBusy(busy, onClickCapture)}
-      onKeyDownCapture={onBusyKey(busy, isSelectKey, onKeyDownCapture)}
+      onKeyDownCapture={onBusyKey(busy, isPickerKey, onKeyDownCapture)}
       onInput={onBusy(busy, onInput)}
       onChange={onBusy(busy, onChange)}
       aria-disabled={busy}
