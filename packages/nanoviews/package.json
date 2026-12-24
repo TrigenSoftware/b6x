@@ -28,8 +28,7 @@
     "node": ">=24"
   },
   "sideEffects": [
-    "./src/custom-events/*.ts",
-    "./dist/custom-events/*.js"
+    "./*/custom-events/*"
   ],
   "exports": {
     "./package.json": "./package.json",
