@@ -1,9 +1,16 @@
+import { isTouch } from './focus.ts'
+
 // A finger that has gone less is still a press, and so is a mouse, in pixels
 export const SLOP = 4
 
 // Two presses of a finger so near each other are a double one, in milliseconds and in pixels
 const DOUBLE_TIME = 300
 const DOUBLE_WAY = 30
+// A finger held so long, and gone no further, is a long press, as iOS has it
+const LONG_TIME = 500
+const LONG_WAY = 10
+// What a phone does with one of its own: a preview of a link or a picture, and a word selected
+const LONG_STYLES = ['-webkit-touch-callout', '-webkit-user-select']
 // Let go of further than this part of its size, what a finger pulls goes away
 const FAR = 0.3
 // The way of its last moment, in milliseconds, tells how fast it goes
@@ -340,4 +347,129 @@ export function watchDoublePress(area: HTMLElement, onPress: (event: MouseEvent)
   })
 
   return () => controller.abort()
+}
+
+// An element of HTML or of SVG: by their union alone the events would have no types of their own
+type AnyElement = GlobalEventHandlers & (HTMLElement | SVGElement)
+
+/**
+ * Hear a long press in an area: a finger, or a pen, that is held on it. The phone does nothing of its own
+ * then: it opens no preview and no menu, selects no word, and there is no press once it is let go of.
+ * @param area - Where the finger is held.
+ * @param onPress - Called while it is still there.
+ * @returns A function that stops it. A finger still held then presses nothing either.
+ */
+export function watchLongPress(area: AnyElement, onPress: () => void) {
+  const controller = new AbortController()
+  const { signal } = controller
+  const { style } = area
+  // The inline styles from before it
+  const styles = LONG_STYLES.map(name => [name, style.getPropertyValue(name)])
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // What is under a finger that has been held long enough and is still there
+  let held: EventTarget | null = null
+  // Not one on a field or a slider in the area, nor on what has opened over it
+  const isFree = (target: EventTarget | null) => !area.contains(
+    (target as Element).closest('dialog, [popover], [type=range], :read-write')
+  )
+
+  // The words are left to a mouse
+  if (isTouch()) {
+    for (const [name] of styles) {
+      style.setProperty(name, 'none')
+    }
+  }
+
+  // The system tells of it, after the time its user has chosen. The key of the menu counts as a mouse
+  area.addEventListener('contextmenu', (event) => {
+    if (/touch|pen/.test(event.pointerType) && !event.defaultPrevented && isFree(event.target)) {
+      event.preventDefault()
+      onPress()
+    }
+  }, {
+    signal
+  })
+
+  // Only iOS does not
+  if (isIOS()) {
+    // The finger that may be held
+    let finger: Touch | undefined
+    const release = (event: Event) => {
+      clearTimeout(timer)
+      finger = undefined
+
+      if (held) {
+        event.preventDefault()
+        held = null
+      }
+    }
+
+    area.addEventListener('touchstart', ({ target, touches }) => {
+      // A second finger lets go
+      clearTimeout(timer)
+      held = null
+      finger = touches.length === 1 && isFree(target) ? touches[0] : undefined
+
+      if (finger) {
+        timer = setTimeout(() => {
+          // The end of one whose place has gone from the page is not heard here
+          if (area.contains(target as Element)) {
+            held = target
+            onPress()
+          }
+        }, LONG_TIME)
+      }
+    }, {
+      passive: true,
+      signal
+    })
+    area.addEventListener('touchmove', ({ touches: [{ clientX, clientY }] }) => {
+      if (finger && Math.hypot(clientX - finger.clientX, clientY - finger.clientY) > LONG_WAY) {
+        clearTimeout(timer)
+      }
+    }, {
+      passive: true,
+      signal
+    })
+    // There before the finger is: one that comes with it cannot refuse its end in Safari
+    area.addEventListener('touchend', release, {
+      signal
+    })
+    area.addEventListener('touchcancel', release, {
+      signal
+    })
+    // It would take up a link or a picture to drag it
+    area.addEventListener('dragstart', (event) => {
+      if (finger) {
+        event.preventDefault()
+      }
+    }, {
+      signal
+    })
+  }
+
+  const stop = (event?: Event) => {
+    event?.preventDefault()
+    clearTimeout(timer)
+    controller.abort()
+
+    for (const [name, value] of styles) {
+      style.setProperty(name, value)
+    }
+  }
+
+  return () => {
+    if (held) {
+      // The press may be what stops it. Its end is still refused, and comes to what is under the finger
+      // also when that has gone from the page
+      held.addEventListener('touchend', stop, {
+        signal
+      })
+      held.addEventListener('touchcancel', stop, {
+        signal
+      })
+    } else {
+      stop()
+    }
+  }
 }

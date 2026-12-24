@@ -21,8 +21,4 @@ catalog:
   vitest: ^5.1.2
 workspaceConcurrency: 0
 minimumReleaseAgeExclude:
-  - nanoviews@2.0.0
-  - '@nanoviews/storybook-vite@2.0.0'
-  - '@nanoviews/storybook@2.0.0'
-  - '@nanoviews/testing-library@2.0.0'
-  - kida@6.2.2
+  - nanoviews@2.1.0

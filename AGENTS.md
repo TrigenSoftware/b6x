@@ -55,6 +55,7 @@ An import names what it takes: no entry gathers the components.
 
 - A component: `@b6x/react/components/Button`, `@b6x/nanoviews/components/Button`. Its folder, `src/components/<Name>` with an `index.ts`, is the entry, with nothing to add to `package.json`.
 - The hooks of React: `@b6x/react/hooks`, one entry for all of them, `src/hooks/index.ts`.
+- A custom event of Nanoviews: `@b6x/nanoviews/custom-events/onLongPress`, which defines it for the whole application as it is imported, and `@b6x/nanoviews/custom-events/pure/onLongPress`, whose `defineLongPress` a library calls in the component that uses the event. Each is a file, `src/custom-events/<name>.ts` and one in `pure`, with nothing to add to `package.json`. The first alone has a side effect, and exports the types of the second, or the prop would have no type.
 - Everything else an application may need for a control of its own, neither a component nor a hook, such as `onBusy`: the root, `@b6x/react`. `src/index.ts` names the modules of `shared/` that are public, never a component or a hook. Once a clear group forms there, it gets an entry of its own.
 - The shared code of `@b6x/common`: its root. What is about one component alone is in the folder of that component, with an `index.ts`, and has the entry of it: `@b6x/common/components/Dialog`. The CSS Modules: `@b6x/common/components/<Name>/<Name>.module.css`.
 - What a root exports stands outside the folders of the components, in the module whose topic it fits: `isPickerKey` is about an event, so it is in `src/events.ts`. A module starts with a topic, not with one function.
@@ -108,8 +109,10 @@ An import names what it takes: no entry gathers the components.
 
 ## Hooks
 
-- Only React exports them. What a hook does for React, a signal does in Nanoviews: one in `value` or `checked` holds the state of a control.
+- Only React exports them. What a hook of a state does for React, a signal does in Nanoviews: one in `value` or `checked` holds the state of a control. What a hook of a behavior does, such as `useLongPress`, a custom event does, a prop of every element: `onLongPress`.
 - Inside a component Nanoviews has them too: a function that injects or opens an effect, and so is called only in the body of a component, is named `use*`, as its twin in React is.
+- A hook of a behavior takes the element in a ref, and then what it calls. It is off with nothing to call, as no hook stands under a condition.
+- What a hook of a behavior and its custom event do is one function of `@b6x/common`, such as `watchLongPress`: it takes any element, of HTML or SVG, and returns what stops it.
 - A hook of a state is named by the kind of the value, not by the component: `useTextState` serves an input, a text area and a select. The names pair with the fields of nano_kit forms, `useTextField` and `useTextState`.
 - It returns what `useState` does, then the props of the control: `[value, setValue, props]`. A group of controls has one state, and a function in place of the props: `getProps(value)`.
 - The props are the native ones, and only those the state needs.

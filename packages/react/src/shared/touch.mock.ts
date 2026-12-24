@@ -57,3 +57,16 @@ export function pressTwice(target: Element) {
     fireEvent.pointerUp(target, pointAt(target))
   }
 }
+
+/**
+ * Hold a finger on an element until the phone would open a menu.
+ * @param target - The element.
+ * @returns Whether it opens one.
+ */
+export function pressLong(target: Element) {
+  return fireEvent(target, new PointerEvent('contextmenu', {
+    bubbles: true,
+    cancelable: true,
+    pointerType: 'touch'
+  }))
+}

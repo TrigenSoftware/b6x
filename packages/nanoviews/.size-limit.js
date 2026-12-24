@@ -9,6 +9,13 @@ export default [
     modifyRolldownConfig
   },
   {
+    name: 'onLongPress',
+    path: 'dist/custom-events/onLongPress.js',
+    import: '*',
+    limit: '700 B',
+    modifyRolldownConfig
+  },
+  {
     name: 'Button',
     path: 'dist/components/Button/index.js',
     import: '*',

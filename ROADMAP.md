@@ -33,11 +33,13 @@ The components that b6x has, and those that may come, the most needed first. One
 - [x] `Carousel`
 - [x] `ZoomArea`
 
-## Hooks of React
+## Hooks
+
+They are for React alone. In Nanoviews a signal holds a state, and a behavior is a custom event: `onLongPress` for `useLongPress`.
 
 - [x] `useId`
 - [x] `useTextState`
 - [x] `useNumberState`
 - [x] `useCheckboxState`
 - [x] `useRadioState`
-- [ ] `useLongPress`: a finger held on something, such as a card to select it, where a phone would open a preview or a menu of its own.
+- [x] `useLongPress`

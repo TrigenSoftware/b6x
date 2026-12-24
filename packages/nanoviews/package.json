@@ -27,11 +27,15 @@
   "engines": {
     "node": ">=24"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/custom-events/*.ts",
+    "./dist/custom-events/*.js"
+  ],
   "exports": {
     "./package.json": "./package.json",
     ".": "./src/index.ts",
-    "./components/*": "./src/components/*/index.ts"
+    "./components/*": "./src/components/*/index.ts",
+    "./custom-events/*": "./src/custom-events/*.ts"
   },
   "publishConfig": {
     "exports": {
@@ -43,6 +47,10 @@
       "./components/*": {
         "types": "./dist/components/*/index.d.ts",
         "default": "./dist/components/*/index.js"
+      },
+      "./custom-events/*": {
+        "types": "./dist/custom-events/*.d.ts",
+        "default": "./dist/custom-events/*.js"
       }
     },
     "directory": "package",
@@ -75,7 +83,7 @@
     "storybook": "storybook dev -p 6006 --no-open"
   },
   "peerDependencies": {
-    "nanoviews": ">=2.0.0"
+    "nanoviews": ">=2.1.0"
   },
   "dependencies": {
     "@b6x/common": "workspace:^"
@@ -90,7 +98,7 @@
     "@vitest/browser": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "nanoviews": "^2.0.0",
+    "nanoviews": "^2.1.0",
     "playwright": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

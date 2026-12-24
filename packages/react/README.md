@@ -85,6 +85,8 @@ function AmountField({ id, hint }: AmountFieldProps) {
 }
 ```
 
+`useLongPress` is not about a state: it hears a finger that is held on an element, see [A long press](https://github.com/TrigenSoftware/b6x#a-long-press).
+
 ## Styles
 
 The bundler must support CSS Modules, see [Styles](https://github.com/TrigenSoftware/b6x#styles).

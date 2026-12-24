@@ -49,4 +49,53 @@ export const SaveButton = component$(({ $saving, onSave }) => (
 
 Every component has an entry of its own, `@b6x/nanoviews/components/<Name>`. The root, `@b6x/nanoviews`, holds what the components are built of, such as `onBusy`, for the controls you write yourself.
 
+The state of a control is a signal in its `value` or `checked`.
+
+## Custom events
+
+A behavior for an element of your own is a [custom event](https://nanoviews.js.org/guides/core-concepts/#custom-events), a prop that every element and every component takes beside `onClick`. An application imports it once, where it starts:
+
+```ts
+import '@b6x/nanoviews/custom-events/onLongPress'
+```
+
+`onLongPress` hears a finger that is held on the element, see [A long press](https://github.com/TrigenSoftware/b6x#a-long-press):
+
+```ts
+import { a, component$, li } from 'nanoviews'
+
+export const PlantCard = component$(({ plant, onSelect }) => (
+  li({
+    onLongPress: onSelect
+  })(
+    a({
+      href: plant.href
+    })(
+      plant.name
+    )
+  )
+))
+```
+
+A library leaves that import out, as it would stay in every bundle. It defines the event in each component that uses it, and a bundle has it only with such a component:
+
+```ts
+import { component$, li } from 'nanoviews'
+import { defineLongPress } from '@b6x/nanoviews/custom-events/pure/onLongPress'
+
+export const Card = component$(({ onSelect }, children) => {
+  defineLongPress()
+
+  return (
+    li({
+      onLongPress: onSelect
+    })(
+      ...children
+    )
+  )
+})
+```
+
+## Styles
+
 The bundler must support CSS Modules, see [Styles](https://github.com/TrigenSoftware/b6x#styles).

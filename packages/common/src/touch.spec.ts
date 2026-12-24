@@ -1,10 +1,12 @@
 import {
   afterEach,
+  beforeEach,
   describe,
   expect,
   it,
   vi
 } from 'vitest'
+import { stubFinger } from './focus.mock.ts'
 import {
   append,
   get
@@ -15,6 +17,7 @@ import {
   type Pull,
   isTaken,
   watchDoublePress,
+  watchLongPress,
   watchPinch,
   watchPull
 } from './touch.ts'
@@ -649,6 +652,296 @@ describe('common', () => {
         press(200)
 
         expect(onPress).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('watchLongPress', () => {
+      function show(html = '<div id="card"><a id="link" href="#basil">Basil</a></div>') {
+        const onPress = vi.fn()
+
+        append(html)
+
+        return {
+          card: get('card'),
+          onPress,
+          stop: watchLongPress(get('card'), onPress)
+        }
+      }
+
+      // The browser is to open its menu
+      function hold(id: string, pointerType = 'touch') {
+        const event = new PointerEvent('contextmenu', {
+          bubbles: true,
+          cancelable: true,
+          pointerType
+        })
+
+        get(id).dispatchEvent(event)
+
+        return event
+      }
+
+      // It is to drag something
+      function drag(id: string) {
+        const event = new DragEvent('dragstart', {
+          bubbles: true,
+          cancelable: true
+        })
+
+        get(id).dispatchEvent(event)
+
+        return event
+      }
+
+      it('should hear a finger that is held, and open no menu of the browser', () => {
+        const { onPress } = show()
+
+        expect(hold('link').defaultPrevented).toBe(true)
+        expect(onPress).toHaveBeenCalledOnce()
+        expect(hold('link', 'pen').defaultPrevented).toBe(true)
+        expect(onPress).toHaveBeenCalledTimes(2)
+      })
+
+      it('should leave the menu of a mouse and of a key to the browser', () => {
+        const { onPress } = show()
+
+        expect(hold('link', 'mouse').defaultPrevented).toBe(false)
+        expect(onPress).not.toHaveBeenCalled()
+      })
+
+      it('should not hear one that what is under it has taken', () => {
+        const { onPress } = show()
+
+        get('link').addEventListener('contextmenu', event => event.preventDefault())
+        hold('link')
+
+        expect(onPress).not.toHaveBeenCalled()
+      })
+
+      it('should leave a field and a slider in the area to the browser, and what has opened over it', () => {
+        const { onPress } = show(`
+          <div id="card">
+            <input id="field">
+            <input id="slider" type="range">
+            <div popover><p id="item"></p></div>
+            <dialog><p id="text"></p></dialog>
+          </div>
+        `)
+
+        for (const id of ['field', 'slider', 'item', 'text']) {
+          expect(hold(id).defaultPrevented).toBe(false)
+        }
+
+        expect(onPress).not.toHaveBeenCalled()
+      })
+
+      it('should hear one in an area that stands in a dialog', () => {
+        const { onPress } = show('<dialog open><p id="card"></p></dialog>')
+
+        hold('card')
+
+        expect(onPress).toHaveBeenCalledOnce()
+      })
+
+      it('should have no word selected by a finger until it is stopped', () => {
+        stubFinger()
+
+        const { card, stop } = show()
+
+        expect(getComputedStyle(card).userSelect).toBe('none')
+
+        stop()
+
+        expect(getComputedStyle(card).userSelect).toBe('auto')
+      })
+
+      it('should give back the styles that the element has itself', () => {
+        stubFinger()
+
+        const { card, stop } = show('<p id="card" style="user-select: all"></p>')
+
+        stop()
+
+        expect(getComputedStyle(card).userSelect).toBe('all')
+      })
+
+      it('should leave the words to a mouse', () => {
+        const { card } = show()
+
+        expect(getComputedStyle(card).userSelect).toBe('auto')
+      })
+
+      it('should hear none once stopped', () => {
+        const { onPress, stop } = show()
+
+        stop()
+
+        expect(hold('link').defaultPrevented).toBe(false)
+        expect(onPress).not.toHaveBeenCalled()
+      })
+
+      describe('on iOS, which does not tell of it', () => {
+        beforeEach(() => {
+          vi.spyOn(CSS, 'supports').mockReturnValue(true)
+          vi.useFakeTimers({
+            toFake: ['setTimeout', 'clearTimeout']
+          })
+        })
+
+        afterEach(() => {
+          vi.restoreAllMocks()
+          vi.useRealTimers()
+        })
+
+        it('should hear a finger that has been there for half a second', () => {
+          const { onPress } = show()
+
+          touch(get('link'), 'touchstart', 0, [100])
+          vi.advanceTimersByTime(499)
+
+          expect(onPress).not.toHaveBeenCalled()
+
+          vi.advanceTimersByTime(1)
+
+          expect(onPress).toHaveBeenCalledOnce()
+        })
+
+        it('should let no press come after it', () => {
+          show()
+          touch(get('link'), 'touchstart', 0, [100])
+          vi.advanceTimersByTime(500)
+
+          expect(touch(get('link'), 'touchend', 600).defaultPrevented).toBe(true)
+        })
+
+        it('should leave a press as it is, one after it too', () => {
+          const { onPress } = show()
+
+          touch(get('link'), 'touchstart', 0, [100])
+          vi.advanceTimersByTime(500)
+          touch(get('link'), 'touchend', 600)
+          touch(get('link'), 'touchstart', 1000, [100])
+          vi.advanceTimersByTime(100)
+
+          expect(touch(get('link'), 'touchend', 1100).defaultPrevented).toBe(false)
+
+          vi.advanceTimersByTime(500)
+
+          expect(onPress).toHaveBeenCalledOnce()
+        })
+
+        it('should hear one that shakes, and none that goes away', () => {
+          const { onPress } = show()
+
+          touch(get('link'), 'touchstart', 0, [100, 100])
+          touch(get('link'), 'touchmove', 100, [107, 107])
+          vi.advanceTimersByTime(500)
+
+          expect(onPress).toHaveBeenCalledOnce()
+
+          touch(get('link'), 'touchstart', 1000, [100, 100])
+          touch(get('link'), 'touchmove', 1100, [111, 100])
+          vi.advanceTimersByTime(500)
+
+          expect(onPress).toHaveBeenCalledOnce()
+        })
+
+        it('should hear none once a second finger has come', () => {
+          const { onPress } = show()
+
+          touch(get('link'), 'touchstart', 0, [100])
+          touch(get('link'), 'touchstart', 100, [100], [200])
+          vi.advanceTimersByTime(500)
+
+          expect(onPress).not.toHaveBeenCalled()
+        })
+
+        it('should hear none that the phone has taken', () => {
+          const { onPress } = show()
+
+          touch(get('link'), 'touchstart', 0, [100])
+          touch(get('link'), 'touchcancel', 100)
+          vi.advanceTimersByTime(500)
+
+          expect(onPress).not.toHaveBeenCalled()
+        })
+
+        it('should hear none whose place has gone from the page', () => {
+          const { card, onPress } = show()
+
+          touch(get('link'), 'touchstart', 0, [100])
+          card.replaceChildren()
+          vi.advanceTimersByTime(500)
+
+          expect(onPress).not.toHaveBeenCalled()
+        })
+
+        it('should hear none on a field', () => {
+          const { onPress } = show('<div id="card"><input id="field"></div>')
+
+          touch(get('field'), 'touchstart', 0, [100])
+          vi.advanceTimersByTime(500)
+
+          expect(onPress).not.toHaveBeenCalled()
+        })
+
+        it('should have nothing dragged by a finger, and leave that to a mouse', () => {
+          show()
+          touch(get('link'), 'touchstart', 0, [100])
+
+          expect(drag('link').defaultPrevented).toBe(true)
+
+          touch(get('link'), 'touchend', 100)
+
+          expect(drag('link').defaultPrevented).toBe(false)
+        })
+
+        it('should hear none once stopped', () => {
+          const { onPress, stop } = show()
+
+          touch(get('link'), 'touchstart', 0, [100])
+          stop()
+          vi.advanceTimersByTime(500)
+
+          expect(onPress).not.toHaveBeenCalled()
+        })
+
+        it('should let no press come after one that has stopped it, and leave the next ones', () => {
+          stubFinger()
+
+          const { card, onPress, stop } = show()
+
+          onPress.mockImplementation(stop)
+          touch(get('link'), 'touchstart', 0, [100])
+          vi.advanceTimersByTime(500)
+
+          expect(getComputedStyle(card).userSelect).toBe('none')
+          expect(touch(get('link'), 'touchend', 600).defaultPrevented).toBe(true)
+          expect(getComputedStyle(card).userSelect).toBe('auto')
+
+          touch(get('link'), 'touchstart', 1000, [100])
+          vi.advanceTimersByTime(500)
+
+          expect(touch(get('link'), 'touchend', 1600).defaultPrevented).toBe(false)
+          expect(onPress).toHaveBeenCalledOnce()
+        })
+
+        it('should stop with the finger when what was under it has gone from the page', () => {
+          stubFinger()
+
+          const { card, onPress, stop } = show()
+          const link = get('link')
+
+          onPress.mockImplementation(() => {
+            card.replaceChildren()
+            stop()
+          })
+          touch(link, 'touchstart', 0, [100])
+          vi.advanceTimersByTime(500)
+          touch(link, 'touchend', 600)
+
+          expect(getComputedStyle(card).userSelect).toBe('auto')
+        })
       })
     })
   })

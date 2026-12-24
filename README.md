@@ -82,7 +82,8 @@ The controls keep the native look of the browser until the application draws its
 <VisuallyHidden as={Status}>{saving && 'Saving…'}</VisuallyHidden>
 ```
 
-For React there are also [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/react#hooks) that hold the state of a control. In Nanoviews a signal in `value` or `checked` does it.
+For React there are also [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/react#hooks) that hold the state of a control. In Nanoviews a signal in `value` or `checked` does it. A behavior for an element of the application's own, such as a [long press](#a-long-press), is a hook in React and a [custom event](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews#custom-events), a prop of any element, in Nanoviews.
+
 ### SkipLink
 
 It stands first in the page, and leads to a place that takes focus:
@@ -828,6 +829,31 @@ function onPhotoClick(event) {
 ```
 
 The `PhotoViewer` story of the `Carousel` is the whole of it, for [React](packages/react/src/components/Carousel/Carousel.stories.tsx) and for [Nanoviews](packages/nanoviews/src/components/Carousel/Carousel.stories.ts).
+
+### A long press
+
+Where a finger is held, a phone opens a preview or a menu of its own, or selects a word. `useLongPress` from `@b6x/react/hooks`, and in Nanoviews the prop [`onLongPress`](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews#custom-events), gives that finger to the application, such as to select a card:
+
+```tsx
+function PlantCard({ plant, selecting, onSelect }) {
+  const cardRef = useRef(null)
+
+  useLongPress(cardRef, selecting ? undefined : onSelect)
+
+  return (
+    <li ref={cardRef}>
+      <a href={plant.href}>{plant.name}</a>
+    </li>
+  )
+}
+```
+
+- A tap is still a press on the link, and a finger that moves still scrolls the page. The one that was held presses nothing as it is let go of.
+- How long it takes is up to the phone: half a second, or as its user has set on Android.
+- With no handler the phone does what it would. In Nanoviews an element with the prop always takes the finger, and its handler asks whether there is something to do now.
+- A field in the card keeps the finger held on it, and so does a menu that is open over the card.
+- A finger selects no words of the card, and a mouse still does.
+- Neither a mouse nor a keyboard has a long press, and nobody is told that there is one: give another way to do the same, such as a checkbox or an item of a menu.
 
 ## Styles
 
