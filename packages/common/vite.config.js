@@ -30,8 +30,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['lcovonly', 'text'],
-      include: ['src/**/*'],
-      exclude: ['**/*.css', '**/*.mock.*', '**/*.spec.*']
+      include: ['src/**/*.ts'],
+      exclude: ['**/*.mock.*', '**/*.spec.*']
     }
   }
 })
