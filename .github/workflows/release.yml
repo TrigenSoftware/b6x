@@ -45,8 +45,10 @@ jobs:
     name: Release
     needs: check
     if: needs.check.outputs.workflow == 'release'
+    # npm trusts this workflow by its token, with no secret: the packages name the file in their settings
     permissions:
       contents: write
+      id-token: write
     steps:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,7 +61,6 @@ jobs:
         with:
           node-version-file: .tool-versions
           cache: 'pnpm'
-          registry-url: 'https://registry.npmjs.org'
       - name: Install dependencies
         run: pnpm install
       - name: Release
@@ -67,5 +68,3 @@ jobs:
         with:
           workflow: release
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          # npm trusted publishing needs packages that already exist: switch to it after the first release
-          npm-token: ${{ secrets.NPM_TOKEN }}
