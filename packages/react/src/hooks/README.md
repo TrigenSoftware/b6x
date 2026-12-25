@@ -5,10 +5,12 @@ Hooks for the controls and for the components of your own. All of them have one 
 | Hook | What it does |
 |------|--------------|
 | [`useTextState`](#usetextstate) | Holds the text of a `TextInput`, a `TextArea`, a `Select` or a `DateInput`. |
-| [`useNumberState`](#usenumberstate) | Holds the number of a `TextInput`. |
+| [`useNumberState`](#usenumberstate) | Holds the number of a `TextInput` or a `RangeInput`. |
 | [`useCheckboxState`](#usecheckboxstate) | Holds whether a `Checkbox` is ticked. |
+| [`useCheckboxGroupState`](#usecheckboxgroupstate) | Holds the ticked values of a group of `Checkbox`. |
 | [`useRadioState`](#useradiostate) | Holds the chosen value of a group of `Radio`. |
 | [`useId`](#useid) | Gives the id that the parts of a component are wired by. |
+| [`useFileUrl`](#usefileurl) | Gives the address of a chosen file, to show it before it is sent. |
 | [`useLongPress`](#uselongpress) | Hears a finger that is held on an element. |
 
 ## The state of a control
@@ -64,6 +66,7 @@ export function PlantFilter({ onFilter }: PlantFilterProps) {
 | `useTextState(initial)` | `string` | `string` | `value`, `onChange` |
 | `useNumberState(initial?)` | `number` | `number \| undefined` | `type`, `value`, `onChange` |
 | `useCheckboxState(initial)` | `boolean` | `boolean` | `checked`, `onChange` |
+| `useCheckboxGroupState(initial)` | `string[]` | `string[]` | `getProps(value)`, which gives `value`, `checked`, `onChange` |
 | `useRadioState(initial?)` | `string` | `string`, or `undefined` while none is chosen | `getProps(value)`, which gives `value`, `checked`, `onChange` |
 
 `initial` is the value it starts with, or a function that gives it, as in `useState`. The setter is the one of `useState` too: it takes a value, or a function of the one before.
@@ -134,6 +137,8 @@ export function WateringDays() {
 }
 ```
 
+A [`RangeInput`](../components/RangeInput/README.md) takes the same props. It always has a number, so give the hook the one it starts with.
+
 ### useCheckboxState
 
 Whether a `Checkbox` is ticked:
@@ -166,6 +171,40 @@ export function GiveAway({ onGiveAway }: GiveAwayProps) {
   )
 }
 ```
+
+### useCheckboxGroupState
+
+The ticked values of a group of `Checkbox`, in the order they were ticked in: one hook for the whole group. In place of the props it gives a function that makes them for the checkbox of a value:
+
+```tsx
+import { Button } from '@b6x/react/components/Button'
+import { Checkbox } from '@b6x/react/components/Checkbox'
+import { useCheckboxGroupState } from '@b6x/react/hooks'
+
+interface PlantsToWaterProps {
+  plants: string[]
+  onWater(plants: string[]): void
+}
+
+export function PlantsToWater({ plants, onWater }: PlantsToWaterProps) {
+  const [chosen, , getPlantProps] = useCheckboxGroupState([])
+
+  return (
+    <fieldset>
+      <legend>Plants to water</legend>
+      {plants.map(name => (
+        <label key={name}>
+          <Checkbox {...getPlantProps(name)}/>
+          {name}
+        </label>
+      ))}
+      <Button onClick={() => onWater(chosen)}>Water</Button>
+    </fieldset>
+  )
+}
+```
+
+The setter takes the whole list, such as that of a checkbox for all of them, which is [mixed](../components/Checkbox/README.md#usage) while some are ticked. A type argument names the values, as in `useCheckboxGroupState<Light>([])`.
 
 ### useRadioState
 
@@ -202,6 +241,52 @@ export function HeightField({ id, hint }: HeightFieldProps) {
   )
 }
 ```
+
+## useFileUrl
+
+A file that a person has chosen, or a note just recorded, is not on a server yet, so it has no address for a picture or a player. `useFileUrl` gives it one, to show it before it is sent:
+
+```tsx
+import { useState } from 'react'
+import { FilePicker } from '@b6x/react/components/FilePicker'
+import { useFileUrl } from '@b6x/react/hooks'
+
+interface PlantPhotoProps {
+  /** The address of the photo it has already */
+  saved?: string
+}
+
+export function PlantPhoto({ saved }: PlantPhotoProps) {
+  const [photo, setPhoto] = useState<File>()
+  const src = useFileUrl(photo ?? saved)
+
+  return (
+    <>
+      {src && (
+        <img
+          src={src}
+          alt='The plant'
+          width={320}
+        />
+      )}
+      <FilePicker
+        accept='image/*'
+        onChange={event => setPhoto(event.target.files?.[0])}
+      >
+        {src ? 'Choose another photo' : 'Choose a photo'}
+      </FilePicker>
+    </>
+  )
+}
+```
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `file` | `Blob \| string \| null \| undefined` | The file, the address of one that is saved already, which it gives back as it is, or nothing. |
+
+- It returns the address, for a `src` or a `href`, or `undefined` for nothing. The address is there before the page is drawn, and a photo does not blink as another one takes its place.
+- The browser holds the file for as long as the component shows it. The address is good for this page alone: a form sends the file itself.
+- Of several files, each is shown by a component of its own, with a hook of its own.
 
 ## useLongPress
 

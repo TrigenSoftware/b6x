@@ -60,6 +60,7 @@ Each has a README in both packages, with examples, its props, its keys and what 
 | `PasswordGroup` | A password that its toggle shows and hides. | [React](packages/react/src/components/PasswordGroup/README.md) · [Nanoviews](packages/nanoviews/src/components/PasswordGroup/README.md) |
 | `Checkbox` | A checkbox, which may be mixed. | [React](packages/react/src/components/Checkbox/README.md) · [Nanoviews](packages/nanoviews/src/components/Checkbox/README.md) |
 | `Radio` | A radio of the group its `name` makes. | [React](packages/react/src/components/Radio/README.md) · [Nanoviews](packages/nanoviews/src/components/Radio/README.md) |
+| `RangeInput` | A number set by a thumb on a line, such as a volume. | [React](packages/react/src/components/RangeInput/README.md) · [Nanoviews](packages/nanoviews/src/components/RangeInput/README.md) |
 | `VisuallyHidden` | Words that are heard and not seen. | [React](packages/react/src/components/VisuallyHidden/README.md) · [Nanoviews](packages/nanoviews/src/components/VisuallyHidden/README.md) |
 | `Status` | A message announced as it comes, such as "Saving…". | [React](packages/react/src/components/Status/README.md) · [Nanoviews](packages/nanoviews/src/components/Status/README.md) |
 | `SkipLink` | A link past the header to the contents of the page, the first stop of Tab. | [React](packages/react/src/components/SkipLink/README.md) · [Nanoviews](packages/nanoviews/src/components/SkipLink/README.md) |
@@ -69,16 +70,20 @@ Each has a README in both packages, with examples, its props, its keys and what 
 | `Menu` | The actions of a button. | [React](packages/react/src/components/Menu/README.md) · [Nanoviews](packages/nanoviews/src/components/Menu/README.md) |
 | `Tooltip` | A few words over the page at a control. | [React](packages/react/src/components/Tooltip/README.md) · [Nanoviews](packages/nanoviews/src/components/Tooltip/README.md) |
 | `Toaster` | Messages that come over the page by themselves, such as "Saved". | [React](packages/react/src/components/Toaster/README.md) · [Nanoviews](packages/nanoviews/src/components/Toaster/README.md) |
+| `Toolbar` | Controls in a row that are one stop of Tab, such as those of an editor. | [React](packages/react/src/components/Toolbar/README.md) · [Nanoviews](packages/nanoviews/src/components/Toolbar/README.md) |
 | `Tabs` | Parts of a page that take turns in one place. | [React](packages/react/src/components/Tabs/README.md) · [Nanoviews](packages/nanoviews/src/components/Tabs/README.md) |
 | `Swap` | Contents, and what keeps their room while they load. | [React](packages/react/src/components/Swap/README.md) · [Nanoviews](packages/nanoviews/src/components/Swap/README.md) |
 | `InfiniteScroll` | The end of a list, which asks for the next page as it comes near. | [React](packages/react/src/components/InfiniteScroll/README.md) · [Nanoviews](packages/nanoviews/src/components/InfiniteScroll/README.md) |
 | `PullToRefresh` | A pull of the page from its very top, which refreshes it. | [React](packages/react/src/components/PullToRefresh/README.md) · [Nanoviews](packages/nanoviews/src/components/PullToRefresh/README.md) |
 | `Carousel` | Pages in a row, one in view, such as those of a photo viewer. | [React](packages/react/src/components/Carousel/README.md) · [Nanoviews](packages/nanoviews/src/components/Carousel/README.md) |
 | `ZoomArea` | A picture that a person zooms and moves. | [React](packages/react/src/components/ZoomArea/README.md) · [Nanoviews](packages/nanoviews/src/components/ZoomArea/README.md) |
+| `AudioPlayer` | A recording, such as a voice note, with the application's own controls. | [React](packages/react/src/components/AudioPlayer/README.md) · [Nanoviews](packages/nanoviews/src/components/AudioPlayer/README.md) |
 
 A control has a `busy` state for the time an answer is on its way: it keeps focus and refuses what would change it.
 
 For React there are also [hooks](packages/react/src/hooks/README.md) that hold the state of a control. In Nanoviews a signal in `value` or `checked` does it. A behavior for an element of the application's own, such as a long press, is a [hook](packages/react/src/hooks/README.md#uselongpress) in React and a [custom event](packages/nanoviews/src/custom-events/README.md), a prop of any element, in Nanoviews.
+
+For the whole application both packages have `guardSecondPress`, which keeps the second press of a double one from what has come under the pointer with the first: see the README of [React](packages/react/README.md#second-presses) or [Nanoviews](packages/nanoviews/README.md#second-presses).
 
 ## Styles
 

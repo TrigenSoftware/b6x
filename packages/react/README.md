@@ -76,8 +76,23 @@ There is no entry with everything in it, so an import names what it takes:
 | Entry | What it holds |
 |-------|---------------|
 | `@b6x/react/components/<Name>` | A [component](https://github.com/TrigenSoftware/b6x#components). Each has a README with examples and its props. |
-| `@b6x/react/hooks` | All the [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/react/src/hooks#readme): the state of a control, an id for the parts of a component, a long press. |
-| `@b6x/react` | What the components are built of, such as `onBusy`, for the controls you write yourself. |
+| `@b6x/react/hooks` | All the [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/react/src/hooks#readme): the state of a control, an id for the parts of a component, the address of a chosen file, a long press. |
+| `@b6x/react` | What the components are built of, such as `onBusy` and `focusWithoutKeyboard`, for the controls you write yourself, and [`guardSecondPress`](#second-presses) for the whole application. |
+
+## Second presses
+
+A press may take what it was aimed at from under the pointer: a dialog closes, a page opens, a row goes. The second press of a double one then falls on what has come there. `guardSecondPress` refuses it, and an application calls it once, where it starts in the browser:
+
+```ts
+import { guardSecondPress } from '@b6x/react'
+
+guardSecondPress()
+```
+
+- Where what was pressed still stands, every press counts, however quick: a box ticked and unticked, a word selected, two buttons side by side.
+- A button that its own press makes anew is another one, so it takes no second press for half a second.
+- A press of the keyboard is never refused.
+- It returns what stops it, so it fits an effect of the root component too: `useEffect(guardSecondPress, [])`.
 
 ## Styles
 

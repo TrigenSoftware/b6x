@@ -5,7 +5,7 @@ One choice of a few: the native radio, one of the group that its `name` makes. W
 ## Usage
 
 ```ts
-import { is, signal } from 'nanoviews/store'
+import { signal, toggleOf } from 'nanoviews/store'
 import { component$, fieldset, label, legend } from 'nanoviews'
 import { Radio } from '@b6x/nanoviews/components/Radio'
 import styles from './PotSize.module.css'
@@ -24,10 +24,7 @@ export const PotSize = component$(() => {
             class: styles.radio,
             name: 'size',
             value: option,
-            checked: is($size, option),
-            onChange() {
-              $size(option)
-            }
+            checked: toggleOf($size, option)
           }),
           option
         )
@@ -37,7 +34,7 @@ export const PotSize = component$(() => {
 })
 ```
 
-One signal holds the choice of the whole group, and `is` tells each radio whether it is the chosen one.
+One signal holds the choice of the whole group, and `toggleOf` binds each radio to it.
 
 ## Props
 

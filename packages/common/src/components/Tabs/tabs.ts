@@ -2,8 +2,7 @@ import type {
   FocusingEvent,
   KeyEvent
 } from '../../events.types.ts'
-import { isShortcut } from '../../events.ts'
-import { getItemByKey } from '../../items.ts'
+import { pressItemKey } from '../../items.ts'
 
 /**
  * The id of a tab.
@@ -40,31 +39,13 @@ export function scrollToTab(tab: EventTarget | null) {
   })
 }
 
-/* @__NO_SIDE_EFFECTS__ */
-function getArrows(list: Element) {
-  if (list.ariaOrientation === 'vertical') {
-    return ['ArrowUp', 'ArrowDown']
-  }
-
-  return list.matches(':dir(rtl)') ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight']
-}
-
 /**
  * Do what a key does in a list of tabs: the arrows go from tab to tab and round, Home and End go to the
- * first and the last, and the one they come to is pressed, as a radio is. In a column those are the arrows
- * up and down, and in a row the ones to the sides: the page still scrolls by the others.
+ * first and the last, and the one they come to is pressed, as a radio is.
  * @param event - The `keydown` of the tab in focus.
  */
 export function pressTabKey(event: KeyEvent & FocusingEvent) {
-  const target = event.target as HTMLElement
-  const list = target.closest('[role=tablist]')!
-  const tabs = [...list.querySelectorAll<HTMLElement>('[role=tab]:not(:disabled)')]
-  const tab = getItemByKey(tabs, target, event.key, getArrows(list))
+  const list = (event.target as Element).closest('[role=tablist]')!
 
-  // Pressed between its tabs, the list has focus itself, and scrolls by the arrows
-  if (tab && target !== list && !event.defaultPrevented && !isShortcut(event)) {
-    event.preventDefault()
-    tab.focus()
-    tab.click()
-  }
+  pressItemKey(event, list, [...list.querySelectorAll<HTMLElement>('[role=tab]:not(:disabled)')])?.click()
 }

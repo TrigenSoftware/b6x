@@ -30,10 +30,10 @@ export const Reminders = component$(() => {
 
 The signal in `checked` holds whether it is ticked, and what is written to it ticks or clears it.
 
-A mixed one stands for a group of boxes, some of them ticked. A press ticks it:
+A mixed one stands for a group of boxes, some of them ticked. A press ticks it. One signal holds what is ticked in the group, and `toggleOf` binds each box to it:
 
 ```ts
-import { signal } from 'nanoviews/store'
+import { signal, toggleOf } from 'nanoviews/store'
 import { Indeterminate, component$, fieldset, label, legend } from 'nanoviews'
 import { Checkbox } from '@b6x/nanoviews/components/Checkbox'
 
@@ -57,12 +57,7 @@ export const PhotoChoice = component$(() => {
       ...PHOTOS.map(photo => (
         label()(
           Checkbox({
-            checked: () => $chosen().includes(photo),
-            onChange(event) {
-              const others = $chosen().filter(other => other !== photo)
-
-              $chosen(event.target.checked ? [...others, photo] : others)
-            }
+            checked: toggleOf($chosen, photo)
           }),
           photo
         )

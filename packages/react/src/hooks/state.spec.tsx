@@ -17,6 +17,7 @@ import { Select } from '../components/Select/index.ts'
 import { TextArea } from '../components/TextArea/index.ts'
 import { TextInput } from '../components/TextInput/index.ts'
 import {
+  useCheckboxGroupState,
   useCheckboxState,
   useNumberState,
   useRadioState,
@@ -246,6 +247,87 @@ describe('react', () => {
           await userEvent.click(screen.getByRole('button'))
 
           expect(checkbox).not.toBeChecked()
+        })
+      })
+
+      describe('useCheckboxGroupState', () => {
+        function Sizes({ initial = [] }: { initial?: Size[] }) {
+          const [chosen, setChosen, getSizeProps] = useCheckboxGroupState<Size>(initial)
+
+          return (
+            <>
+              {sizes.map(size => (
+                <Checkbox
+                  key={size}
+                  aria-label={size}
+                  {...getSizeProps(size)}
+                />
+              ))}
+              <button
+                type='button'
+                onClick={() => setChosen(sizes)}
+              >
+                All
+              </button>
+              <output>
+                {chosen.join(' ')}
+              </output>
+            </>
+          )
+        }
+
+        function getCheckbox(name: Size) {
+          return screen.getByRole('checkbox', {
+            name
+          })
+        }
+
+        it('should hold the values of the ticked checkboxes, as they were ticked', async () => {
+          render(
+            <Sizes/>
+          )
+
+          sizes.forEach(size => expect(getCheckbox(size)).not.toBeChecked())
+
+          await userEvent.click(getCheckbox('L'))
+          await userEvent.click(getCheckbox('S'))
+
+          expect(getCheckbox('L')).toBeChecked()
+          expect(getCheckbox('M')).not.toBeChecked()
+          expect(getCheckbox('L')).toHaveAttribute('value', 'L')
+          expect(screen.getByRole('status')).toHaveTextContent('L S')
+
+          await userEvent.click(getCheckbox('L'))
+
+          expect(getCheckbox('L')).not.toBeChecked()
+          expect(screen.getByRole('status')).toHaveTextContent('S')
+        })
+
+        it('should start with the values it is given', () => {
+          render(
+            <Sizes initial={['M']}/>
+          )
+
+          expect(getCheckbox('M')).toBeChecked()
+          expect(getCheckbox('S')).not.toBeChecked()
+        })
+
+        it('should tick by its setter', async () => {
+          render(
+            <Sizes/>
+          )
+          await userEvent.click(screen.getByRole('button'))
+
+          sizes.forEach(size => expect(getCheckbox(size)).toBeChecked())
+        })
+
+        it('should be typed by the values of the group', () => {
+          const { result: text } = renderHook(() => useCheckboxGroupState(['S']))
+          const { result: size } = renderHook(() => useCheckboxGroupState<Size>([]))
+
+          expectTypeOf(text.current[0]).toEqualTypeOf<string[]>()
+          expectTypeOf(size.current[0]).toEqualTypeOf<Size[]>()
+          expectTypeOf(size.current[2]).parameter(0).toEqualTypeOf<Size>()
         })
       })
 

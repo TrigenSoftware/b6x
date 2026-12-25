@@ -5,7 +5,7 @@ export default [
     name: 'Root',
     path: 'dist/index.js',
     import: '*',
-    limit: '300 B',
+    limit: '600 B',
     modifyRolldownConfig
   },
   {
@@ -86,6 +86,13 @@ export default [
     modifyRolldownConfig
   },
   {
+    name: 'RangeInput',
+    path: 'dist/components/RangeInput/index.js',
+    import: '*',
+    limit: '500 B',
+    modifyRolldownConfig
+  },
+  {
     name: 'InputGroup',
     path: 'dist/components/InputGroup/index.js',
     import: '*',
@@ -163,6 +170,13 @@ export default [
     modifyRolldownConfig
   },
   {
+    name: 'Toolbar',
+    path: 'dist/components/Toolbar/index.js',
+    import: '*',
+    limit: '1 kB',
+    modifyRolldownConfig
+  },
+  {
     name: 'Tabs',
     path: 'dist/components/Tabs/index.js',
     import: '*',
@@ -209,6 +223,13 @@ export default [
     path: 'dist/components/ZoomArea/index.js',
     import: '*',
     limit: '2.05 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'AudioPlayer',
+    path: 'dist/components/AudioPlayer/index.js',
+    import: '*',
+    limit: '1.7 kB',
     modifyRolldownConfig
   },
   {

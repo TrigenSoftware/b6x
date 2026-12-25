@@ -6,6 +6,12 @@ import type {
 
 // What every browser says of a key that is for the input method
 const COMPOSING_CODE = 229
+// What is one whole for a press, whatever its press changes inside it, such as an icon
+const PRESSED = 'a, button, label, summary, [role], [contenteditable]'
+// How long after a press another one may be the second of the same double one, in ms
+const DOUBLE_TIME = 500
+// And how far from it, in px: a finger does not come down twice at one point
+const DOUBLE_DISTANCE = 20
 
 /**
  * Refuse an event: no default action, and no handler after this one hears of it. Called in the
@@ -66,4 +72,62 @@ export function keepFocus(event: FocusingEvent) {
   if ((event.target as Element).closest('button')) {
     event.preventDefault()
   }
+}
+
+/* @__NO_SIDE_EFFECTS__ */
+function getPressed(element: Element | null) {
+  return element?.closest(PRESSED) ?? element
+}
+
+/**
+ * Refuse the second press of a double one where the first has brought something else under the pointer: a
+ * dialog that closed, a page that changed, a row that went. It was meant for what stood there, so it presses
+ * nothing, gives focus to nothing and zooms nothing. One on what still stands there counts, and so does a
+ * press of the keyboard. For the whole application, called once as it starts.
+ * @returns A function that stops it.
+ */
+export function guardSecondPress() {
+  const controller = new AbortController()
+  let pressed: Element | null
+  let x: number
+  let y: number
+  let time: number
+  let refused: boolean
+  const onPress = (event: MouseEvent) => {
+    const {
+      type,
+      detail,
+      clientX,
+      clientY,
+      timeStamp
+    } = event
+
+    if (type === 'mousedown') {
+      refused = timeStamp - time < DOUBLE_TIME
+        && Math.hypot(clientX - x, clientY - y) < DOUBLE_DISTANCE
+        // Not by what is pressed now: two buttons side by side are pressed as fast
+        && getPressed(document.elementFromPoint(x, y)) !== pressed
+      time = timeStamp
+
+      if (!refused) {
+        pressed = getPressed(event.target as Element)
+        x = clientX
+        y = clientY
+      }
+    }
+
+    // A press of the keyboard counts none, and neither does one of a script
+    if (refused && detail) {
+      refuseEvent(event)
+    }
+  }
+
+  for (const type of ['mousedown', 'click', 'dblclick'] as const) {
+    addEventListener(type, onPress, {
+      capture: true,
+      signal: controller.signal
+    })
+  }
+
+  return () => controller.abort()
 }

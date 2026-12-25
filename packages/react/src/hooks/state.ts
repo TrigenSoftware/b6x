@@ -26,6 +26,10 @@ export interface CheckboxStateProps {
   onChange(event: ChangeEvent<HTMLInputElement>): void
 }
 
+export interface CheckboxGroupStateProps<T extends string = string> extends CheckboxStateProps {
+  value: T
+}
+
 export interface RadioStateProps<T extends string = string> {
   value: T
   checked: boolean
@@ -55,7 +59,8 @@ export function useTextState(
 }
 
 /**
- * The state of an input of a number. One with no number in it, empty or half typed, is `undefined`.
+ * The state of an input of a number, or of a range. One with no number in it, empty or half typed, is
+ * `undefined`.
  * @param initial - The number it starts with, or a function that gives it. Empty without it.
  * @returns The number, its setter and the props of the control.
  */
@@ -99,6 +104,32 @@ export function useCheckboxState(
         setChecked(event.currentTarget.checked)
       }
     }
+  ]
+}
+
+/**
+ * The state of a group of checkboxes: the values that are ticked, in the order they were ticked in, and
+ * the props for each of its checkboxes.
+ * @param initial - The values ticked at the start, or a function that gives them.
+ * @returns The ticked values, their setter and a function that gives the props of the checkbox of a value.
+ */
+export function useCheckboxGroupState<T extends string = string>(
+  initial: NoInfer<T>[] | (() => NoInfer<T>[])
+): [values: T[], setValues: Dispatch<SetStateAction<T[]>>, getProps: (value: T) => CheckboxGroupStateProps<T>] {
+  const [ticked, setTicked] = useState(initial)
+
+  return [
+    ticked,
+    setTicked,
+    value => ({
+      value,
+      checked: ticked.includes(value),
+      onChange(event) {
+        const { checked } = event.currentTarget
+
+        setTicked(values => (checked ? [...values, value] : values.filter(another => another !== value)))
+      }
+    })
   ]
 }
 

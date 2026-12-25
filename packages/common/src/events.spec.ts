@@ -1,17 +1,25 @@
 import {
+  afterEach,
+  beforeEach,
   describe,
   expect,
   it,
   vi
 } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { COMPOSING } from './events.mock.ts'
 import {
+  guardSecondPress,
   isComposing,
   isPickerKey,
   isShortcut,
   keepFocus,
   refuseEvent
 } from './events.ts'
+import {
+  append,
+  get
+} from './page.mock.ts'
 
 describe('common', () => {
   describe('events', () => {
@@ -168,6 +176,141 @@ describe('common', () => {
 
       it('should leave a press on anything else alone', () => {
         expect(press('<select></select>', 'select').defaultPrevented).toBe(false)
+      })
+    })
+
+    describe('guardSecondPress', () => {
+      const onPress = vi.fn()
+      let stop: () => void
+
+      /** The place of two buttons that lie one over the other, and hear what is pressed */
+      function drawPile() {
+        append(`
+          <style>
+            button {
+              position: fixed;
+              inset: 0 auto auto 0;
+              inline-size: 40px;
+              block-size: 40px;
+            }
+          </style>
+          <button id="under">Delete</button>
+          <button id="over">Close</button>
+        `)
+        get('over').addEventListener('click', ({ currentTarget }) => (currentTarget as Element).remove())
+
+        for (const type of ['mousedown', 'click', 'dblclick']) {
+          get('under').addEventListener(type, onPress)
+        }
+      }
+
+      function rest(time: number) {
+        return new Promise(resolve => setTimeout(resolve, time))
+      }
+
+      beforeEach(() => {
+        onPress.mockReset()
+        stop = guardSecondPress()
+      })
+
+      afterEach(() => {
+        stop()
+        document.body.replaceChildren()
+      })
+
+      it('should refuse the second press of a double one on what has come under the pointer', async () => {
+        drawPile()
+        await userEvent.dblClick(get('over'))
+
+        expect(onPress).not.toHaveBeenCalled()
+        expect(document.activeElement).toBe(document.body)
+      })
+
+      it('should refuse each one of the presses that follow at once', async () => {
+        drawPile()
+        await userEvent.tripleClick(get('over'))
+
+        expect(onPress).not.toHaveBeenCalled()
+      })
+
+      it('should let the next press through once a moment has passed', async () => {
+        drawPile()
+        await userEvent.dblClick(get('over'))
+        await rest(520)
+        await userEvent.click(get('under'))
+
+        expect(onPress).toHaveBeenCalledTimes(2)
+      })
+
+      it('should let a press through elsewhere, however soon', async () => {
+        drawPile()
+        get('under').style.insetInlineStart = '40px'
+        await userEvent.click(get('over'))
+        await userEvent.click(get('under'))
+
+        expect(onPress).toHaveBeenCalledTimes(2)
+      })
+
+      it('should let quick presses of two buttons side by side through', async () => {
+        drawPile()
+        get('under').style.insetInlineStart = '40px'
+        get('over').addEventListener('click', event => event.stopImmediatePropagation(), true)
+        await userEvent.click(get('over'), {
+          position: {
+            x: 36,
+            y: 20
+          }
+        })
+        await userEvent.click(get('under'), {
+          position: {
+            x: 4,
+            y: 20
+          }
+        })
+
+        expect(onPress).toHaveBeenCalledTimes(2)
+      })
+
+      it('should let both presses of one control through', async () => {
+        const onChange = vi.fn()
+
+        append(`
+          <label for="box">Watered</label>
+          <input id="box" type="checkbox">
+        `)
+        get('box').addEventListener('change', onChange)
+        await userEvent.dblClick(document.querySelector('label')!)
+
+        expect(onChange).toHaveBeenCalledTimes(2)
+        expect(get('box')).not.toBeChecked()
+      })
+
+      it('should tell a button by itself, not by what its press changes in it', async () => {
+        append('<button id="play"><svg width="20" height="20"></svg></button>')
+        get('play').addEventListener('click', ({ currentTarget }) => {
+          onPress();
+          (currentTarget as Element).innerHTML = '<svg width="20" height="20"></svg>'
+        })
+        await userEvent.dblClick(get('play'))
+
+        expect(onPress).toHaveBeenCalledTimes(2)
+      })
+
+      it('should let a press of the keyboard through, even right after one it has refused', async () => {
+        drawPile()
+        await userEvent.dblClick(get('over'))
+        get('under').focus()
+        await userEvent.keyboard('{Enter}')
+
+        expect(onPress).toHaveBeenCalledOnce()
+      })
+
+      it('should stop', async () => {
+        drawPile()
+        stop()
+        await userEvent.dblClick(get('over'))
+
+        expect(onPress).toHaveBeenCalledTimes(3)
       })
     })
   })

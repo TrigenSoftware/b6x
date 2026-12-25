@@ -46,16 +46,16 @@ export function Reminders() {
 }
 ```
 
-A mixed one stands for a group of boxes, some of them ticked. A press ticks it:
+A mixed one stands for a group of boxes, some of them ticked. A press ticks it. The [hook](../../hooks/README.md#usecheckboxgroupstate) `useCheckboxGroupState` holds the state of the group:
 
 ```tsx
-import { useState } from 'react'
 import { Checkbox, Indeterminate } from '@b6x/react/components/Checkbox'
+import { useCheckboxGroupState } from '@b6x/react/hooks'
 
 const PHOTOS = ['Basil', 'Mint', 'Thyme']
 
 export function PhotoChoice() {
-  const [chosen, setChosen] = useState<string[]>([])
+  const [chosen, setChosen, getPhotoProps] = useCheckboxGroupState([])
   const all = chosen.length === PHOTOS.length
 
   return (
@@ -70,14 +70,7 @@ export function PhotoChoice() {
       </label>
       {PHOTOS.map(photo => (
         <label key={photo}>
-          <Checkbox
-            checked={chosen.includes(photo)}
-            onChange={(event) => {
-              const others = chosen.filter(other => other !== photo)
-
-              setChosen(event.target.checked ? [...others, photo] : others)
-            }}
-          />
+          <Checkbox {...getPhotoProps(photo)}/>
           {photo}
         </label>
       ))}
@@ -90,7 +83,7 @@ export function PhotoChoice() {
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `checked` | `boolean \| typeof Indeterminate` | | Whether it is ticked. `Indeterminate`, from the entry of the component, is the third state: a screen reader says "mixed". |
+| `checked` | `boolean \| typeof Indeterminate` | | Whether it is ticked. `Indeterminate`, from the entry of the component, is the third state: a screen reader says "mixed". With any of them React asks for `onChange` too. |
 | `busy` | `boolean` | `false` | An answer is on its way: it keeps focus and its place in the Tab order, and refuses a press, that of its label too. A `disabled` one is never busy. |
 
 All other props are those of the native `<input>` and go to it, `className` and `ref` too. It takes no `readOnly`, which does nothing on a checkbox, and `aria-disabled` is rendered from `busy`.

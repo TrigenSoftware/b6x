@@ -1,0 +1,13 @@
+/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
+:where(.root) {
+  cursor: pointer;
+}
+
+:where(.root:disabled) {
+  cursor: default;
+}
+
+/* Busy: it keeps its look and says with the cursor why it takes no press */
+:where(.root[aria-disabled=true]) {
+  cursor: progress;
+}

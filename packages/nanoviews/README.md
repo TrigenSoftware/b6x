@@ -71,7 +71,7 @@ It brings the behavior, and the look is your own:
 
 A prop of the type `Signalish<T>` takes a value or a signal of it, and with a signal the component follows its changes, as `busy` here.
 
-The state of a control is a signal in its `value` or `checked`: the control shows it, and writes there what a person types or chooses.
+The state of a control is a signal in its `value` or `checked`: the control shows it, and writes there what a person types or chooses. A group of checkboxes or radios has one signal, and `toggleOf` of `nanoviews/store` binds each of them to it.
 
 ## Entries
 
@@ -81,7 +81,22 @@ There is no entry with everything in it, so an import names what it takes:
 |-------|---------------|
 | `@b6x/nanoviews/components/<Name>` | A [component](https://github.com/TrigenSoftware/b6x#components). Each has a README with examples and its props. |
 | `@b6x/nanoviews/custom-events/<name>` | A [custom event](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews/src/custom-events#readme), a prop of any element, such as `onLongPress`. |
-| `@b6x/nanoviews` | What the components are built of, such as `onBusy`, for the controls you write yourself. |
+| `@b6x/nanoviews` | What the components are built of, such as `onBusy` and `focusWithoutKeyboard`, for the controls you write yourself, and [`guardSecondPress`](#second-presses) for the whole application. |
+
+## Second presses
+
+A press may take what it was aimed at from under the pointer: a dialog closes, a page opens, a row goes. The second press of a double one then falls on what has come there. `guardSecondPress` refuses it, and an application calls it once, where it starts in the browser:
+
+```ts
+import { guardSecondPress } from '@b6x/nanoviews'
+
+guardSecondPress()
+```
+
+- Where what was pressed still stands, every press counts, however quick: a box ticked and unticked, a word selected, two buttons side by side.
+- A button that its own press makes anew is another one, so it takes no second press for half a second.
+- A press of the keyboard is never refused.
+- It returns what stops it, so it fits an effect of the root component too: `effect$(guardSecondPress)`.
 
 ## Styles
 

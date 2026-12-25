@@ -1,6 +1,7 @@
 export * from './constants.ts'
 export * from './events.ts'
 export type * from './events.types.ts'
+export { focusWithoutKeyboard } from './focus.ts'
 export {
   isIOS,
   watchLongPress

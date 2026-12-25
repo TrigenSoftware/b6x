@@ -18,6 +18,12 @@
     "limit": "700 B"
   },
   {
+    "name": "RangeInput",
+    "path": "dist/components/RangeInput/index.js",
+    "import": "*",
+    "limit": "250 B"
+  },
+  {
     "name": "Dialog",
     "path": "dist/components/Dialog/index.js",
     "import": "*",
@@ -54,6 +60,12 @@
     "limit": "1.3 kB"
   },
   {
+    "name": "Toolbar",
+    "path": "dist/components/Toolbar/index.js",
+    "import": "*",
+    "limit": "850 B"
+  },
+  {
     "name": "Tabs",
     "path": "dist/components/Tabs/index.js",
     "import": "*",
@@ -88,6 +100,12 @@
     "path": "dist/components/ZoomArea/index.js",
     "import": "*",
     "limit": "1.9 kB"
+  },
+  {
+    "name": "AudioPlayer",
+    "path": "dist/components/AudioPlayer/index.js",
+    "import": "*",
+    "limit": "850 B"
   },
   {
     "name": "Form",

@@ -56,6 +56,45 @@ export const PlantPhoto = component$(() => {
 }
 ```
 
+A photo just chosen is not on a server yet, so it has no address for a picture. The signal [`fileUrl`](https://nano-kit.js.org/platform/web/#files) of `@nano_kit/platform-web` gives it one, to show it before it is sent:
+
+```ts
+import { or, signal, when } from 'nanoviews/store'
+import { component$, fragment, img, if_ } from 'nanoviews'
+import { fileUrl } from '@nano_kit/platform-web'
+import { FilePicker } from '@b6x/nanoviews/components/FilePicker'
+
+interface PlantPhotoProps {
+  /** The address of the photo it has already */
+  saved?: string
+}
+
+export const PlantPhoto = component$(({ saved }: PlantPhotoProps) => {
+  const $photo = signal<File>()
+  const $src = or(fileUrl($photo), saved)
+
+  return (
+    fragment(
+      if_($src)(
+        () => img({
+          src: $src,
+          alt: 'The plant',
+          width: 320
+        })
+      ),
+      FilePicker({
+        accept: 'image/*',
+        onChange(event) {
+          $photo(event.target.files![0])
+        }
+      })(
+        when($src, 'Choose another photo', 'Choose a photo')
+      )
+    )
+  )
+})
+```
+
 ## Props
 
 | Prop | Type | Default | Description |

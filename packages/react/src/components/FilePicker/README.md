@@ -73,5 +73,6 @@ It brings the field over the words, the cursor, and the focus ring of the browse
 ## Notes
 
 - To let go of a file, the application drops its own: `setPhoto(undefined)`. Where the form sends the field as it is, empty the field too: `inputRef.current.value = ''`.
+- To show a photo before it is sent, give it an address by the [hook](../../hooks/README.md#usefileurl) `useFileUrl`.
 - Nothing in it is pressed but the field, so a button, such as Remove, stands beside it.
 - The words are a part of the name of the field. In a [`FormField`](../Form/README.md) they follow its label.
