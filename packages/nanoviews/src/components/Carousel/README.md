@@ -158,7 +158,9 @@ export const PhotoViewer = component$(({ photos, $open, onClose }: PhotoViewerPr
       })(
         h2({
           id: 'photos-title'
-        })('Basil'),
+        })(
+          'Basil'
+        ),
         Status()(() => `${$index() + 1} of ${photos.length}`),
         Button({
           disabled: () => $index() === 0,

@@ -21,13 +21,19 @@ export const PlantOrder = component$(() => {
     })(
       option({
         value: 'new'
-      })('Newest first'),
+      })(
+        'Newest first'
+      ),
       option({
         value: 'name'
-      })('By name'),
+      })(
+        'By name'
+      ),
       option({
         value: 'water'
-      })('To water first')
+      })(
+        'To water first'
+      )
     )
   )
 })
@@ -76,7 +82,9 @@ export const ArrowSelect = component$((props: SelectProps, children) => (
     class: styles.root,
     end: span({
       'aria-hidden': 'true'
-    })('▾')
+    })(
+      '▾'
+    )
   })(
     Select(props)(...children)
   )

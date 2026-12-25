@@ -162,7 +162,9 @@ export const InDialog: Story = {
         })(
           h2({
             id: 'update-title'
-          })('Add an update'),
+          })(
+            'Add an update'
+          ),
           p()(
             'Watered: ',
             DatePickerRender(props)
@@ -171,7 +173,9 @@ export const InDialog: Story = {
             onClick() {
               $open(false)
             }
-          })('Close')
+          })(
+            'Close'
+          )
         )
       )
     )

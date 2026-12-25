@@ -74,7 +74,9 @@ const MessagesRender = component$(({
         onClick() {
           $messages([...$messages(), ($messages().at(-1) ?? 0) + 1])
         }
-      })('Save'),
+      })(
+        'Save'
+      ),
       Toaster({
         class: 'toaster',
         'aria-label': 'Messages',
@@ -94,7 +96,9 @@ const MessagesRender = component$(({
               ToastButton({
                 as: Button,
                 'aria-label': 'Close'
-              })('×')
+              })(
+                '×'
+              )
             )
           )
         )
@@ -176,7 +180,9 @@ export const WithAction: Story = {
           onClick() {
             $deleted(true)
           }
-        })('Delete'),
+        })(
+          'Delete'
+        ),
         Toaster({
           class: 'toaster',
           'aria-label': 'Messages',
@@ -195,12 +201,16 @@ export const WithAction: Story = {
                 'Basil deleted ',
                 ToastButton({
                   as: Button
-                })('Undo'),
+                })(
+                  'Undo'
+                ),
                 ' ',
                 ToastButton({
                   as: Button,
                   'aria-label': 'Close'
-                })('×')
+                })(
+                  '×'
+                )
               )
             )
           )
@@ -225,7 +235,9 @@ export const InDialog: Story = {
     })(
       h2({
         id: 'plant-title'
-      })('Basil'),
+      })(
+        'Basil'
+      ),
       MessagesRender(props)
     )
   )

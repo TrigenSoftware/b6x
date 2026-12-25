@@ -92,7 +92,9 @@ describe('nanoviews', () => {
             FormButton({
               as: Button,
               type: 'submit'
-            })('Save'),
+            })(
+              'Save'
+            ),
             Button()('Cancel')
           ))
 
@@ -459,13 +461,17 @@ describe('nanoviews', () => {
             })(
               FormLabel({
                 onClick
-              })('Sort by'),
+              })(
+                'Sort by'
+              ),
               FormControl({
                 as: Select
               }),
               FormButton({
                 as: Button
-              })('Save')
+              })(
+                'Save'
+              )
             )
           ))
           screen.getByRole('button').focus()
@@ -484,7 +490,9 @@ describe('nanoviews', () => {
             })(
               VisuallyHidden({
                 as: FormLabel
-              })('Search'),
+              })(
+                'Search'
+              ),
               FormControl({
                 as: TextInput
               })
@@ -513,10 +521,14 @@ describe('nanoviews', () => {
             })(
               option({
                 value: 'new'
-              })('Newest first'),
+              })(
+                'Newest first'
+              ),
               option({
                 value: 'old'
-              })('Oldest first')
+              })(
+                'Oldest first'
+              )
             )
           ))
 
@@ -553,7 +565,9 @@ describe('nanoviews', () => {
               }),
               div({
                 id: 'rules'
-              })('8 characters'),
+              })(
+                '8 characters'
+              ),
               FormHint()('Not an old one')
             )
           ))
@@ -600,7 +614,9 @@ describe('nanoviews', () => {
             FormButton({
               as: Button,
               onClick
-            })('Clear')
+            })(
+              'Clear'
+            )
           ))
           await userEvent.click(screen.getByRole('button'), {
             force: true
@@ -618,7 +634,9 @@ describe('nanoviews', () => {
               onClick(event) {
                 onClick(event.target.type)
               }
-            })('Clear')
+            })(
+              'Clear'
+            )
           ))
           await userEvent.click(screen.getByRole('button'))
 
@@ -630,7 +648,9 @@ describe('nanoviews', () => {
             FormButton({
               busy: true,
               as: Button
-            })('Locate')
+            })(
+              'Locate'
+            )
           ))
 
           expect(screen.getByRole('button')).toHaveAttribute('aria-disabled', 'true')
@@ -646,7 +666,9 @@ describe('nanoviews', () => {
               }),
               FormButton({
                 as: Button
-              })('Clear')
+              })(
+                'Clear'
+              )
             )
           ))
 
@@ -666,7 +688,9 @@ describe('nanoviews', () => {
           render(context$()(
             FormMessage({
               'data-testid': 'message'
-            })($message)
+            })(
+              $message
+            )
           ))
 
           const region = screen.getByTestId('message')

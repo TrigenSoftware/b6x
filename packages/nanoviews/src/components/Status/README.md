@@ -45,7 +45,9 @@ export const PlantCounter = component$(() => {
       ),
       span({
         'aria-hidden': 'true'
-      })($count),
+      })(
+        $count
+      ),
       VisuallyHidden({
         as: Status
       })(

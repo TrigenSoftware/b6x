@@ -27,14 +27,20 @@ describe('nanoviews', () => {
           SkipLink({
             href: '#main',
             ...props
-          })('Skip to content'),
+          })(
+            'Skip to content'
+          ),
           a({
             href: '#garden'
-          })('Garden'),
+          })(
+            'Garden'
+          ),
           main({
             id: 'main',
             tabIndex: -1
-          })('Plants')
+          })(
+            'Plants'
+          )
         ))
       }
 

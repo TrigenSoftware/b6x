@@ -71,7 +71,9 @@ describe('nanoviews', () => {
             blockSize: '200px',
             whiteSpace: 'nowrap'
           }
-        })('Basil '.repeat(500)))
+        })(
+          'Basil '.repeat(500)
+        ))
         const root = container.firstElementChild as HTMLElement
         const contents = root.lastElementChild as HTMLElement
 

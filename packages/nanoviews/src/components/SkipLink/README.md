@@ -25,10 +25,14 @@ export const Page = component$((_props, children) => (
       })(
         a({
           href: '/plants'
-        })('Plants'),
+        })(
+          'Plants'
+        ),
         a({
           href: '/notes'
-        })('Notes')
+        })(
+          'Notes'
+        )
       )
     ),
     main({

@@ -119,7 +119,9 @@ describe('nanoviews', () => {
                   li()(
                     a({
                       href: '#plant'
-                    })(plant)
+                    })(
+                      plant
+                    )
                   )
                 ))
               ),
@@ -134,7 +136,9 @@ describe('nanoviews', () => {
               )),
               a({
                 href: '#about'
-              })('About')
+              })(
+                'About'
+              )
             )
           ))
           screen.getByText('Try again').focus()
@@ -184,7 +188,9 @@ describe('nanoviews', () => {
             id: 'end',
             loading: true,
             onLoadMore: vi.fn()
-          })('Loading more…')
+          })(
+            'Loading more…'
+          )
         ))
 
         expect(screen.getByText('Loading more…')).toBe($end())

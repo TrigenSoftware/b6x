@@ -64,12 +64,16 @@ const Actions = component$(({
     MenuTrigger({
       as: Button,
       busy
-    })('Basil'),
+    })(
+      'Basil'
+    ),
     MenuList(props)(
       MenuItem()('Water'),
       MenuItem({
         disabled: true
-      })('Move'),
+      })(
+        'Move'
+      ),
       MenuItem()('Delete')
     )
   )
@@ -116,7 +120,9 @@ describe('nanoviews', () => {
           })(
             MenuTrigger({
               as: Button
-            })('Basil'),
+            })(
+              'Basil'
+            ),
             MenuList()
           )
         ))
@@ -171,7 +177,9 @@ describe('nanoviews', () => {
             MenuTrigger({
               as: Button,
               onClick: event => event.preventDefault()
-            })('Basil'),
+            })(
+              'Basil'
+            ),
             MenuList()(
               MenuItem()('Water')
             )
@@ -187,16 +195,22 @@ describe('nanoviews', () => {
           Menu()(
             MenuTrigger({
               as: Button
-            })('Basil'),
+            })(
+              'Basil'
+            ),
             MenuList()(
               MenuItem({
                 role: 'menuitemradio',
                 'aria-checked': false
-              })('Can edit'),
+              })(
+                'Can edit'
+              ),
               MenuItem({
                 role: 'menuitemradio',
                 'aria-checked': true
-              })('Can view')
+              })(
+                'Can view'
+              )
             )
           )
         ))
@@ -226,11 +240,15 @@ describe('nanoviews', () => {
           Menu()(
             MenuTrigger({
               as: Button
-            })('Basil'),
+            })(
+              'Basil'
+            ),
             MenuList()(
               MenuItem({
                 onClick
-              })('Water')
+              })(
+                'Water'
+              )
             )
           )
         ))
@@ -249,14 +267,20 @@ describe('nanoviews', () => {
           Menu()(
             MenuTrigger({
               as: Button
-            })('Basil'),
+            })(
+              'Basil'
+            ),
             MenuList()(
               if_(() => !$archived())(
-                () => MenuItem({
-                  onClick() {
-                    $archived(true)
-                  }
-                })('Archive')
+                () => (
+                  MenuItem({
+                    onClick() {
+                      $archived(true)
+                    }
+                  })(
+                    'Archive'
+                  )
+                )
               ),
               MenuItem()('Delete')
             )
@@ -274,7 +298,9 @@ describe('nanoviews', () => {
           Menu()(
             MenuTrigger({
               as: Button
-            })('Basil'),
+            })(
+              'Basil'
+            ),
             MenuList()(
               MenuItem({
                 role: 'menuitemcheckbox',
@@ -282,7 +308,9 @@ describe('nanoviews', () => {
                 onClick(event) {
                   event.preventDefault()
                 }
-              })('Herbs')
+              })(
+                'Herbs'
+              )
             )
           )
         ))
@@ -299,12 +327,16 @@ describe('nanoviews', () => {
           Menu()(
             MenuTrigger({
               as: Button
-            })('Basil'),
+            })(
+              'Basil'
+            ),
             MenuList()(
               MenuItem({
                 busy: true,
                 onClick
-              })('Water')
+              })(
+                'Water'
+              )
             )
           )
         ))
@@ -324,7 +356,9 @@ describe('nanoviews', () => {
           Menu()(
             MenuTrigger({
               as: Button
-            })('Basil'),
+            })(
+              'Basil'
+            ),
             MenuList()(
               MenuItem({
                 as: a,
@@ -332,7 +366,9 @@ describe('nanoviews', () => {
                 onClick(event) {
                   onClick(event.target.hash)
                 }
-              })('Open')
+              })(
+                'Open'
+              )
             )
           )
         ))
@@ -356,7 +392,9 @@ describe('nanoviews', () => {
               style: {
                 marginTop: '200px'
               }
-            })('Garden')
+            })(
+              'Garden'
+            )
           )
         ))
         await userEvent.click(getButton())
@@ -383,7 +421,9 @@ describe('nanoviews', () => {
                 marginTop: '200px'
               },
               onClick
-            })('Garden')
+            })(
+              'Garden'
+            )
           )
         ))
 
@@ -453,7 +493,9 @@ describe('nanoviews', () => {
               onClick() {
                 setTimeout(() => $loading(false))
               }
-            })('Basil'),
+            })(
+              'Basil'
+            ),
             MenuList({
               'aria-busy': $loading
             })(
@@ -479,7 +521,9 @@ describe('nanoviews', () => {
           Menu()(
             MenuTrigger({
               as: Button
-            })('Basil'),
+            })(
+              'Basil'
+            ),
             MenuList()(
               MenuItem()('Water'),
               MenuItem()('Move to another room')
@@ -505,7 +549,9 @@ describe('nanoviews', () => {
           Menu()(
             MenuTrigger({
               as: Button
-            })('Basil'),
+            })(
+              'Basil'
+            ),
             MenuList()(
               MenuItem()('Water'),
               hr()
@@ -527,13 +573,17 @@ describe('nanoviews', () => {
             MenuTrigger({
               ref: $trigger,
               as: Button
-            })('Basil'),
+            })(
+              'Basil'
+            ),
             MenuList({
               ref: $list
             })(
               MenuItem({
                 ref: $item
-              })('Water')
+              })(
+                'Water'
+              )
             )
           )
         ))

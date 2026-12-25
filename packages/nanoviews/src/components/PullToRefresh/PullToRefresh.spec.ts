@@ -48,7 +48,9 @@ describe('nanoviews', () => {
         render(PullToRefresh({
           refreshing: $refreshing,
           onRefresh
-        })('Pull'))
+        })(
+          'Pull'
+        ))
         pull(screen.getByText('Pull'), 140)
 
         expect(onRefresh).not.toHaveBeenCalled()
@@ -64,7 +66,9 @@ describe('nanoviews', () => {
       it('should be for the eye alone', () => {
         render(PullToRefresh({
           onRefresh() {}
-        })('Pull'))
+        })(
+          'Pull'
+        ))
 
         expect(screen.getByText('Pull')).toHaveAttribute('aria-hidden', 'true')
       })
@@ -77,7 +81,9 @@ describe('nanoviews', () => {
           ref: $pull,
           id: 'pull',
           onRefresh() {}
-        })('Pull'))
+        })(
+          'Pull'
+        ))
 
         expect($pull()).toBe(screen.getByText('Pull'))
         expect($pull()).toHaveClass('custom')
@@ -93,7 +99,9 @@ describe('nanoviews', () => {
         const onRefresh = vi.fn()
         const { unmount } = render(PullToRefresh({
           onRefresh
-        })('Pull'))
+        })(
+          'Pull'
+        ))
         const element = screen.getByText('Pull')
 
         unmount()

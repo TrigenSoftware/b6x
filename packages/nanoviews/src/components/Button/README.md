@@ -22,7 +22,9 @@ export const PlantActions = component$(({ $saving, onSave }: PlantActionsProps) 
       busy: $saving,
       start: span({
         'aria-hidden': 'true'
-      })('✓'),
+      })(
+        '✓'
+      ),
       onClick: onSave
     })(
       'Save'

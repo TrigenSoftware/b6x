@@ -48,7 +48,9 @@ const Owner = component$(({
       onClick() {
         $open(true)
       }
-    })('Open'),
+    })(
+      'Open'
+    ),
     Dialog({
       'aria-label': 'Plant',
       ...props,
@@ -57,7 +59,9 @@ const Owner = component$(({
         onClose?.(event)
         $open(false)
       }
-    })(...children)
+    })(
+      ...children
+    )
   )
 })
 
@@ -101,7 +105,9 @@ describe('nanoviews', () => {
         render(Dialog({
           'aria-label': 'Plant',
           open: $open
-        })('Basil'))
+        })(
+          'Basil'
+        ))
 
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
         expect(screen.queryByText('Basil')).not.toBeInTheDocument()
@@ -185,9 +191,13 @@ describe('nanoviews', () => {
 
         render(Owner()(
           if_($busy)(
-            () => p({
-              'aria-busy': true
-            })('Loading'),
+            () => (
+              p({
+                'aria-busy': true
+              })(
+                'Loading'
+              )
+            ),
             () => button()('Water')
           ),
           button()('Prune')
@@ -391,11 +401,13 @@ describe('nanoviews', () => {
 
         render(fragment(
           button()('Open'),
-          if_($there)(() => Dialog({
-            open: true,
-            onClose
-          })(
-            button()('Water')
+          if_($there)(() => (
+            Dialog({
+              open: true,
+              onClose
+            })(
+              button()('Water')
+            )
           ))
         ))
         screen.getByText('Open').focus()
@@ -555,7 +567,9 @@ describe('nanoviews', () => {
             DialogHandle({
               ref: $handle,
               class: 'handle'
-            })('Basil')
+            })(
+              'Basil'
+            )
           ))
 
           expect($handle()).toBe(screen.getByText('Basil'))

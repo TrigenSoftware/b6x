@@ -42,12 +42,16 @@ const meta: Meta<{
     Menu()(
       MenuTrigger({
         as: Button
-      })('Basil'),
+      })(
+        'Basil'
+      ),
       MenuList(props)(
         MenuItem()('Water'),
         MenuItem({
           disabled: true
-        })('Move to the balcony'),
+        })(
+          'Move to the balcony'
+        ),
         MenuItem()('Delete')
       )
     )
@@ -86,14 +90,18 @@ export const Choices: Story = {
               $access('edit')
             },
             'aria-checked': is($access, 'edit')
-          })('Can edit'),
+          })(
+            'Can edit'
+          ),
           MenuItem({
             role: 'menuitemradio',
             onClick() {
               $access('view')
             },
             'aria-checked': is($access, 'view')
-          })('Can view')
+          })(
+            'Can view'
+          )
         )
       )
     )
@@ -109,16 +117,22 @@ export const Groups: Story = {
       Menu()(
         MenuTrigger({
           as: Button
-        })('Anna'),
+        })(
+          'Anna'
+        ),
         MenuList(props)(
           MenuItem({
             as: a,
             href: '#profile'
-          })('Profile'),
+          })(
+            'Profile'
+          ),
           MenuItem({
             as: a,
             href: '#settings'
-          })('Settings'),
+          })(
+            'Settings'
+          ),
           hr(),
           div({
             role: 'group',
@@ -132,7 +146,9 @@ export const Groups: Story = {
                   $language(value)
                 },
                 'aria-checked': is($language, value)
-              })(name)
+              })(
+                name
+              )
             ))
           ),
           hr(),
@@ -149,7 +165,9 @@ export const Loading: Story = {
     Menu()(
       MenuTrigger({
         as: Button
-      })('Move to'),
+      })(
+        'Move to'
+      ),
       MenuList({
         ...props,
         'aria-busy': true
@@ -170,7 +188,9 @@ export const WithDialog: Story = {
         Menu()(
           MenuTrigger({
             as: Button
-          })('Basil'),
+          })(
+            'Basil'
+          ),
           MenuList(props)(
             MenuItem()('Water'),
             MenuItem({
@@ -178,7 +198,9 @@ export const WithDialog: Story = {
                 $asked(true)
               },
               'aria-haspopup': 'dialog'
-            })('Delete')
+            })(
+              'Delete'
+            )
           )
         ),
         Dialog({
@@ -191,18 +213,24 @@ export const WithDialog: Story = {
         })(
           h2({
             id: 'delete-title'
-          })('Delete basil?'),
+          })(
+            'Delete basil?'
+          ),
           Button({
             onClick() {
               $asked(false)
             }
-          })('Cancel'),
+          })(
+            'Cancel'
+          ),
           ' ',
           Button({
             onClick() {
               $asked(false)
             }
-          })('Delete')
+          })(
+            'Delete'
+          )
         )
       )
     )

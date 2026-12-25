@@ -66,7 +66,9 @@ const PlantsRender = component$(({
             })(
               a({
                 href: `#plant-${plant}`
-              })(`Plant ${plant}`)
+              })(
+                `Plant ${plant}`
+              )
             )
           )
         )
@@ -93,7 +95,9 @@ const PlantsRender = component$(({
                   onClick() {
                     load(false)
                   }
-                })('Try again')
+                })(
+                  'Try again'
+                )
               )
             ))
           )
@@ -154,7 +158,9 @@ export const InDialog: Story = {
           onClick() {
             $open(true)
           }
-        })('Plants'),
+        })(
+          'Plants'
+        ),
         Dialog({
           style: {
             blockSize: '300px'
@@ -167,12 +173,16 @@ export const InDialog: Story = {
         })(
           h2({
             id: 'plants-title'
-          })('Plants'),
+          })(
+            'Plants'
+          ),
           Button({
             onClick() {
               $open(false)
             }
-          })('Close'),
+          })(
+            'Close'
+          ),
           PlantsRender(props)
         )
       )

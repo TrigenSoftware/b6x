@@ -59,7 +59,9 @@ export const EmailForm = component$(({ $saving, onSave, onCancel }: EmailFormPro
         FormHint()('Only to sign in'),
         FormMessage({
           class: styles.message
-        })($error)
+        })(
+          $error
+        )
       ),
       Button({
         onClick: onCancel

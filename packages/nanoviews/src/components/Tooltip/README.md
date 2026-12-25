@@ -29,7 +29,9 @@ export const WaterButton = component$(({ onWater }: WaterButtonProps) => {
       })(
         span({
           'aria-hidden': 'true'
-        })('💧')
+        })(
+          '💧'
+        )
       ),
       Tooltip({
         class: styles.tooltip,

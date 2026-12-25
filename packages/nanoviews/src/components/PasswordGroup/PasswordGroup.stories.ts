@@ -143,7 +143,9 @@ export const InForm: Story = {
         FormButton({
           as: Button,
           type: 'submit'
-        })('Save')
+        })(
+          'Save'
+        )
       )
     )
   }

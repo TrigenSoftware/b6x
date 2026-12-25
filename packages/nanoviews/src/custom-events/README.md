@@ -68,7 +68,9 @@ export const PlantCard = component$(({ href, name }: PlantCardProps) => {
     })(
       a({
         href
-      })(name),
+      })(
+        name
+      ),
       label()(
         Checkbox({
           checked: $selected

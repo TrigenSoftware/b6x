@@ -14,7 +14,9 @@ export const PlantList = component$(() => (
     VisuallyHidden({
       as: label,
       for: 'search'
-    })('Search plants'),
+    })(
+      'Search plants'
+    ),
     TextInput({
       id: 'search',
       type: 'search',
@@ -32,7 +34,9 @@ export const PlantList = component$(() => (
       'Next',
       VisuallyHidden({
         inline: true
-      })(', 2 plants')
+      })(
+        ', 2 plants'
+      )
     )
   )
 ))

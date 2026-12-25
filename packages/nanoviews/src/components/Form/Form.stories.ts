@@ -71,7 +71,9 @@ const meta: Meta<{
       FormButton({
         as: Button,
         type: 'submit'
-      })('Save'),
+      })(
+        'Save'
+      ),
       VisuallyHidden({
         as: Status
       })(

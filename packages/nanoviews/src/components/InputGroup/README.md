@@ -21,7 +21,9 @@ export const PlantSearch = component$(() => {
       class: styles.search,
       start: span({
         'aria-hidden': 'true'
-      })('🔍'),
+      })(
+        '🔍'
+      ),
       end: if_($search)(() => (
         Button({
           onClick() {

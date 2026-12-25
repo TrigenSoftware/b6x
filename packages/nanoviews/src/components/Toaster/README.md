@@ -50,7 +50,9 @@ export const Garden = component$(() => {
                   }
                 })
               }
-            })('Delete')
+            })(
+              'Delete'
+            )
           )
         ))
       ),
@@ -60,7 +62,9 @@ export const Garden = component$(() => {
             text: 'The garden is saved'
           })
         }
-      })('Save'),
+      })(
+        'Save'
+      ),
       Toaster({
         class: styles.toaster,
         duration: 5000,
@@ -83,11 +87,15 @@ export const Garden = component$(() => {
               onUndo && ToastButton({
                 as: Button,
                 onClick: onUndo
-              })('Undo'),
+              })(
+                'Undo'
+              ),
               ToastButton({
                 as: Button,
                 'aria-label': 'Close'
-              })('×')
+              })(
+                '×'
+              )
             )
           )
         })

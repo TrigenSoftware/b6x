@@ -48,7 +48,9 @@ export const WithMark: Story = {
     Status()(
       span({
         'aria-hidden': 'true'
-      })('⏳'),
+      })(
+        '⏳'
+      ),
       ' Saving…'
     )
   ),

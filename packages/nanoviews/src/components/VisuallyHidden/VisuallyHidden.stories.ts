@@ -42,7 +42,9 @@ export const Inline: Story = {
       'Next',
       VisuallyHidden({
         inline: true
-      })(', 2 plants')
+      })(
+        ', 2 plants'
+      )
     )
   )
 }
@@ -54,7 +56,9 @@ export const Label: Story = {
       VisuallyHidden({
         as: label,
         for: 'search'
-      })('Search plants'),
+      })(
+        'Search plants'
+      ),
       TextInput({
         id: 'search',
         type: 'search',

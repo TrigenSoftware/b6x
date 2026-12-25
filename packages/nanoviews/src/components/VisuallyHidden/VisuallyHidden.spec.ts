@@ -49,14 +49,18 @@ describe('nanoviews', () => {
         render(fragment(
           a({
             href: '#next'
-          })('Next'),
+          })(
+            'Next'
+          ),
           a({
             href: '#next'
           })(
             'Next',
             VisuallyHidden({
               inline: true
-            })(', 2 plants')
+            })(
+              ', 2 plants'
+            )
           )
         ))
 
@@ -77,7 +81,9 @@ describe('nanoviews', () => {
           VisuallyHidden({
             as: label,
             for: 'search'
-          })('Search'),
+          })(
+            'Search'
+          ),
           input({
             id: 'search'
           })
@@ -98,14 +104,18 @@ describe('nanoviews', () => {
         })(
           VisuallyHidden({
             as: h2
-          })('Basil'),
+          })(
+            'Basil'
+          ),
           a({
             href: '#next'
           })(
             'Next',
             VisuallyHidden({
               inline: true
-            })(', 2 plants')
+            })(
+              ', 2 plants'
+            )
           )
         ))
 

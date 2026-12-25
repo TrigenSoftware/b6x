@@ -37,19 +37,25 @@ export const PhotoEditor = component$(({ src }: PhotoEditorProps) => {
           onClick() {
             $turns($turns() + 1)
           }
-        })('Rotate'),
+        })(
+          'Rotate'
+        ),
         Button({
           onClick() {
             $mirrored(!$mirrored())
           },
           'aria-pressed': $mirrored
-        })('Mirror'),
+        })(
+          'Mirror'
+        ),
         Button({
           disabled: () => !$turns(),
           onClick() {
             $turns($turns() - 1)
           }
-        })('Undo')
+        })(
+          'Undo'
+        )
       )
     )
   )

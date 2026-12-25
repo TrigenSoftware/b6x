@@ -101,7 +101,9 @@ const Plants = component$(({
                     $text($plant())
                     onChoose?.(event)
                   }
-                })($plant)
+                })(
+                  $plant
+                )
               ))
             )
           )
@@ -186,7 +188,9 @@ describe('nanoviews', () => {
               onClick() {
                 getField().click()
               }
-            })('Show plants')
+            })(
+              'Show plants'
+            )
           )
         ))
         await userEvent.click(screen.getByText('Show plants'))
@@ -535,7 +539,9 @@ describe('nanoviews', () => {
               })(
                 ComboboxOption({
                   disabled: true
-                })('Cactus'),
+                })(
+                  'Cactus'
+                ),
                 ComboboxOption({
                   as: a,
                   id: 'basil',
@@ -543,7 +549,9 @@ describe('nanoviews', () => {
                   onClick(event) {
                     onClick(event.target.hash)
                   }
-                })('Basil')
+                })(
+                  'Basil'
+                )
               )
             )
           )

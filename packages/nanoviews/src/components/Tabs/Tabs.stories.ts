@@ -107,14 +107,20 @@ const meta: Meta<{
           })(
             Tab({
               value: 'notes'
-            })('Notes'),
+            })(
+              'Notes'
+            ),
             Tab({
               value: 'photos',
               disabled: true
-            })('Photos'),
+            })(
+              'Photos'
+            ),
             Tab({
               value: 'care'
-            })('Care')
+            })(
+              'Care'
+            )
           ),
           TabPanel({
             value: 'notes',
@@ -127,10 +133,14 @@ const meta: Meta<{
           ),
           TabPanel({
             value: 'photos'
-          })('No photos yet.'),
+          })(
+            'No photos yet.'
+          ),
           TabPanel({
             value: 'care'
-          })('Water it once the soil is dry.')
+          })(
+            'Water it once the soil is dry.'
+          )
         )
       )
     )
@@ -167,13 +177,17 @@ export const Line: Story = {
               Tab({
                 value,
                 end: count
-              })(name)
+              })(
+                name
+              )
             ))
           ),
           ...PARTS.map(([value, name]) => (
             TabPanel({
               value
-            })(name, ' of the basil')
+            })(
+              name, ' of the basil'
+            )
           ))
         )
       )
@@ -207,13 +221,17 @@ export const Column: Story = {
               ...PARTS.map(([value, name]) => (
                 Tab({
                   value
-                })(name)
+                })(
+                  name
+                )
               ))
             ),
             ...PARTS.map(([value, name]) => (
               TabPanel({
                 value
-              })(name, ' of the basil')
+              })(
+                name, ' of the basil'
+              )
             ))
           )
         )

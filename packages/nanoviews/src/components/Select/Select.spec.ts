@@ -28,20 +28,28 @@ const Sort = component$((props: SelectProps) => (
   fragment(
     label({
       for: 'sort'
-    })('Sort by'),
+    })(
+      'Sort by'
+    ),
     Select({
       id: 'sort',
       ...props
     })(
       option({
         value: 'new'
-      })('Newest'),
+      })(
+        'Newest'
+      ),
       option({
         value: 'old'
-      })('Oldest'),
+      })(
+        'Oldest'
+      ),
       option({
         value: 'name'
-      })('Name')
+      })(
+        'Name'
+      )
     )
   )
 ))

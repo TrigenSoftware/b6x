@@ -64,10 +64,14 @@ export const StartAndEnd: Story = {
       ...props,
       start: span({
         'aria-hidden': 'true'
-      })('←'),
+      })(
+        '←'
+      ),
       end: span({
         'aria-hidden': 'true'
-      })('→')
+      })(
+        '→'
+      )
     })(
       'Save'
     )

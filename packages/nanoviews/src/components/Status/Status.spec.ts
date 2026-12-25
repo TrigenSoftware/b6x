@@ -93,7 +93,9 @@ describe('nanoviews', () => {
       it('should be heard and not seen as VisuallyHidden', () => {
         render(VisuallyHidden({
           as: Status
-        })('Saved'))
+        })(
+          'Saved'
+        ))
         vi.advanceTimersByTime(LIVE_REGION_DELAY)
 
         const status = screen.getByRole('status')

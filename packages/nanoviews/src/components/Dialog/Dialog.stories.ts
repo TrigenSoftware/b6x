@@ -169,7 +169,9 @@ const meta: Meta<{
         })(
           h2({
             id: 'dialog-title'
-          })('Add a plant'),
+          })(
+            'Add a plant'
+          ),
           form({
             onSubmit(event) {
               event.preventDefault()
@@ -179,7 +181,9 @@ const meta: Meta<{
             p()(
               label({
                 for: 'dialog-name'
-              })('Name'),
+              })(
+                'Name'
+              ),
               ' ',
               TextInput({
                 id: 'dialog-name'
@@ -189,11 +193,15 @@ const meta: Meta<{
               onClick() {
                 $open(false)
               }
-            })('Cancel'),
+            })(
+              'Cancel'
+            ),
             ' ',
             Button({
               type: 'submit'
-            })('Add')
+            })(
+              'Add'
+            )
           )
         )
       )
@@ -267,13 +275,17 @@ export const WithHandle: Story = {
           }),
           h2({
             id: 'care-title'
-          })('Basil'),
+          })(
+            'Basil'
+          ),
           p()('Likes light and warmth. Water it every other day, and pinch the tops off to make it bushy.'),
           Button({
             onClick() {
               $open(false)
             }
-          })('Close')
+          })(
+            'Close'
+          )
         )
       )
     )
@@ -307,21 +319,29 @@ export const Alert: Story = {
         })(
           h2({
             id: 'alert-title'
-          })('Delete basil?'),
+          })(
+            'Delete basil?'
+          ),
           p({
             id: 'alert-text'
-          })('Its notes and photos go with it.'),
+          })(
+            'Its notes and photos go with it.'
+          ),
           Button({
             onClick() {
               $open(false)
             }
-          })('Cancel'),
+          })(
+            'Cancel'
+          ),
           ' ',
           Button({
             onClick() {
               $open(false)
             }
-          })('Delete')
+          })(
+            'Delete'
+          )
         )
       )
     )
@@ -349,10 +369,14 @@ export const Busy: Story = {
     })(
       h2({
         id: 'busy-title'
-      })('Add a plant'),
+      })(
+        'Add a plant'
+      ),
       Button({
         busy: true
-      })('Adding…')
+      })(
+        'Adding…'
+      )
     )
   )
 }
@@ -391,7 +415,9 @@ export const Loading: Story = {
         })(
           h2({
             id: 'move-title'
-          })('Move basil'),
+          })(
+            'Move basil'
+          ),
           if_($loaded)(
             () => fieldset()(
               legend()('Room'),
@@ -406,14 +432,20 @@ export const Loading: Story = {
                 )
               ))
             ),
-            () => p({
-              'aria-busy': true
-            })('Loading the rooms…')
+            () => (
+              p({
+                'aria-busy': true
+              })(
+                'Loading the rooms…'
+              )
+            )
           ),
           p()(
             label({
               for: 'move-note'
-            })('Note'),
+            })(
+              'Note'
+            ),
             ' ',
             TextInput({
               id: 'move-note'
@@ -423,7 +455,9 @@ export const Loading: Story = {
             onClick() {
               $open(false)
             }
-          })('Save')
+          })(
+            'Save'
+          )
         )
       )
     )
@@ -462,13 +496,17 @@ export const Nested: Story = {
         })(
           h2({
             id: 'edit-title'
-          })('Edit basil'),
+          })(
+            'Edit basil'
+          ),
           Button({
             'aria-haspopup': 'dialog',
             onClick() {
               $asked(true)
             }
-          })('Delete')
+          })(
+            'Delete'
+          )
         ),
         Dialog({
           class: 'fade',
@@ -481,19 +519,25 @@ export const Nested: Story = {
         })(
           h2({
             id: 'delete-title'
-          })('Delete basil?'),
+          })(
+            'Delete basil?'
+          ),
           Button({
             onClick() {
               $asked(false)
             }
-          })('Cancel'),
+          })(
+            'Cancel'
+          ),
           ' ',
           Button({
             onClick() {
               $asked(false)
               $open(false)
             }
-          })('Delete')
+          })(
+            'Delete'
+          )
         )
       )
     )

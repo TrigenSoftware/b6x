@@ -41,7 +41,9 @@ export const AddPlant = component$(({ onAdd }: AddPlantProps) => {
       })(
         h2({
           id: 'add-title'
-        })('Add a plant'),
+        })(
+          'Add a plant'
+        ),
         form({
           onSubmit(event) {
             event.preventDefault()
@@ -165,7 +167,9 @@ export const CareSheet = component$(({ $open, onClose }: CareSheetProps) => (
     }),
     h2({
       id: 'care-title'
-    })('Basil'),
+    })(
+      'Basil'
+    ),
     p()('Likes light and warmth. Water it every other day.'),
     Button({
       onClick: onClose

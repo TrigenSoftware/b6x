@@ -138,7 +138,9 @@ describe('nanoviews', () => {
               blockSize: '12px'
             },
             'data-testid': 'icon'
-          })('@'),
+          })(
+            '@'
+          ),
           end: 'kg'
         })(
           TextInput({
@@ -189,7 +191,9 @@ describe('nanoviews', () => {
         render(InputGroup({
           start: span({
             'data-testid': 'icon'
-          })('@')
+          })(
+            '@'
+          )
         })(
           TextInput({
             'aria-label': 'Site'
@@ -216,7 +220,9 @@ describe('nanoviews', () => {
           end: button({
             type: 'button',
             onClick
-          })('Clear')
+          })(
+            'Clear'
+          )
         })(
           TextInput({
             style: {
@@ -233,10 +239,14 @@ describe('nanoviews', () => {
       it('should leave focus in the control when a button is pressed', async () => {
         const onClick = vi.fn()
         const onBlur = vi.fn()
-        const Clear = () => button({
-          type: 'button',
-          onClick
-        })('x')
+        const Clear = () => (
+          button({
+            type: 'button',
+            onClick
+          })(
+            'x'
+          )
+        )
 
         render(InputGroup({
           start: Clear(),
@@ -263,7 +273,9 @@ describe('nanoviews', () => {
         render(InputGroup({
           end: button({
             type: 'button'
-          })('Clear')
+          })(
+            'Clear'
+          )
         })(
           TextInput({
             'aria-label': 'Search'

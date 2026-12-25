@@ -30,7 +30,9 @@ export const Start: Story = {
     InputGroup({
       start: span({
         'aria-hidden': 'true'
-      })('@')
+      })(
+        '@'
+      )
     })(
       TextInput({
         style: {
@@ -48,7 +50,9 @@ export const End: Story = {
     InputGroup({
       end: span({
         'aria-hidden': 'true'
-      })('kg')
+      })(
+        'kg'
+      )
     })(
       TextInput({
         style: {
@@ -67,7 +71,9 @@ export const Arrow: Story = {
     InputGroup({
       end: span({
         'aria-hidden': 'true'
-      })('▾')
+      })(
+        '▾'
+      )
     })(
       Select({
         style: {
@@ -78,13 +84,19 @@ export const Arrow: Story = {
       })(
         option({
           value: 'new'
-        })('Newest first'),
+        })(
+          'Newest first'
+        ),
         option({
           value: 'old'
-        })('Oldest first'),
+        })(
+          'Oldest first'
+        ),
         option({
           value: 'name'
-        })('By name')
+        })(
+          'By name'
+        )
       )
     )
   )

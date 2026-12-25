@@ -36,13 +36,19 @@ const meta: Meta<{
     Select(props)(
       option({
         value: 'new'
-      })('Newest first'),
+      })(
+        'Newest first'
+      ),
       option({
         value: 'old'
-      })('Oldest first'),
+      })(
+        'Oldest first'
+      ),
       option({
         value: 'name'
-      })('By name')
+      })(
+        'By name'
+      )
     )
   )
 }

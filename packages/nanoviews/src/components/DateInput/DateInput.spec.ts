@@ -33,7 +33,9 @@ const Day = component$((props: DateInputProps) => (
   fragment(
     label({
       for: 'day'
-    })('Day'),
+    })(
+      'Day'
+    ),
     DateInput({
       id: 'day',
       ...props

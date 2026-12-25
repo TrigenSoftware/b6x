@@ -155,7 +155,9 @@ export const InRow: Story = {
         Tooltip({
           ...props,
           anchor: $bold
-        })('Bold'),
+        })(
+          'Bold'
+        ),
         ' ',
         Button({
           ref: $italic,
@@ -166,7 +168,9 @@ export const InRow: Story = {
         Tooltip({
           ...props,
           anchor: $italic
-        })('Italic')
+        })(
+          'Italic'
+        )
       )
     )
   }
@@ -196,12 +200,16 @@ export const InDialog: Story = {
         })(
           h2({
             id: 'basil-title'
-          })('Basil'),
+          })(
+            'Basil'
+          ),
           Button({
             onClick() {
               $open(false)
             }
-          })('Close'),
+          })(
+            'Close'
+          ),
           ' ',
           MoreRender(props)
         )

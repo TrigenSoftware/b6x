@@ -76,11 +76,15 @@ const Plant = component$(({
       })(
         Tab({
           value: 'notes'
-        })('Notes'),
+        })(
+          'Notes'
+        ),
         Tab({
           ...photos,
           value: 'photos'
-        })('Photos')
+        })(
+          'Photos'
+        )
       ),
       TabPanel({
         ...panel,
@@ -93,7 +97,9 @@ const Plant = component$(({
       TabPanel({
         ...panel,
         value: 'photos'
-      })('No photos yet')
+      })(
+        'No photos yet'
+      )
     )
   )
 })
@@ -214,10 +220,14 @@ describe('nanoviews', () => {
             TabList()(
               Tab({
                 value: 'notes'
-              })('Notes'),
+              })(
+                'Notes'
+              ),
               Tab({
                 value: 'photos'
-              })('Photos')
+              })(
+                'Photos'
+              )
             )
           )
         ))

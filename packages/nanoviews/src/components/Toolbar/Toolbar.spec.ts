@@ -39,7 +39,9 @@ const Formatting = component$((props: ToolbarProps) => {
         Menu()(
           MenuTrigger({
             as: Button
-          })('Style'),
+          })(
+            'Style'
+          ),
           MenuList()(
             MenuItem()('Heading')
           )
@@ -49,7 +51,9 @@ const Formatting = component$((props: ToolbarProps) => {
           onClick() {
             $edits($edits() - 1)
           }
-        })('Undo'),
+        })(
+          'Undo'
+        ),
         Button()('Bold')
       ),
       Button()('Save')

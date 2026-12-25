@@ -192,7 +192,9 @@ export const InDialog: Story = {
         })(
           h2({
             id: 'plants-title'
-          })('Choose plants'),
+          })(
+            'Choose plants'
+          ),
           PopoverRender(props)
         )
       )
@@ -240,7 +242,9 @@ export const WithDialog: Story = {
             onClick() {
               $asked(true)
             }
-          })('Delete')
+          })(
+            'Delete'
+          )
         ),
         Dialog({
           role: 'alertdialog',
@@ -252,18 +256,24 @@ export const WithDialog: Story = {
         })(
           h2({
             id: 'delete-title'
-          })('Delete basil?'),
+          })(
+            'Delete basil?'
+          ),
           Button({
             onClick() {
               $asked(false)
             }
-          })('Cancel'),
+          })(
+            'Cancel'
+          ),
           ' ',
           Button({
             onClick() {
               $asked(false)
             }
-          })('Delete')
+          })(
+            'Delete'
+          )
         )
       )
     )

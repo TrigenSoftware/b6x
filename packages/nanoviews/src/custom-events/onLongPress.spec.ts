@@ -20,7 +20,9 @@ describe('nanoviews', () => {
 
         render(div({
           onLongPress
-        })('Basil'))
+        })(
+          'Basil'
+        ))
 
         expect(pressLong(screen.getByText('Basil'))).toBe(false)
         expect(onLongPress).toHaveBeenCalledExactlyOnceWith()
@@ -30,7 +32,9 @@ describe('nanoviews', () => {
         const onLongPress = vi.fn()
         const { unmount } = render(div({
           onLongPress
-        })('Basil'))
+        })(
+          'Basil'
+        ))
         const card = screen.getByText('Basil')
 
         unmount()

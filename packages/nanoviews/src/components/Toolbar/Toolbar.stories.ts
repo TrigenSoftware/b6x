@@ -52,19 +52,25 @@ const meta: Meta<{
             onClick() {
               $turns($turns() + 1)
             }
-          })('Rotate'),
+          })(
+            'Rotate'
+          ),
           Button({
             onClick() {
               $mirrored(!$mirrored())
             },
             'aria-pressed': $mirrored
-          })('Mirror'),
+          })(
+            'Mirror'
+          ),
           Button({
             disabled: () => !$turns(),
             onClick() {
               $turns($turns() - 1)
             }
-          })('Rotate back'),
+          })(
+            'Rotate back'
+          ),
           Button()('Crop')
         )
       )
@@ -103,7 +109,9 @@ export const WithRange: Story = {
             onClick() {
               $zoom(String(Number($zoom()) - 25))
             }
-          })('Zoom out'),
+          })(
+            'Zoom out'
+          ),
           RangeInput({
             min: 50,
             max: 200,
@@ -117,12 +125,16 @@ export const WithRange: Story = {
             onClick() {
               $zoom(String(Number($zoom()) + 25))
             }
-          })('Zoom in'),
+          })(
+            'Zoom in'
+          ),
           Button({
             onClick() {
               $zoom('100')
             }
-          })('Fit')
+          })(
+            'Fit'
+          )
         )
       )
     )

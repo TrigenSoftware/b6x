@@ -37,11 +37,15 @@ const More = component$((props: Omit<TooltipProps, 'anchor'>) => {
       Button({
         ref: $button,
         'aria-label': 'More'
-      })('…'),
+      })(
+        '…'
+      ),
       Tooltip({
         ...props,
         anchor: $button
-      })('More actions')
+      })(
+        'More actions'
+      )
     )
   )
 })
@@ -144,7 +148,9 @@ describe('nanoviews', () => {
                   ref: $anchor,
                   as: a,
                   href: '#more'
-                })('More')
+                })(
+                  'More'
+                )
               ),
               () => (
                 Button({
@@ -152,12 +158,16 @@ describe('nanoviews', () => {
                   onClick() {
                     $link(true)
                   }
-                })('More')
+                })(
+                  'More'
+                )
               )
             ),
             Tooltip({
               anchor: $anchor
-            })('More actions')
+            })(
+              'More actions'
+            )
           )
         ))
         await userEvent.click(screen.getByText('More'))

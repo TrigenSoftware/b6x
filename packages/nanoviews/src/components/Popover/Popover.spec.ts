@@ -57,7 +57,9 @@ const Owner = component$(({
       onClick() {
         $open(!$open())
       }
-    })(label),
+    })(
+      label
+    ),
     Popover({
       'data-testid': label,
       ...props,
@@ -67,7 +69,9 @@ const Owner = component$(({
         onCancel?.(event)
         $open(false)
       }
-    })(...children)
+    })(
+      ...children
+    )
   )
 })
 
@@ -114,7 +118,9 @@ describe('nanoviews', () => {
             boxSizing: 'border-box',
             inlineSize: '70vi'
           }
-        })('Basil'))
+        })(
+          'Basil'
+        ))
 
         const anchor = screen.getByText('Filter')
 
@@ -135,7 +141,9 @@ describe('nanoviews', () => {
             'data-testid': 'popover',
             open: true,
             anchor: $button
-          })('Basil'),
+          })(
+            'Basil'
+          ),
           button({
             ref: $button,
             style: {
@@ -206,7 +214,9 @@ describe('nanoviews', () => {
             style: {
               marginTop: '100px'
             }
-          })('Garden')
+          })(
+            'Garden'
+          )
         ))
 
         const popover = await open()
@@ -358,7 +368,9 @@ describe('nanoviews', () => {
               onClick() {
                 $asked(true)
               }
-            })('Delete')
+            })(
+              'Delete'
+            )
           ),
           Dialog({
             open: $asked,
@@ -389,12 +401,14 @@ describe('nanoviews', () => {
 
         render(fragment(
           button()('Filter'),
-          if_($there)(() => Popover({
-            open: true,
-            anchor: null,
-            onCancel
-          })(
-            button()('Water')
+          if_($there)(() => (
+            Popover({
+              open: true,
+              anchor: null,
+              onCancel
+            })(
+              button()('Water')
+            )
           ))
         ))
 
@@ -518,7 +532,9 @@ describe('nanoviews', () => {
         })(
           Owner({
             class: 'custom'
-          })('Basil')
+          })(
+            'Basil'
+          )
         ))
 
         expect(screen.getByTestId('Filter')).not.toBeVisible()

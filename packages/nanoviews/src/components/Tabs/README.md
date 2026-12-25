@@ -27,15 +27,21 @@ export const PlantTabs = component$(() => {
       })(
         Tab({
           value: 'notes'
-        })('Notes'),
+        })(
+          'Notes'
+        ),
         Tab({
           value: 'photos',
           end: '12'
-        })('Photos'),
+        })(
+          'Photos'
+        ),
         Tab({
           value: 'history',
           disabled: true
-        })('History')
+        })(
+          'History'
+        )
       ),
       TabPanel({
         // The Tab key goes on to the field in it
@@ -55,7 +61,9 @@ export const PlantTabs = component$(() => {
       ),
       TabPanel({
         value: 'history'
-      })('No history yet')
+      })(
+        'No history yet'
+      )
     )
   )
 })

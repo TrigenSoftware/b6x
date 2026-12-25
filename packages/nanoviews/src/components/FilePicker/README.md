@@ -35,7 +35,9 @@ export const PlantPhoto = component$(() => {
       if_($refused)(() => (
         p({
           role: 'alert'
-        })('Choose an image of up to 5 MB')
+        })(
+          'Choose an image of up to 5 MB'
+        )
       ))
     )
   )

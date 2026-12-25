@@ -30,15 +30,21 @@ export const PlantMenu = component$(({ onWater, onDelete }: PlantMenuProps) => (
     })(
       MenuItem({
         onClick: onWater
-      })('Water'),
+      })(
+        'Water'
+      ),
       MenuItem({
         as: a,
         href: '/plants/basil'
-      })('Open'),
+      })(
+        'Open'
+      ),
       hr(),
       MenuItem({
         onClick: onDelete
-      })('Delete')
+      })(
+        'Delete'
+      )
     )
   )
 ))
@@ -75,7 +81,9 @@ export const AccessMenu = component$(() => {
               $access(option)
             },
             'aria-checked': is($access, option)
-          })(option)
+          })(
+            option
+          )
         ))
       )
     )

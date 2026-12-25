@@ -37,7 +37,9 @@ export const PlantList = component$(({ $plants, onAdd }: PlantListProps) => (
     ),
     Button({
       onClick: onAdd
-    })('Add a plant')
+    })(
+      'Add a plant'
+    )
   )
 ))
 ```

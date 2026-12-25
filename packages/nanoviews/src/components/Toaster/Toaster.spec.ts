@@ -65,7 +65,9 @@ const Owner = component$(({
         onClick() {
           $messages([...$messages(), 'Dill saved'])
         }
-      })('Save'),
+      })(
+        'Save'
+      ),
       Toaster({
         'aria-label': 'Messages',
         duration: toasterDuration
@@ -83,7 +85,9 @@ const Owner = component$(({
               ToastButton({
                 as: Button,
                 'aria-label': `Close ${message}`
-              })('×')
+              })(
+                '×'
+              )
             )
           )
         )
@@ -213,10 +217,14 @@ describe('nanoviews', () => {
                 Toast({
                   duration: Infinity,
                   onClose
-                })('Basil deleted'),
+                })(
+                  'Basil deleted'
+                ),
                 Toast({
                   onClose: onOtherClose
-                })('Mint saved')
+                })(
+                  'Mint saved'
+                )
               )
             )
           ))
@@ -266,7 +274,9 @@ describe('nanoviews', () => {
             Toaster()(
               Toast({
                 onClose
-              })('Basil saved')
+              })(
+                'Basil saved'
+              )
             )
           ))
           pull(screen.getByText('Basil saved'), 0, -100)
@@ -301,7 +311,9 @@ describe('nanoviews', () => {
                 (_$message, _$index, message) => (
                   Toast({
                     onClose: vi.fn()
-                  })(message)
+                  })(
+                    message
+                  )
                 )
               )
             )
@@ -321,7 +333,9 @@ describe('nanoviews', () => {
                 ref: $toast,
                 role: 'alert',
                 onClose: vi.fn()
-              })('Could not save Basil')
+              })(
+                'Could not save Basil'
+              )
             )
           ))
 
@@ -362,7 +376,9 @@ describe('nanoviews', () => {
                   onClick(event) {
                     event.preventDefault()
                   }
-                })('Undo')
+                })(
+                  'Undo'
+                )
               )
             )
           ))

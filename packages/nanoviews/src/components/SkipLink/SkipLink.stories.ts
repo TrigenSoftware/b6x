@@ -33,18 +33,24 @@ const meta: Meta<{
       style: {
         background: 'Canvas'
       }
-    })('Skip to content'),
+    })(
+      'Skip to content'
+    ),
     header()(
       nav({
         'aria-label': 'Garden'
       })(
         a({
           href: '#plants'
-        })('Plants'),
+        })(
+          'Plants'
+        ),
         ' ',
         a({
           href: '#notes'
-        })('Notes')
+        })(
+          'Notes'
+        )
       )
     ),
     main({

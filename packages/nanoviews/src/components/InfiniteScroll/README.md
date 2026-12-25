@@ -44,7 +44,9 @@ export const PlantList = component$(({ $plants, $hasNext, $loading, $failed, onL
             'Could not load more plants',
             Button({
               onClick: onLoadMore
-            })('Try again')
+            })(
+              'Try again'
+            )
           )
         ))
       )

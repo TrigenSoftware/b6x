@@ -38,7 +38,9 @@ export const PlantName = component$(() => {
                 onClick() {
                   $text(plant)
                 }
-              })(plant)
+              })(
+                plant
+              )
             ))
           )
         )
@@ -84,7 +86,9 @@ export const PlantFinder = component$(({ $text, $plants, $loading }: PlantFinder
                 onClick() {
                   $text(plant)
                 }
-              })(plant)
+              })(
+                plant
+              )
             ))
           )
         )),

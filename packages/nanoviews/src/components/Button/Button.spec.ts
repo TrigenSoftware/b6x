@@ -35,7 +35,9 @@ describe('nanoviews', () => {
       it('should submit no form when type is undefined', () => {
         render(Button({
           type: undefined
-        })('Save'))
+        })(
+          'Save'
+        ))
 
         expect(screen.getByRole('button')).toHaveAttribute('type', 'button')
       })
@@ -43,7 +45,9 @@ describe('nanoviews', () => {
       it('should take type', () => {
         render(Button({
           type: 'submit'
-        })('Save'))
+        })(
+          'Save'
+        ))
 
         expect(screen.getByRole('button')).toHaveAttribute('type', 'submit')
       })
@@ -52,7 +56,9 @@ describe('nanoviews', () => {
         render(Button({
           as: a,
           href: '#docs'
-        })('Docs'))
+        })(
+          'Docs'
+        ))
 
         const link = screen.getByRole('link', {
           name: 'Docs'
@@ -69,7 +75,9 @@ describe('nanoviews', () => {
         document.head.prepend(style)
         render(Button({
           class: 'custom'
-        })('Save'))
+        })(
+          'Save'
+        ))
 
         expect(getComputedStyle(screen.getByRole('button'))).toMatchObject({
           cursor: 'help',
@@ -83,7 +91,9 @@ describe('nanoviews', () => {
         render(Button({
           start: '1',
           end: '3'
-        })('2'))
+        })(
+          '2'
+        ))
 
         const button = screen.getByRole('button')
 
@@ -103,7 +113,9 @@ describe('nanoviews', () => {
 
         render(Button({
           start: show_($shown, () => '1')
-        })('Save'))
+        })(
+          'Save'
+        ))
 
         const slot = screen.getByRole('button').querySelector('[data-part=start]')
 
@@ -121,7 +133,9 @@ describe('nanoviews', () => {
         render(Button({
           onClick,
           onClickCapture
-        })('Save'))
+        })(
+          'Save'
+        ))
         fireEvent.click(screen.getByRole('button'))
 
         expect(onClick).toHaveBeenCalledOnce()
@@ -134,7 +148,9 @@ describe('nanoviews', () => {
 
           render(Button({
             busy: $busy
-          })('Save'))
+          })(
+            'Save'
+          ))
 
           const button = screen.getByRole('button')
 
@@ -241,7 +257,9 @@ describe('nanoviews', () => {
             as: a,
             href: '#docs',
             busy: true
-          })('Docs'))
+          })(
+            'Docs'
+          ))
 
           const link = screen.getByRole('link')
           const event = createEvent('auxclick', link, {
@@ -259,7 +277,9 @@ describe('nanoviews', () => {
           render(Button({
             busy: true,
             disabled: true
-          })('Save'))
+          })(
+            'Save'
+          ))
 
           const button = screen.getByRole('button')
 

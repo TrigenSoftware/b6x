@@ -107,7 +107,9 @@ const meta: Meta<{
                     onClick() {
                       $text($plant())
                     }
-                  })($plant)
+                  })(
+                    $plant
+                  )
                 ))
               )
             )
@@ -218,10 +220,14 @@ export const Groups: Story = {
             })(
               ComboboxOption({
                 end: 'Annual'
-              })('Basil'),
+              })(
+                'Basil'
+              ),
               ComboboxOption({
                 end: 'Perennial'
-              })('Mint')
+              })(
+                'Mint'
+              )
             ),
             div({
               role: 'group',
@@ -229,7 +235,9 @@ export const Groups: Story = {
             })(
               ComboboxOption({
                 disabled: true
-              })('Bay laurel'),
+              })(
+                'Bay laurel'
+              ),
               ComboboxOption()('Ficus')
             )
           )
@@ -266,7 +274,9 @@ export const ByButton: Story = {
           onClick() {
             $field()!.click()
           }
-        })('Show my plants')
+        })(
+          'Show my plants'
+        )
       )
     )
   },
