@@ -5,7 +5,7 @@ export default [
     name: 'Root',
     path: 'dist/index.js',
     import: '*',
-    limit: '600 B',
+    limit: '650 B',
     modifyRolldownConfig
   },
   {
@@ -152,7 +152,7 @@ export default [
     name: 'Combobox',
     path: 'dist/components/Combobox/index.js',
     import: '*',
-    limit: '2.9 kB',
+    limit: '2.95 kB',
     modifyRolldownConfig
   },
   {
@@ -236,7 +236,7 @@ export default [
     name: 'Form',
     path: 'dist/components/Form/index.js',
     import: '*',
-    limit: '800 B',
+    limit: '1.15 kB',
     modifyRolldownConfig
   },
   {

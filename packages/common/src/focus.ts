@@ -138,14 +138,14 @@ export function watchLostFocus(
 }
 
 /**
- * Give focus to a field with the on-screen keyboard down, where it would cover what has been asked for. It
- * comes up as a person presses the field. One that has focus already is left as it is.
- * @param field - The field.
+ * Put the on-screen keyboard of a field down, and leave focus as it is. It comes up as a person presses the
+ * field.
+ * @param field - The field, in focus or just before it takes that.
  */
-export function focusWithoutKeyboard(field: HTMLInputElement | HTMLTextAreaElement) {
+export function lowerKeyboard(field: HTMLElement) {
   const { inputMode } = field
 
-  if (document.activeElement !== field) {
+  if (inputMode !== 'none') {
     const controller = new AbortController()
     const options = {
       signal: controller.signal
@@ -159,11 +159,22 @@ export function focusWithoutKeyboard(field: HTMLInputElement | HTMLTextAreaEleme
     }
 
     field.inputMode = 'none'
-    field.focus()
     // As the press ends: the keyboard may scroll the page, and in Safari a press that has only started would
     // end on what has come under the finger
     field.addEventListener('click', restore, options)
     field.addEventListener('blur', restore, options)
+  }
+}
+
+/**
+ * Give focus to a field with the on-screen keyboard down, where it would cover what has been asked for. It
+ * comes up as a person presses the field. One that has focus already is left as it is.
+ * @param field - The field.
+ */
+export function focusWithoutKeyboard(field: HTMLInputElement | HTMLTextAreaElement) {
+  if (document.activeElement !== field) {
+    lowerKeyboard(field)
+    field.focus()
   }
 }
 

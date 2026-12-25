@@ -2,6 +2,7 @@ import {
   type Signalish,
   $get,
   inject,
+  not,
   provide
 } from 'nanoviews/store'
 import {
@@ -13,15 +14,19 @@ import {
   component$,
   context$,
   div,
+  effect$,
   fieldset,
   form,
+  fragment,
   label,
-  useId
+  useId,
+  if_
 } from 'nanoviews'
 import {
   getDescribedBy,
   getHintId,
-  getMessageId
+  getMessageId,
+  watchResult
 } from '@b6x/common/components/Form'
 import styles from '@b6x/common/components/Form/Form.module.css'
 import { onBusy } from '../../shared/busy.ts'
@@ -314,6 +319,45 @@ export const FormMessage = /* @__PURE__ */ component$(({
       id: getMessageId(id)
     })(
       ...children
+    )
+  )
+})
+
+export interface FormResultProps extends Attributes<'div'> {}
+
+/**
+ * What has come of a submit and no single field speaks for, such as "Saved" or "Wrong email or password". It
+ * stands under the buttons, is announced as it comes, and is brought into view. Render it without words too,
+ * as a `FormMessage`. While the form is busy it shows nothing: what it says is of the submit before, and when
+ * the next one comes to the same, the same words are announced again.
+ */
+export const FormResult = /* @__PURE__ */ component$(({
+  class: className,
+  ref,
+  ...props
+}: FormResultProps, children) => {
+  const busy = inject(FormBusy$)
+  let result: HTMLDivElement
+
+  effect$(() => watchResult(result))
+
+  return (
+    div({
+      class: [styles.result, className],
+      'aria-live': 'polite',
+      ...props,
+      ref: [
+        (target) => {
+          if (target) {
+            result = target
+          }
+        },
+        ref
+      ]
+    })(
+      if_(not(busy))(
+        () => fragment(...children)
+      )
     )
   )
 })

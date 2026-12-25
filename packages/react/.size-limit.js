@@ -236,7 +236,7 @@ export default [
     name: 'Form',
     path: 'dist/components/Form/index.js',
     import: '*',
-    limit: '1.15 kB',
+    limit: '1.4 kB',
     modifyRolldownConfig
   },
   {

@@ -2,7 +2,10 @@ import type {
   Meta,
   StoryObj
 } from '@storybook/react-vite'
-import { useRef } from 'react'
+import {
+  useRef,
+  useState
+} from 'react'
 import { fn } from 'storybook/test'
 import {
   useCheckboxState,
@@ -22,7 +25,8 @@ import {
   FormFieldset,
   FormHint,
   FormLabel,
-  FormMessage
+  FormMessage,
+  FormResult
 } from './Form.tsx'
 
 const meta = {
@@ -104,6 +108,53 @@ export const Invalid: Story = {
       </FormField>
     </Form>
   )
+}
+
+/** Each press of Sign in is refused: the refusal goes while the form is busy, and comes into view again */
+export const Refused: Story = {
+  render: function Render({ onSubmit, ...props }) {
+    const [busy, setBusy] = useState(false)
+    const [refused, setRefused] = useState(false)
+
+    return (
+      <Form
+        {...props}
+        busy={busy}
+        // Lower than what is in it, once the refusal has come
+        style={{
+          display: 'grid',
+          gap: 12,
+          blockSize: 70,
+          overflow: 'auto'
+        }}
+        onSubmit={(event) => {
+          onSubmit?.(event)
+          setBusy(true)
+          setTimeout(() => {
+            setBusy(false)
+            setRefused(true)
+          }, 500)
+        }}
+      >
+        <FormField>
+          <FormLabel>Password</FormLabel>
+          <FormControl
+            as={TextInput}
+            type='password'
+          />
+        </FormField>
+        <FormButton
+          as={Button}
+          type='submit'
+        >
+          Sign in
+        </FormButton>
+        <FormResult>
+          {refused && 'Wrong password'}
+        </FormResult>
+      </Form>
+    )
+  }
 }
 
 /** One question for a few controls: its hint and its message are read with each of them */

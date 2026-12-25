@@ -15,6 +15,7 @@ import {
 import {
   focusWithoutKeyboard,
   isKeyTaken,
+  lowerKeyboard,
   watchLostFocus
 } from './focus.ts'
 
@@ -172,6 +173,25 @@ describe('common', () => {
         field.blur()
 
         expect(field.inputMode).toBe('')
+      })
+    })
+
+    describe('lowerKeyboard', () => {
+      it('should put the keyboard down until a person presses the field, asked twice too', async () => {
+        append('<input id="name" inputmode="search">')
+
+        const field = get<HTMLInputElement>('name')
+
+        field.focus()
+        lowerKeyboard(field)
+        lowerKeyboard(field)
+
+        expect(field).toHaveFocus()
+        expect(field.inputMode).toBe('none')
+
+        await userEvent.click(field)
+
+        expect(field.inputMode).toBe('search')
       })
     })
 

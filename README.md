@@ -64,7 +64,7 @@ Each has a README in both packages, with examples, its props, its keys and what 
 | `VisuallyHidden` | Words that are heard and not seen. | [React](packages/react/src/components/VisuallyHidden/README.md) · [Nanoviews](packages/nanoviews/src/components/VisuallyHidden/README.md) |
 | `Status` | A message announced as it comes, such as "Saving…". | [React](packages/react/src/components/Status/README.md) · [Nanoviews](packages/nanoviews/src/components/Status/README.md) |
 | `SkipLink` | A link past the header to the contents of the page, the first stop of Tab. | [React](packages/react/src/components/SkipLink/README.md) · [Nanoviews](packages/nanoviews/src/components/SkipLink/README.md) |
-| `Form` | A form, and the parts that join a control to its label, its hint and its message. | [React](packages/react/src/components/Form/README.md) · [Nanoviews](packages/nanoviews/src/components/Form/README.md) |
+| `Form` | A form, the parts that join a control to its label, its hint and its message, and the result of its submit. | [React](packages/react/src/components/Form/README.md) · [Nanoviews](packages/nanoviews/src/components/Form/README.md) |
 | `Dialog` | A modal dialog, or a sheet that a finger pulls away. | [React](packages/react/src/components/Dialog/README.md) · [Nanoviews](packages/nanoviews/src/components/Dialog/README.md) |
 | `Popover` | What opens over the page at a control and leaves the page in reach. | [React](packages/react/src/components/Popover/README.md) · [Nanoviews](packages/nanoviews/src/components/Popover/README.md) |
 | `Menu` | The actions of a button. | [React](packages/react/src/components/Menu/README.md) · [Nanoviews](packages/nanoviews/src/components/Menu/README.md) |

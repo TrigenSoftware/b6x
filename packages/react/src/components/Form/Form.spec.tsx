@@ -12,7 +12,8 @@ import { renderToString } from 'react-dom/server'
 import {
   fireEvent,
   render,
-  screen
+  screen,
+  waitFor
 } from '@testing-library/react'
 import {
   type ButtonProps,
@@ -37,7 +38,8 @@ import {
   FormFieldset,
   FormHint,
   FormLabel,
-  FormMessage
+  FormMessage,
+  FormResult
 } from './Form.tsx'
 
 describe('react', () => {
@@ -753,6 +755,112 @@ describe('react', () => {
           rerender(renderField('No such email'))
 
           expect(field.offsetHeight).toBeGreaterThan(control.offsetHeight + 10)
+        })
+      })
+
+      describe('FormResult', () => {
+        it('should be a live region before its words come, and take no place in the layout until then', () => {
+          const renderForm = (result?: string) => (
+            <Form
+              style={{
+                display: 'grid',
+                gap: 10
+              }}
+              aria-label='Sign in'
+            >
+              <Button>Sign in</Button>
+              <FormResult data-testid='result'>
+                {result}
+              </FormResult>
+            </Form>
+          )
+          const { rerender } = render(renderForm())
+          const region = screen.getByTestId('result')
+          const form = screen.getByRole('form')
+          const button = screen.getByRole('button')
+
+          expect(region).toHaveAttribute('aria-live', 'polite')
+          expect(region).toBeEmptyDOMElement()
+          expect(form.offsetHeight).toBe(button.offsetHeight)
+
+          rerender(renderForm('Wrong password'))
+
+          expect(screen.getByTestId('result')).toBe(region)
+          expect(region).toHaveTextContent('Wrong password')
+          expect(form.offsetHeight).toBeGreaterThan(button.offsetHeight + 10)
+        })
+
+        it('should show nothing while the form is busy, and the same words anew after it', () => {
+          const renderForm = (busy: boolean) => (
+            <Form busy={busy}>
+              <FormResult data-testid='result'>
+                <p>Wrong password</p>
+              </FormResult>
+            </Form>
+          )
+          const { rerender } = render(renderForm(false))
+          const words = screen.getByText('Wrong password')
+
+          rerender(renderForm(true))
+
+          expect(screen.getByTestId('result')).toBeEmptyDOMElement()
+
+          rerender(renderForm(false))
+
+          // Not the element from before: a live region tells of what comes into it
+          expect(screen.getByText('Wrong password')).not.toBe(words)
+        })
+
+        it('should come into view, and stay where it is as the page opens', async () => {
+          const renderForm = (busy: boolean) => (
+            <Form
+              busy={busy}
+              style={{
+                blockSize: 100,
+                overflow: 'auto'
+              }}
+              aria-label='Sign in'
+            >
+              <div
+                style={{
+                  blockSize: 500
+                }}
+              />
+              <FormResult>Wrong password</FormResult>
+            </Form>
+          )
+          const { rerender } = render(renderForm(false))
+          const form = screen.getByRole('form')
+
+          await waitFor(() => expect(screen.getByText('Wrong password')).toBeInTheDocument())
+
+          expect(form.scrollTop).toBe(0)
+
+          rerender(renderForm(true))
+          // The answer to a submit never comes at once
+          await Promise.resolve()
+          rerender(renderForm(false))
+
+          await waitFor(() => expect(form.scrollTop).toBe(form.scrollHeight - form.clientHeight))
+        })
+
+        it('should give its element the props and `ref`', () => {
+          const ref = vi.fn()
+
+          render(
+            <FormResult
+              ref={ref}
+              className='result'
+              aria-live='assertive'
+              data-testid='result'
+            />
+          )
+
+          const result = screen.getByTestId('result')
+
+          expect(result).toHaveClass('result')
+          expect(result).toHaveAttribute('aria-live', 'assertive')
+          expect(ref).toHaveBeenCalledExactlyOnceWith(result)
         })
       })
     })

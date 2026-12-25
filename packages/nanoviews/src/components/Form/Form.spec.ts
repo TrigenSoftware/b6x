@@ -9,14 +9,16 @@ import { userEvent } from 'vitest/browser'
 import {
   fireEvent,
   render,
-  screen
+  screen,
+  waitFor
 } from '@nanoviews/testing-library'
 import { signal } from 'nanoviews/store'
 import {
   context$,
   div,
   legend,
-  option
+  option,
+  p
 } from 'nanoviews'
 import {
   type ButtonProps,
@@ -41,7 +43,8 @@ import {
   FormFieldset,
   FormHint,
   FormLabel,
-  FormMessage
+  FormMessage,
+  FormResult
 } from './Form.ts'
 
 describe('nanoviews', () => {
@@ -730,6 +733,117 @@ describe('nanoviews', () => {
           $message('No such email')
 
           expect(field.offsetHeight).toBeGreaterThan(control.offsetHeight + 10)
+        })
+      })
+
+      describe('FormResult', () => {
+        it('should be a live region before its words come, and take no place in the layout until then', () => {
+          const $result = signal('')
+
+          render(Form({
+            style: {
+              display: 'grid',
+              gap: '10px'
+            },
+            'aria-label': 'Sign in'
+          })(
+            Button()('Sign in'),
+            FormResult({
+              'data-testid': 'result'
+            })(
+              $result
+            )
+          ))
+
+          const region = screen.getByTestId('result')
+          const form = screen.getByRole('form')
+          const button = screen.getByRole('button')
+
+          expect(region).toHaveAttribute('aria-live', 'polite')
+          expect(region).toHaveTextContent('')
+          expect(form.offsetHeight).toBe(button.offsetHeight)
+
+          $result('Wrong password')
+
+          expect(region).toHaveTextContent('Wrong password')
+          expect(form.offsetHeight).toBeGreaterThan(button.offsetHeight + 10)
+        })
+
+        it('should show nothing while the form is busy, and the same words anew after it', () => {
+          const $busy = signal(false)
+
+          render(Form({
+            busy: $busy
+          })(
+            FormResult({
+              'data-testid': 'result'
+            })(
+              p()('Wrong password')
+            )
+          ))
+
+          const words = screen.getByText('Wrong password')
+
+          $busy(true)
+
+          expect(screen.getByTestId('result').matches(':empty')).toBe(true)
+
+          $busy(false)
+
+          // Not the element from before: a live region tells of what comes into it
+          expect(screen.getByText('Wrong password')).not.toBe(words)
+        })
+
+        it('should come into view, and stay where it is as the page opens', async () => {
+          const $busy = signal(false)
+
+          render(Form({
+            busy: $busy,
+            style: {
+              blockSize: '100px',
+              overflow: 'auto'
+            },
+            'aria-label': 'Sign in'
+          })(
+            div({
+              style: {
+                blockSize: '500px'
+              }
+            }),
+            FormResult()('Wrong password')
+          ))
+
+          const form = screen.getByRole('form')
+
+          await waitFor(() => expect(screen.getByText('Wrong password')).toBeInTheDocument())
+
+          expect(form.scrollTop).toBe(0)
+
+          $busy(true)
+          // The answer to a submit never comes at once
+          await Promise.resolve()
+          $busy(false)
+
+          await waitFor(() => expect(form.scrollTop).toBe(form.scrollHeight - form.clientHeight))
+        })
+
+        it('should give its element the props and `ref`', () => {
+          const ref = vi.fn()
+
+          render(Form()(
+            FormResult({
+              class: 'result',
+              ref,
+              'aria-live': 'assertive',
+              'data-testid': 'result'
+            })
+          ))
+
+          const result = screen.getByTestId('result')
+
+          expect(result).toHaveClass('result')
+          expect(result).toHaveAttribute('aria-live', 'assertive')
+          expect(ref).toHaveBeenCalledExactlyOnceWith(result)
         })
       })
     })

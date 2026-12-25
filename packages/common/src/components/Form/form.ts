@@ -1,3 +1,5 @@
+import { lowerKeyboard } from '../../focus.ts'
+
 /**
  * The id of the hint of a field or a fieldset.
  * @param id - The id of the field or the fieldset. None outside of one.
@@ -29,4 +31,44 @@ export function getMessageId(id: string | undefined) {
 /* @__NO_SIDE_EFFECTS__ */
 export function getDescribedBy(id: string | undefined, ...describedBy: (string | null | undefined)[]) {
   return [getHintId(id), getMessageId(id), ...describedBy].filter(Boolean).join(' ') || undefined
+}
+
+/**
+ * Bring the result of a form into view as it comes: the buttons that it stands under may be low in the window, or
+ * at the end of what scrolls. One that is there as the page opens is left where it is. The stylesheet says how
+ * much is seen past it, by its `scroll-margin`, and how smooth that is, by `scroll-behavior` of what scrolls.
+ * Where the on-screen keyboard still covers it, that goes down, and focus stays in its field.
+ * @param result - What the result comes into, empty until then.
+ * @returns A function that stops it.
+ */
+export function watchResult(result: HTMLElement) {
+  let filled = !result.matches(':empty')
+  const observer = new MutationObserver(() => {
+    const wasFilled = filled
+
+    filled = !result.matches(':empty')
+
+    if (filled && !wasFilled) {
+      result.scrollIntoView({
+        block: 'nearest'
+      })
+
+      const { offsetTop, height } = visualViewport!
+
+      // By more than a pixel, which is no keyboard. On an iPhone it covers the end of a dialog as tall as the
+      // window, and there is nothing to scroll there
+      if (result.getBoundingClientRect().bottom > offsetTop + height + 1) {
+        lowerKeyboard(document.activeElement as HTMLElement)
+      }
+    }
+  })
+
+  // The words too: they may come into a text that is there already
+  observer.observe(result, {
+    childList: true,
+    characterData: true,
+    subtree: true
+  })
+
+  return () => observer.disconnect()
 }

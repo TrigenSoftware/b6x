@@ -27,7 +27,8 @@ import {
   FormFieldset,
   FormHint,
   FormLabel,
-  FormMessage
+  FormMessage,
+  FormResult
 } from './Form.ts'
 
 const meta: Meta<{
@@ -115,6 +116,53 @@ export const Invalid: Story = {
       )
     )
   )
+}
+
+/** Each press of Sign in is refused: the refusal goes while the form is busy, and comes into view again */
+export const Refused: Story = {
+  render: ({ onSubmit, ...props }) => {
+    const $busy = signal(false)
+    const $refused = signal(false)
+
+    return (
+      Form({
+        ...props,
+        busy: $busy,
+        // Lower than what is in it, once the refusal has come
+        style: {
+          display: 'grid',
+          gap: '12px',
+          blockSize: '70px',
+          overflow: 'auto'
+        },
+        onSubmit(event) {
+          onSubmit(event)
+          $busy(true)
+          setTimeout(() => {
+            $refused(true)
+            $busy(false)
+          }, 500)
+        }
+      })(
+        FormField()(
+          FormLabel()('Password'),
+          FormControl({
+            as: TextInput,
+            type: 'password'
+          })
+        ),
+        FormButton({
+          as: Button,
+          type: 'submit'
+        })(
+          'Sign in'
+        ),
+        FormResult()(
+          if_($refused)(() => 'Wrong password')
+        )
+      )
+    )
+  }
 }
 
 /** One question for a few controls: its hint and its message are read with each of them */

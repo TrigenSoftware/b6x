@@ -5,7 +5,7 @@
   min-inline-size: 0;
 }
 
-/* Empty, it stays in the page, so that its message is announced, and opens no gap in the application's layout */
-:where(.message:empty) {
+/* Empty, it stays in the page, so that its words are announced, and opens no gap in the application's layout */
+:where(.message:empty, .result:empty) {
   position: absolute;
 }

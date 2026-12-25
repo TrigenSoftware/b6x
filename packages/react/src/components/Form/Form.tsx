@@ -4,6 +4,7 @@ import {
   type ElementType,
   createContext,
   use,
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useRef
@@ -12,7 +13,8 @@ import clsx from 'clsx'
 import {
   getDescribedBy,
   getHintId,
-  getMessageId
+  getMessageId,
+  watchResult
 } from '@b6x/common/components/Form'
 import styles from '@b6x/common/components/Form/Form.module.css'
 import { useId } from '../../hooks/index.ts'
@@ -337,6 +339,40 @@ export function FormMessage({
       id={getMessageId(id)}
     >
       {children}
+    </div>
+  )
+}
+
+export interface FormResultProps extends ComponentPropsWithRef<'div'> {}
+
+/**
+ * What has come of a submit and no single field speaks for, such as "Saved" or "Wrong email or password". It
+ * stands under the buttons, is announced as it comes, and is brought into view. Render it without words too,
+ * as a `FormMessage`. While the form is busy it shows nothing: what it says is of the submit before, and when
+ * the next one comes to the same, the same words are announced again.
+ */
+export function FormResult({
+  ref,
+  className,
+  children,
+  ...props
+}: FormResultProps) {
+  const resultRef = useRef<HTMLDivElement>(null)
+  const busy = use(FormBusyContext)
+
+  // The element has one ref, and it is taken: the consumer's gets the same element
+  useImperativeHandle(ref, () => resultRef.current!, [])
+
+  useEffect(() => watchResult(resultRef.current!), [])
+
+  return (
+    <div
+      className={clsx(styles.result, className)}
+      aria-live='polite'
+      {...props}
+      ref={resultRef}
+    >
+      {!busy && children}
     </div>
   )
 }

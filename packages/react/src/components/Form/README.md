@@ -1,6 +1,6 @@
 # Form
 
-A form, and the parts that join a control to its label, its hint and its message: `FormField`, `FormFieldset`, `FormLabel`, `FormControl`, `FormButton`, `FormHint` and `FormMessage`. While the form is `busy` it refuses another submit, and so do its controls and buttons whatever would change what is being sent.
+A form, the parts that join a control to its label, its hint and its message, `FormField`, `FormFieldset`, `FormLabel`, `FormControl`, `FormButton`, `FormHint` and `FormMessage`, and what has come of its submit, `FormResult`. While the form is `busy` it refuses another submit, and so do its controls and buttons whatever would change what is being sent.
 
 The ids and the `aria-*` attributes that join the parts are set by themselves. What is right and what is wrong in a field is for the application to say, by hand or with any library of forms.
 
@@ -114,6 +114,63 @@ export function LettersField() {
 
 A control may stand deep in its field, in an [`InputGroup`](../InputGroup/README.md) too. A button there that changes the field, such as Clear, is a `FormButton`.
 
+What has come of the submit, a refusal of the whole form or a success, stands in a `FormResult` under the buttons:
+
+```tsx
+import { type SubmitEvent, useState } from 'react'
+import { Button } from '@b6x/react/components/Button'
+import { Form, FormButton, FormControl, FormField, FormLabel, FormResult } from '@b6x/react/components/Form'
+import { TextInput } from '@b6x/react/components/TextInput'
+import { useTextState } from '@b6x/react/hooks'
+
+interface PlantFormProps {
+  onSave(name: string): Promise<void>
+}
+
+export function PlantForm({ onSave }: PlantFormProps) {
+  const [name, , nameProps] = useTextState('')
+  const [saving, setSaving] = useState(false)
+  const [result, setResult] = useState('')
+  const onSubmit = async (event: SubmitEvent) => {
+    event.preventDefault()
+    setSaving(true)
+
+    try {
+      await onSave(name)
+      setResult('Saved')
+    } catch {
+      setResult('It could not be saved. Try again')
+    }
+
+    setSaving(false)
+  }
+
+  return (
+    <Form
+      busy={saving}
+      onSubmit={onSubmit}
+    >
+      <FormField>
+        <FormLabel>Name</FormLabel>
+        <FormControl
+          {...nameProps}
+          as={TextInput}
+        />
+      </FormField>
+      <FormButton
+        as={Button}
+        type='submit'
+      >
+        Save
+      </FormButton>
+      <FormResult>{result}</FormResult>
+    </Form>
+  )
+}
+```
+
+The words of the submit before go by themselves while the next one is on its way.
+
 ## Props
 
 ### Form
@@ -162,9 +219,9 @@ All other props are those of the component in `as` and go to it, `className` and
 
 All other props are those of the component in `as` and go to it.
 
-### FormLabel, FormHint and FormMessage
+### FormLabel, FormHint, FormMessage and FormResult
 
-They have no props of their own. A `FormLabel` takes those of a `<label>`, but for `htmlFor`, and a `FormHint` and a `FormMessage` those of a `<div>`, but for `id`: the field gives them.
+They have no props of their own. A `FormLabel` takes those of a `<label>`, but for `htmlFor`, and a `FormHint` and a `FormMessage` those of a `<div>`, but for `id`: the field gives them. A `FormResult` takes all those of a `<div>`.
 
 ## How the parts are joined
 
@@ -177,6 +234,15 @@ They have no props of their own. A `FormLabel` takes those of a `<label>`, but f
 
 - Render the `FormMessage` without a message too: it is announced as it comes when its place is in the page before it. Empty, it takes no room.
 - Say `invalid={false}` while nothing is wrong. Left to itself, Chrome tells a screen reader that an empty `required` select, checkbox or radio is invalid before anyone has touched it.
+
+## Result
+
+- It is announced as it comes, and brought into view: the buttons may stand low in the window, or at the end of a dialog that scrolls. Focus stays on the button, which is the retry. `scroll-margin` keeps the result off what sticks to the edge, and `scroll-behavior` of what scrolls says how smooth it goes.
+- Where the on-screen keyboard still covers it, as it does the end of a tall dialog on an iPhone, the keyboard goes down. Focus stays in the field, and a press on it brings the keyboard back.
+- While the form is `busy` it shows nothing: what it says is of the submit before. When the next one comes to the same, the same words are announced again. With no `busy` between the two they are not, so what a check in the page refuses is for the `FormMessage` of its field.
+- Render it without words too, as a `FormMessage`. It waits until a screen reader has read what it is reading, and with `aria-live='assertive'` breaks into it.
+- It stands in its `Form`. Where the buttons are in the foot of a dialog and the result is at the end of its body, the `Form` goes round both.
+- What is saved with no press is told by a [`Status`](../Status/README.md), as nothing should scroll then.
 
 ## Busy
 
