@@ -154,13 +154,13 @@ importers:
     devDependencies:
       '@nanoviews/storybook':
         specifier: ^2.0.0
-        version: 2.0.0(nanoviews@2.1.1)(storybook@11.0.7(@types/react@19.3.4)(react@19.3.1))
+        version: 2.0.0(nanoviews@2.1.2)(storybook@11.0.7(@types/react@19.3.4)(react@19.3.1))
       '@nanoviews/storybook-vite':
         specifier: ^2.0.0
-        version: 2.0.0(nanoviews@2.1.1)(storybook@11.0.7(@types/react@19.3.4)(react@19.3.1))(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0))
+        version: 2.0.0(nanoviews@2.1.2)(storybook@11.0.7(@types/react@19.3.4)(react@19.3.1))(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0))
       '@nanoviews/testing-library':
         specifier: ^2.0.0
-        version: 2.0.0(@testing-library/dom@10.4.2)(nanoviews@2.1.1)(vitest@5.1.2)
+        version: 2.0.0(@testing-library/dom@10.4.2)(nanoviews@2.1.2)(vitest@5.1.2)
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -180,8 +180,8 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
       nanoviews:
-        specifier: ^2.1.1
-        version: 2.1.1
+        specifier: ^2.1.2
+        version: 2.1.2
       playwright:
         specifier: 'catalog:'
         version: 1.66.1
@@ -2397,8 +2397,8 @@ packages:
     engines: {node: '>=6'}
     hasBin: true
 
-  kida@6.2.2:
-    resolution: {integrity: sha512-nAzDj662szW+Z00wZNEB0aUJjYE7wNYj2XelR/3PZOUepo3x3QZC7jJO/pGZ+q6AuNcboTYcpVQXCnWGJWvt+Q==}
+  kida@6.4.0:
+    resolution: {integrity: sha512-pkXgAnyGRKSUg7T5GrfVrafNOCPUqV7poDiFPy1UVcwfznpXwU9qZO7xQSjMX1GfjpGLCyiVoLklAnOttCr5ew==}
     engines: {node: '>=24'}
 
   lightningcss-android-arm64@1.33.0:
@@ -2552,8 +2552,8 @@ packages:
   nanospinner@1.2.2:
     resolution: {integrity: sha512-Zt/AmG6qRU3e+WnzGGLuMCEAO/dAu45stNbHY223tUxldaDAeE+FxSPsd9Q+j+paejmm0ZbrNVs5Sraqy3dRxA==}
 
-  nanoviews@2.1.1:
-    resolution: {integrity: sha512-zSOXq2OWWCI6iH/O30pcFBpJ9JAw9upuU8Q7bTo+n7o00QaKhve/+e6hIZaIkhZX18xJhxLBf4NtiFfsFarGRA==}
+  nanoviews@2.1.2:
+    resolution: {integrity: sha512-ynlngCPkmvEFa3MkWNhUsfIKlwWLs6X3ySaWCtktjZQSWD6WOLlG/kMGhGDiigv6MEOgeXx8zpAw7dxE+wJRDQ==}
     engines: {node: '>=24'}
 
   napi-windows-process-start-time@0.1.0:
@@ -3533,24 +3533,24 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@nanoviews/storybook-vite@2.0.0(nanoviews@2.1.1)(storybook@11.0.7(@types/react@19.3.4)(react@19.3.1))(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0))':
+  '@nanoviews/storybook-vite@2.0.0(nanoviews@2.1.2)(storybook@11.0.7(@types/react@19.3.4)(react@19.3.1))(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0))':
     dependencies:
-      '@nanoviews/storybook': 2.0.0(nanoviews@2.1.1)(storybook@11.0.7(@types/react@19.3.4)(react@19.3.1))
+      '@nanoviews/storybook': 2.0.0(nanoviews@2.1.2)(storybook@11.0.7(@types/react@19.3.4)(react@19.3.1))
       '@storybook/builder-vite': 11.0.7(storybook@11.0.7(@types/react@19.3.4)(react@19.3.1))(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0))
       storybook: 11.0.7(@types/react@19.3.4)(react@19.3.1)
       vite: 8.4.4(esbuild@0.28.2)(jiti@2.7.0)
     transitivePeerDependencies:
       - nanoviews
 
-  '@nanoviews/storybook@2.0.0(nanoviews@2.1.1)(storybook@11.0.7(@types/react@19.3.4)(react@19.3.1))':
+  '@nanoviews/storybook@2.0.0(nanoviews@2.1.2)(storybook@11.0.7(@types/react@19.3.4)(react@19.3.1))':
     dependencies:
-      nanoviews: 2.1.1
+      nanoviews: 2.1.2
       storybook: 11.0.7(@types/react@19.3.4)(react@19.3.1)
 
-  '@nanoviews/testing-library@2.0.0(@testing-library/dom@10.4.2)(nanoviews@2.1.1)(vitest@5.1.2)':
+  '@nanoviews/testing-library@2.0.0(@testing-library/dom@10.4.2)(nanoviews@2.1.2)(vitest@5.1.2)':
     dependencies:
       '@testing-library/dom': 10.4.2
-      nanoviews: 2.1.1
+      nanoviews: 2.1.2
     optionalDependencies:
       vitest: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0))
 
@@ -5007,7 +5007,7 @@ snapshots:
 
   json5@2.2.3: {}
 
-  kida@6.2.2:
+  kida@6.4.0:
     dependencies:
       agera: 6.0.0
 
@@ -5116,10 +5116,10 @@ snapshots:
     dependencies:
       picocolors: 1.1.1
 
-  nanoviews@2.1.1:
+  nanoviews@2.1.2:
     dependencies:
       csstype: 3.2.4
-      kida: 6.2.2
+      kida: 6.4.0
 
   napi-windows-process-start-time@0.1.0:
     optional: true
