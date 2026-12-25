@@ -181,7 +181,7 @@ They have no props of their own. A `FormLabel` takes those of a `<label>`, but f
 ## Busy
 
 - Only `FormControl` and `FormButton` are busy with the form. A button that stays live, such as Cancel, is a plain [`Button`](../Button/README.md).
-- `busy` alone is not heard everywhere, so say what the form waits for in a [`Status`](../Status/README.md), as in the example.
+- `busy` alone is not heard everywhere, so say what the form waits for in a [`Status`](../Status/README.md), as in the example. Hidden, it asks for `position: relative` on a form that stands in a scroller, such as the body of a dialog: see [`VisuallyHidden`](../VisuallyHidden/README.md#notes).
 - While the form is busy a `FormLabel` refuses a press: on an iPhone it would open the list of a busy select.
 
 ## Rendered on a server

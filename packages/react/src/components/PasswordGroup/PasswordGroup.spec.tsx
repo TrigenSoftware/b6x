@@ -285,6 +285,30 @@ describe('react', () => {
         expect(inputRef).toHaveBeenCalledWith(control)
       })
 
+      it('should not stretch the page around a scroller that it stands in', () => {
+        // Off the edge of the page: what stands past that is not scrolled to
+        render(
+          <div
+            style={{
+              marginInline: 8,
+              blockSize: 100,
+              overflow: 'auto'
+            }}
+          >
+            <div
+              style={{
+                blockSize: 3000
+              }}
+            />
+            {renderPassword()}
+          </div>
+        )
+
+        const { scrollHeight, clientHeight } = document.documentElement
+
+        expect(scrollHeight).toBe(clientHeight)
+      })
+
       it('should point the toggle at the input without an id', () => {
         render(renderPassword())
 

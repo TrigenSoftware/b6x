@@ -14,6 +14,7 @@ import { LIVE_REGION_DELAY } from '@b6x/common'
 import { signal } from 'nanoviews/store'
 import {
   button,
+  div,
   form,
   fragment
 } from 'nanoviews'
@@ -281,6 +282,30 @@ describe('nanoviews', () => {
         expect(control).toHaveAttribute('name', 'password')
         expect(control).toHaveAttribute('autocomplete', 'current-password')
         expect(inputRef).toHaveBeenCalledWith(control)
+      })
+
+      it('should not stretch the page around a scroller that it stands in', () => {
+        // Off the edge of the page: what stands past that is not scrolled to
+        render(
+          div({
+            style: {
+              marginInline: '8px',
+              blockSize: '100px',
+              overflow: 'auto'
+            }
+          })(
+            div({
+              style: {
+                blockSize: '3000px'
+              }
+            }),
+            renderPassword()
+          )
+        )
+
+        const { scrollHeight, clientHeight } = document.documentElement
+
+        expect(scrollHeight).toBe(clientHeight)
       })
 
       it('should point the toggle at the input without an id', () => {

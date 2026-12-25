@@ -73,6 +73,7 @@ export interface PasswordGroupProps extends Omit<InputGroupProps, 'end' | keyof 
  */
 export function PasswordGroup({
   ref,
+  className,
   id,
   busy,
   disabled,
@@ -111,6 +112,7 @@ export function PasswordGroup({
       }}
     >
       <InputGroup
+        className={clsx(styles.root, className)}
         {...props}
         ref={rootRef}
         end={toggle}

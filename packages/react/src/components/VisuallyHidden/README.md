@@ -53,5 +53,6 @@ It brings all that it needs: the words take no room and move nothing around them
 ## Notes
 
 - A message that is heard and not seen is one element of the two, with a `Status` in `as`: `<VisuallyHidden as={Status}>`.
+- The words stand out of the flow. In a scroller give what they stand in `position: relative`, or the page or the dialog around grows to reach them.
 - A control with an icon alone needs no hidden words: `aria-label` names it.
 - Do not hide in it what takes focus: a person who sees the page would lose sight of it. A link that shows itself in focus is a [`SkipLink`](../SkipLink/README.md).

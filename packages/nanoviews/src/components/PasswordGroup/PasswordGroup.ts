@@ -78,6 +78,7 @@ export interface PasswordGroupProps extends Omit<InputGroupProps, 'end' | 'id' |
  * the input itself.
  */
 export const PasswordGroup = /* @__PURE__ */ component$(({
+  class: className,
   ref,
   id,
   busy,
@@ -113,6 +114,7 @@ export const PasswordGroup = /* @__PURE__ */ component$(({
       })
     )(
       InputGroup({
+        class: [styles.root, className],
         ...props,
         ref: [
           (target) => {
