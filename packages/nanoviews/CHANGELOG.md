@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.1.1](https://github.com/TrigenSoftware/b6x/compare/v1.1.0...v1.1.1) (2026-12-25)
+
+### Bug Fixes
+
+* let the presses of a script through `guardSecondPress` ([c576675](https://github.com/TrigenSoftware/b6x/commit/c576675703b26a238da69ae09d7d5aaf84117dd4))
+
 ## [1.1.0](https://github.com/TrigenSoftware/b6x/compare/v1.0.0...v1.1.0) (2026-12-25)
 
 ### Features
