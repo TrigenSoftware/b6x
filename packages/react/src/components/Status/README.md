@@ -52,6 +52,7 @@ It brings none: it is an empty `<span>` until there is a message in it.
 ## Notes
 
 - It is in the page before its message: a message that comes together with it is heard too. Do not put the `Status` itself under a condition, only what is in it.
+- The message shows and goes at once. What should not flash in a wait that is over in a moment, such as a spinner beside the words, comes in by an `animation` with a delay, in the application's stylesheet.
 - `busy` alone is not heard everywhere: on macOS, iOS and Android a change in the state of the control in focus reaches no screen reader. So a page that waits says it in a `Status`.
 - A screen reader reads it once it has finished with what it is reading. What cannot wait, such as a failure, is an element with `role='alert'`.
 - A message over the page that leaves by itself is a [`Toaster`](../Toaster/README.md).

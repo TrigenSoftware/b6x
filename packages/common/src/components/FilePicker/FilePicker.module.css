@@ -6,13 +6,23 @@
   justify-content: center;
 }
 
-/* Over the words, unseen: it takes the press, the focus and what is dropped */
-:where(.root > input) {
+/**
+ * Over the words, unseen: it takes the press, the focus and what is dropped. Out of `:where()`, with the weight
+ * of two classes, as it holds whatever the application writes for its fields: nobody would see it off its
+ * place. Its least size is that of the whole too, which wins over a greatest one
+ */
+
+.root > [type=file] {
   position: absolute;
   inset: 0;
   opacity: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
   block-size: 100%;
+  min-block-size: 100%;
   inline-size: 100%;
+  min-inline-size: 100%;
 }
 
 /* Its focus is seen round the whole, by the ring of the browser */

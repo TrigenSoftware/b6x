@@ -1,6 +1,6 @@
 import {
-  isFocusLost,
-  tryFocus
+  tryFocus,
+  watchLostFocus
 } from '../../focus.ts'
 
 const PERCENT = 100
@@ -40,29 +40,9 @@ export function watchEnd(end: HTMLElement, onNear: () => void, ahead = 0.5) {
  * handed on too.
  */
 export function watchFocus(end: HTMLElement) {
-  let focused: Element | undefined
   let row: HTMLElement
-  let options: FocusOptions
-  const handOn = () => {
-    if (isFocusLost(focused)) {
-      // To no field: under a finger it would raise the on-screen keyboard
-      const controls = [row, ...row.querySelectorAll<HTMLElement>('a, button')]
 
-      focused = undefined
-
-      if (!controls.findLast(control => tryFocus(control, options))) {
-        row.tabIndex = -1
-        row.focus(options)
-      }
-    }
-  }
-  const observer = new MutationObserver(handOn)
-
-  observer.observe(end, {
-    childList: true,
-    subtree: true
-  })
-  end.addEventListener('focusin', ({ target }) => {
+  return watchLostFocus(end, () => {
     let list: Element = end
 
     while (list.parentElement && !list.previousElementSibling) {
@@ -70,18 +50,15 @@ export function watchFocus(end: HTMLElement) {
     }
 
     list = list.previousElementSibling ?? list
-    focused = target as Element
     // Now, as by the time focus is lost new rows may have come. A list with none yet is the place itself
     row = (list.lastElementChild ?? list) as HTMLElement
-    // The page follows the keyboard, and a pointer keeps the place of the reader
-    options = {
-      preventScroll: !focused.matches(':focus-visible')
+  }, (options) => {
+    // To no field: under a finger it would raise the on-screen keyboard
+    const controls = [row, ...row.querySelectorAll<HTMLElement>('a, button')]
+
+    if (!controls.findLast(control => tryFocus(control, options))) {
+      row.tabIndex = -1
+      row.focus(options)
     }
   })
-
-  return () => {
-    observer.disconnect()
-    // Once the end has gone
-    queueMicrotask(handOn)
-  }
 }

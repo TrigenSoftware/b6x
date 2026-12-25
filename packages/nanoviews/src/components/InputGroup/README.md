@@ -91,5 +91,6 @@ A press goes through an icon or a unit to the control. A button, a link or a fie
 ## Notes
 
 - A button that goes away with what it acts on, such as Clear here, gives focus to the control first. Otherwise focus would go with it.
+- Over a [`TextArea`](../TextArea/README.md) `start` and `end` stand in the middle of its height too. With `align-self: start` and a `block-size` as tall as a field of one line they keep to its first.
 - The keyboard goes from the control to the button in `end` by Tab.
 - In a [form](../Form/README.md) the control in the group is a `FormControl`, and a button that changes it a `FormButton`. The button of a password is ready made: a [`PasswordGroup`](../PasswordGroup/README.md).

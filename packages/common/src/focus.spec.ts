@@ -1,23 +1,128 @@
 import {
   afterEach,
+  beforeEach,
   describe,
   expect,
-  it
+  it,
+  vi
 } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import {
   append,
+  drawPage,
   get
 } from './page.mock.ts'
 import {
   focusWithoutKeyboard,
-  isKeyTaken
+  isKeyTaken,
+  watchLostFocus
 } from './focus.ts'
 
 describe('common', () => {
   describe('focus', () => {
     afterEach(() => {
       document.body.replaceChildren()
+    })
+
+    describe('watchLostFocus', () => {
+      const onFocus = vi.fn()
+      const onLost = vi.fn()
+      let stop: () => void
+
+      beforeEach(() => {
+        vi.clearAllMocks()
+        append(`
+          <a id="home" href="#home">Home</a>
+          <div id="area"><button id="undo">Undo</button></div>
+        `)
+        stop = watchLostFocus(get('area'), onFocus, onLost)
+        get('undo').focus()
+      })
+
+      afterEach(() => stop())
+
+      it('should hear of focus as it comes', () => {
+        expect(onFocus).toHaveBeenCalledExactlyOnceWith(get('undo'))
+      })
+
+      it('should hear when what has it goes from the page', async () => {
+        get('undo').remove()
+        await drawPage()
+
+        expect(onLost).toHaveBeenCalledOnce()
+      })
+
+      it('should hear when it goes and the browser does not say so, as Safari and Firefox do not', async () => {
+        get('undo').addEventListener('focusout', event => event.stopPropagation())
+        get('undo').remove()
+        await drawPage()
+
+        expect(onLost).toHaveBeenCalledOnce()
+      })
+
+      it('should hear when what has it is disabled', async () => {
+        get<HTMLButtonElement>('undo').disabled = true
+        await drawPage()
+
+        expect(onLost).toHaveBeenCalledOnce()
+      })
+
+      it('should hear when the browser takes it at once, as Chrome does before 143', async () => {
+        get<HTMLButtonElement>('undo').disabled = true
+        get('undo').blur()
+        await drawPage()
+
+        expect(onLost).toHaveBeenCalledOnce()
+      })
+
+      it('should hear when what has it is hidden by a style', async () => {
+        get('area').style.display = 'none'
+        await vi.waitFor(() => expect(onLost).toHaveBeenCalledOnce())
+      })
+
+      it('should hear of focus that goes with the area, once it is stopped', async () => {
+        stop()
+        get('area').remove()
+        await drawPage()
+
+        expect(onLost).toHaveBeenCalledOnce()
+      })
+
+      it('should stop', () => {
+        stop()
+        get('home').focus()
+        get('undo').focus()
+
+        expect(onFocus).toHaveBeenCalledOnce()
+      })
+
+      it('should not hear when a person has left it to nobody before', async () => {
+        get('undo').blur()
+        await drawPage()
+        get('undo').remove()
+        await drawPage()
+
+        expect(onLost).not.toHaveBeenCalled()
+      })
+
+      it('should not hear when the application has moved it, now or later', async () => {
+        get('undo').remove()
+        get('home').focus()
+        await drawPage()
+        get('home').blur()
+        get('area').textContent = 'Nothing to undo'
+        await drawPage()
+
+        expect(onLost).not.toHaveBeenCalled()
+      })
+
+      it('should not hear of anything else in the area that goes', async () => {
+        get('area').insertAdjacentHTML('beforeend', '<button id="redo">Redo</button>')
+        get('redo').remove()
+        await drawPage()
+
+        expect(onLost).not.toHaveBeenCalled()
+      })
     })
 
     describe('focusWithoutKeyboard', () => {

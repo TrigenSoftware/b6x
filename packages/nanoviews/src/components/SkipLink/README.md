@@ -65,4 +65,5 @@ It brings its way out of sight and back: in focus it comes over what is there an
 ## Notes
 
 - The place it leads to has `tabIndex: -1`, so that it takes focus. A press moves focus there and brings the place to the top of the window.
+- A header pinned to the top of the window would cover the place. A `scroll-margin-block-start` of the place, as tall as the header, keeps it clear.
 - The address stays as it is, so Back leads to the page before, and not to the top of this one. A place with no `tabIndex` is left to the browser, and has its address.

@@ -6,11 +6,13 @@
 }
 
 /**
- * Over the words, unseen: it takes the press, the focus and the keys. An iPhone zooms the page to a field
- * of a smaller font
+ * Over the words, unseen: it takes the press, the focus and the keys. Out of `:where()`, with the weight of two
+ * classes, as it holds whatever the application writes for its fields: nobody would see it off its place. Its
+ * least size is that of the whole too, which wins over a greatest one. An iPhone zooms the page to a field of
+ * a smaller font
  */
 
-:where(.root > input) {
+.root > [type=date] {
   position: absolute;
   inset: 0;
   appearance: none;
@@ -19,7 +21,9 @@
   border: 0;
   padding: 0;
   block-size: 100%;
+  min-block-size: 100%;
   inline-size: 100%;
+  min-inline-size: 100%;
   font-size: 16px;
 }
 
@@ -41,8 +45,8 @@
  * With none left both pass the field over on the way back
  */
 
-:where(.root > input)::-webkit-datetime-edit-month-field,
-:where(.root > input)::-webkit-datetime-edit-year-field,
-:where(.root > input)::-webkit-calendar-picker-indicator {
+.root > [type=date]::-webkit-datetime-edit-month-field,
+.root > [type=date]::-webkit-datetime-edit-year-field,
+.root > [type=date]::-webkit-calendar-picker-indicator {
   display: none;
 }

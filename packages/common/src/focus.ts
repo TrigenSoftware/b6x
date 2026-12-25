@@ -58,14 +58,83 @@ export function tryFocus(element: HTMLElement, options?: FocusOptions) {
 }
 
 /**
- * Whether focus has gone with the element that had it, such as a button that its own press takes out of the
- * page: the browser leaves it to nobody then.
+ * Whether a control can be used: it is in the page, seen and not disabled.
+ * @param control - The control.
+ * @returns Whether it is.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function isUsable(control: Element) {
+  return !control.matches(':disabled') && control.checkVisibility({
+    visibilityProperty: true
+  })
+}
+
+/**
+ * Whether focus has gone with the element that had it, such as a button that its own press disables or takes
+ * out of the page: the browser leaves it to nobody then.
  * @param focused - What has had focus last.
  * @returns Whether it has.
  */
 /* @__NO_SIDE_EFFECTS__ */
-export function isFocusLost(focused: Node | undefined) {
-  return document.activeElement === document.body && focused && !focused.isConnected
+export function isFocusLost(focused: Element | undefined) {
+  return document.activeElement === document.body && focused && !isUsable(focused)
+}
+
+/**
+ * Hear when focus goes with the element that has it, to hand it on. Focus that a person takes from there, by a
+ * press on nothing too, is not lost.
+ * @param area - What the element is in.
+ * @param onFocus - Called with each element there as it takes focus.
+ * @param onLost - Called with the options of `focus()` for what gets it next: the page follows the keyboard,
+ * and a pointer keeps the place of the reader.
+ * @returns A function that stops it. As the area goes from the page, focus that goes with it is heard of too.
+ */
+export function watchLostFocus(
+  area: HTMLElement,
+  onFocus: (focused: HTMLElement) => void,
+  onLost: (options: FocusOptions) => void
+) {
+  const controller = new AbortController()
+  const { signal } = controller
+  let focused: HTMLElement | undefined
+  let options: FocusOptions
+  const check = () => {
+    if (document.activeElement !== focused) {
+      const isLost = isFocusLost(focused)
+
+      focused = undefined
+
+      if (isLost) {
+        onLost(options)
+      }
+    }
+  }
+  // Safari and Firefox tell of no `focusout` as an element goes from the page
+  const observer = new MutationObserver(check)
+
+  observer.observe(area, {
+    childList: true,
+    subtree: true
+  })
+  area.addEventListener('focusin', ({ target }) => {
+    focused = target as HTMLElement
+    options = {
+      preventScroll: !focused.matches(':focus-visible')
+    }
+    onFocus(focused)
+  }, {
+    signal
+  })
+  // Once the element has gone: Chrome tells of it before
+  area.addEventListener('focusout', () => queueMicrotask(check), {
+    signal
+  })
+
+  return () => {
+    controller.abort()
+    observer.disconnect()
+    queueMicrotask(check)
+  }
 }
 
 /**
@@ -73,7 +142,7 @@ export function isFocusLost(focused: Node | undefined) {
  * comes up as a person presses the field. One that has focus already is left as it is.
  * @param field - The field.
  */
-export function focusWithoutKeyboard(field: HTMLInputElement) {
+export function focusWithoutKeyboard(field: HTMLInputElement | HTMLTextAreaElement) {
   const { inputMode } = field
 
   if (document.activeElement !== field) {

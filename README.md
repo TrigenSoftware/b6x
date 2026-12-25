@@ -82,7 +82,7 @@ For React there are also [hooks](packages/react/src/hooks/README.md) that hold t
 
 ## Styles
 
-The packages ship their [CSS Modules](https://github.com/css-modules/css-modules) as they are written, and each component imports its own. The bundler of the application processes them together with the application's styles, so only the styles of the components in use get into the bundle. The selectors weigh less than a class, so any class of the application overrides them. The controls keep the native look of the browser until the application draws its own, `appearance: none` included.
+The packages ship their [CSS Modules](https://github.com/css-modules/css-modules) as they are written, and each component imports its own. The bundler of the application processes them together with the application's styles, so only the styles of the components in use get into the bundle. The selectors weigh less than a class, so any class of the application overrides them, but for those that keep something unseen, such as a closed dialog. The controls keep the native look of the browser until the application draws its own, `appearance: none` included.
 
 An inner element has its name in the `data-part` attribute to style it by, such as the `start` of a `Button`:
 
@@ -92,12 +92,13 @@ An inner element has its name in the `data-part` attribute to style it by, such 
 }
 ```
 
-The bundler must support CSS Modules, as Vite does out of the box. Node.js cannot import CSS, so for server rendering with Vite keep the packages out of the externals:
+The bundler must support CSS Modules, as Vite does out of the box. Node.js cannot import CSS, so for server rendering with Vite, and for tests in Vitest without a browser, keep the packages out of the externals:
 
 ```js
 export default defineConfig({
   ssr: {
-    noExternal: [/^@b6x\//]
+    // With no `^`: Vitest looks for it in the path of a file
+    noExternal: [/@b6x\//]
   }
 })
 ```

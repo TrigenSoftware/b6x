@@ -10,7 +10,10 @@ import {
   screen
 } from '@nanoviews/testing-library'
 import { signal } from 'nanoviews/store'
-import { span } from 'nanoviews'
+import {
+  div,
+  span
+} from 'nanoviews'
 import {
   Form,
   FormControl,
@@ -44,6 +47,26 @@ describe('nanoviews', () => {
         expect(getPhoto()).toHaveAttribute('type', 'file')
         expect([left, width, height]).toEqual([words.left, words.width, words.height])
         expect(document.elementFromPoint(left + width / 2, words.top + height / 2)).toBe(getPhoto())
+      })
+
+      it('should lie over its words whatever the application writes for the fields of its blocks', () => {
+        const style = document.createElement('style')
+
+        style.textContent = '.card input { position: relative; opacity: 1; margin: 8px; border: 1px solid; padding: 8px; block-size: 20px; max-inline-size: 20px; min-block-size: 80px }'
+        document.head.append(style)
+        render(div({
+          class: 'card'
+        })(
+          Photo()
+        ))
+
+        const { left, top, width, height } = getPhoto().getBoundingClientRect()
+        const whole = screen.getByText('Choose a photo').parentElement!.getBoundingClientRect()
+
+        expect([left, top, width, height]).toEqual([whole.left, whole.top, whole.width, whole.height])
+        expect(getComputedStyle(getPhoto()).opacity).toBe('0')
+
+        style.remove()
       })
 
       it('should give the class to the whole, and the rest to the field', () => {

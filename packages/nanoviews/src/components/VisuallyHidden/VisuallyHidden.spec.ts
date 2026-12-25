@@ -9,7 +9,9 @@ import {
 } from '@nanoviews/testing-library'
 import {
   a,
+  div,
   fragment,
+  h2,
   input,
   label
 } from 'nanoviews'
@@ -86,18 +88,34 @@ describe('nanoviews', () => {
         })).toBeVisible()
       })
 
-      it('should give way to a class of the application loaded before it', () => {
+      it('should hold whatever the application writes for what is in its blocks', () => {
         const style = document.createElement('style')
 
-        style.textContent = '.custom { position: fixed }'
-        document.head.prepend(style)
-        render(VisuallyHidden({
-          class: 'custom'
-        })('basil'))
+        style.textContent = '.card h2, .card span { position: relative; text-wrap: balance; font-size: 20px }'
+        document.head.append(style)
+        render(div({
+          class: 'card'
+        })(
+          VisuallyHidden({
+            as: h2
+          })('Basil'),
+          a({
+            href: '#next'
+          })(
+            'Next',
+            VisuallyHidden({
+              inline: true
+            })(', 2 plants')
+          )
+        ))
 
-        expect(getComputedStyle(screen.getByText('basil'))).toMatchObject({
-          position: 'fixed',
-          clipPath: 'inset(50%)'
+        expect(getComputedStyle(screen.getByText('Basil'))).toMatchObject({
+          position: 'absolute',
+          whiteSpace: 'nowrap'
+        })
+        expect(getComputedStyle(screen.getByText(', 2 plants'))).toMatchObject({
+          fontSize: '0px',
+          whiteSpace: 'nowrap'
         })
 
         style.remove()

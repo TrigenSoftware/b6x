@@ -67,6 +67,26 @@ describe('react', () => {
         expect(document.elementFromPoint(left + width / 2, words.top + height / 2)).toBe(getDay())
       })
 
+      it('should lie over its words whatever the application writes for the fields of its blocks', () => {
+        const style = document.createElement('style')
+
+        style.textContent = '.card input { position: relative; opacity: 1; margin: 8px; border: 1px solid; padding: 8px; block-size: 20px; max-inline-size: 20px; min-block-size: 80px }'
+        document.head.append(style)
+        render(
+          <div className='card'>
+            <Day/>
+          </div>
+        )
+
+        const { left, top, width, height } = getDay().getBoundingClientRect()
+        const whole = screen.getByText('Today').parentElement!.getBoundingClientRect()
+
+        expect([left, top, width, height]).toEqual([whole.left, whole.top, whole.width, whole.height])
+        expect(getComputedStyle(getDay()).opacity).toBe('0')
+
+        style.remove()
+      })
+
       it('should take no type, as it is for a day alone', () => {
         expectTypeOf<DatePickerProps>().not.toHaveProperty('type')
       })

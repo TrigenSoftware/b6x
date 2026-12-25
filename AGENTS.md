@@ -65,7 +65,7 @@ An import names what it takes: no entry gathers the components.
 ## Styles
 
 - The CSS Module of a component lives in `packages/common/src/components/<Name>/<Name>.module.css`, and both frameworks import it from there.
-- Every selector stands in `:where()`, at no specificity, so a class of the application wins whichever stylesheet loads last. Only what must hold whatever the application writes stands outside it: a closed dialog or popover is hidden, with no transition that would bring it back, and the page under an open dialog does not scroll.
+- Every selector stands in `:where()`, at no specificity, so a class of the application wins whichever stylesheet loads last. Only what must hold whatever the application writes stands outside it: `VisuallyHidden` hides, the unseen field of a `Picker` lies over all of it, a closed dialog or popover is hidden, with no transition that would bring it back, and the page under an open dialog does not scroll.
 - A stylesheet names nothing that stands on its component: a button knows of no menu. What a component says otherwise than the one it stands on is in its own stylesheet, under `html`: `html :where(.item)` weighs as much as an element, so it wins over the button whichever stylesheet loads last, and loses to a class of the application.
 - No tokens and no custom properties for the look: there is nothing to theme.
 - What the application has to write in its stylesheet works with both CSS transformers of Vite, PostCSS and Lightning CSS. Lightning CSS cannot import a class from another file, so the application never selects a class of the base.

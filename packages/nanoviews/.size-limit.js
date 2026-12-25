@@ -138,7 +138,7 @@ export default [
     name: 'Menu',
     path: 'dist/components/Menu/index.js',
     import: '*',
-    limit: '2.2 kB',
+    limit: '2.25 kB',
     modifyRolldownConfig
   },
   {
@@ -180,7 +180,7 @@ export default [
     name: 'InfiniteScroll',
     path: 'dist/components/InfiniteScroll/index.js',
     import: '*',
-    limit: '700 B',
+    limit: '800 B',
     modifyRolldownConfig
   },
   {

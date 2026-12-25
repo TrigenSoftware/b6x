@@ -80,18 +80,28 @@ describe('react', () => {
         })).toBeVisible()
       })
 
-      it('should give way to a class of the application loaded before it', () => {
+      it('should hold whatever the application writes for what is in its blocks', () => {
         const style = document.createElement('style')
 
-        style.textContent = '.custom { position: fixed }'
-        document.head.prepend(style)
+        style.textContent = '.card h2, .card span { position: relative; text-wrap: balance; font-size: 20px }'
+        document.head.append(style)
         render(
-          <VisuallyHidden className='custom'>basil</VisuallyHidden>
+          <div className='card'>
+            <VisuallyHidden as='h2'>Basil</VisuallyHidden>
+            <a href='#next'>
+              Next
+              <VisuallyHidden inline>, 2 plants</VisuallyHidden>
+            </a>
+          </div>
         )
 
-        expect(getComputedStyle(screen.getByText('basil'))).toMatchObject({
-          position: 'fixed',
-          clipPath: 'inset(50%)'
+        expect(getComputedStyle(screen.getByText('Basil'))).toMatchObject({
+          position: 'absolute',
+          whiteSpace: 'nowrap'
+        })
+        expect(getComputedStyle(screen.getByText(', 2 plants'))).toMatchObject({
+          fontSize: '0px',
+          whiteSpace: 'nowrap'
         })
 
         style.remove()

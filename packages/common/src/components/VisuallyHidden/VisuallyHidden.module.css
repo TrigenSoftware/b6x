@@ -1,11 +1,17 @@
-/* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
-:where(.root) {
+/**
+ * Out of `:where()`, as it holds whatever the application writes: there is nothing in it to draw. With two
+ * classes, or a rule for what stands in a block of the application, such as `.card h2`, would take it off.
+ * On one line, as words that wrap in a box of 1px are read as one
+ */
+
+.root:not(.inline),
+.root.inline {
   clip-path: inset(50%);
   white-space: nowrap;
 }
 
 /* Out of the flow and clipped to nothing: it moves nothing around it */
-:where(.root:not(.inline)) {
+.root:not(.inline) {
   position: absolute;
   margin: -1px;
   border: 0;
@@ -16,7 +22,7 @@
 }
 
 /* Text of no size that stays in the line, and adds no height to it */
-:where(.inline) {
+.root.inline {
   line-height: 0;
   font-size: 0;
 }
