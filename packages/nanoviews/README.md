@@ -95,7 +95,7 @@ guardSecondPress()
 
 - Where what was pressed still stands, every press counts, however quick: a box ticked and unticked, a word selected, two buttons side by side.
 - A button that its own press makes anew is another one, so it takes no second press for half a second.
-- A press of the keyboard is never refused.
+- A press of the keyboard is never refused, nor is one that a script makes, as Testing Library does in a test.
 - It returns what stops it, so it fits an effect of the root component too: `effect$(guardSecondPress)`.
 
 ## Styles

@@ -305,6 +305,22 @@ describe('common', () => {
         expect(onPress).toHaveBeenCalledOnce()
       })
 
+      it('should let the presses of a script through, which have no place of their own', () => {
+        drawPile()
+
+        for (const id of ['over', 'under']) {
+          for (const type of ['mousedown', 'click']) {
+            get(id).dispatchEvent(new MouseEvent(type, {
+              bubbles: true,
+              cancelable: true,
+              detail: 1
+            }))
+          }
+        }
+
+        expect(onPress).toHaveBeenCalledTimes(2)
+      })
+
       it('should stop', async () => {
         drawPile()
         stop()

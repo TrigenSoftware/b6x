@@ -83,7 +83,7 @@ function getPressed(element: Element | null) {
  * Refuse the second press of a double one where the first has brought something else under the pointer: a
  * dialog that closed, a page that changed, a row that went. It was meant for what stood there, so it presses
  * nothing, gives focus to nothing and zooms nothing. One on what still stands there counts, and so does a
- * press of the keyboard. For the whole application, called once as it starts.
+ * press of the keyboard or of a script. For the whole application, called once as it starts.
  * @returns A function that stops it.
  */
 export function guardSecondPress() {
@@ -94,6 +94,11 @@ export function guardSecondPress() {
   let time: number
   let refused: boolean
   const onPress = (event: MouseEvent) => {
+    // A script presses nothing by mistake, and a test may tell no place: all its presses are at one point
+    if (!event.isTrusted) {
+      return
+    }
+
     const {
       type,
       detail,
@@ -116,7 +121,7 @@ export function guardSecondPress() {
       }
     }
 
-    // A press of the keyboard counts none, and neither does one of a script
+    // A press of the keyboard counts none
     if (refused && detail) {
       refuseEvent(event)
     }
