@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.1.0](https://github.com/TrigenSoftware/b6x/compare/v1.0.0...v1.1.0) (2026-12-25)
+
+### Features
+
+* add `FormResult`, which says what has come of a submit ([4727779](https://github.com/TrigenSoftware/b6x/commit/47277791c22c6bde30cbcbcb924c8125e0e6bb60)), closes [#8](https://github.com/TrigenSoftware/b6x/issues/8)
+* add `RangeInput`, `Toolbar` and `AudioPlayer`, the hooks `useFileUrl` and `useCheckboxGroupState`, and `guardSecondPress` ([ec96ac9](https://github.com/TrigenSoftware/b6x/commit/ec96ac9cae0bc0c288b7548927624c03f34d2f4e))
+* take the whole binding of a field in `PasswordInput` ([3fdbcc6](https://github.com/TrigenSoftware/b6x/commit/3fdbcc6657f3e72025e1f91901b0372b619fe795)), closes [#11](https://github.com/TrigenSoftware/b6x/issues/11)
+
+### Bug Fixes
+
+* keep `VisuallyHidden` and the field of a `DatePicker` and a `FilePicker` unseen whatever the application writes, and hand on focus that its own press disables ([91c8938](https://github.com/TrigenSoftware/b6x/commit/91c8938b11c6ba28ee2ddc207c57b84eb40a7112))
+* keep the hidden status of a `PasswordGroup` from stretching the page or the dialog around a scroller ([8d9a5a9](https://github.com/TrigenSoftware/b6x/commit/8d9a5a9b6ee28bf3c13c41eed29afe73d14d3e21)), closes [#10](https://github.com/TrigenSoftware/b6x/issues/10)
+* require `nanoviews` 2.1.2, which keeps a half-typed date ([ed72d41](https://github.com/TrigenSoftware/b6x/commit/ed72d419b834e5c78ed4c40b18a628a4089ffd11))
+
 ## 1.0.0 (2026-12-24)
 
 ### Features
