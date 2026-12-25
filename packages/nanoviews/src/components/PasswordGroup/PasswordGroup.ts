@@ -1,6 +1,7 @@
 import {
   type Accessor,
   type Signalish,
+  $get,
   inject,
   is,
   provide,
@@ -17,7 +18,8 @@ import {
 } from 'nanoviews'
 import {
   hideOnSubmit,
-  keepCaret
+  keepCaret,
+  leaveGroup
 } from '@b6x/common/components/PasswordGroup'
 import styles from '@b6x/common/components/PasswordGroup/PasswordGroup.module.css'
 import type { BusyProps } from '../../shared/busy.ts'
@@ -39,6 +41,7 @@ import { VisuallyHidden } from '../VisuallyHidden/index.ts'
 interface PasswordGroupState extends Pick<PasswordGroupProps, 'id' | 'busy' | 'disabled' | 'aria-describedby' | 'aria-invalid'> {
   $shown?: Accessor<boolean | undefined>
   onToggle?(): void
+  contains?(target: EventTarget | null): boolean
 }
 
 function PasswordGroup$(): PasswordGroupState {
@@ -64,7 +67,15 @@ export interface PasswordGroupProps extends Omit<InputGroupProps, 'end' | 'id' |
    */
   hiddenLabel: Signalish<string>
   /**
-   * Focus has left the group: from its input to its toggle it stays in it.
+   * That of the input: here the password would stand in the page as plain text.
+   */
+  value?: never
+  /**
+   * That of the input.
+   */
+  name?: never
+  /**
+   * Focus has left the group: from its input to its toggle it stays in it. The event is that of the input.
    */
   onBlur?(event: FocusEvent): void
 }
@@ -75,7 +86,7 @@ export interface PasswordGroupProps extends Omit<InputGroupProps, 'end' | 'id' |
  * changes. The password hides again as its form is submitted. What is about the group as a whole goes
  * to it, as from a `FormControl` with the group in `as`: it hands `id`, `aria-describedby` and
  * `aria-invalid` to the input, and `busy` and `disabled` to both. The rest, such as the value, goes to
- * the input itself.
+ * the input itself, and so does the binding of a field that a library of forms gives.
  */
 export const PasswordGroup = /* @__PURE__ */ component$(({
   class: className,
@@ -110,7 +121,8 @@ export const PasswordGroup = /* @__PURE__ */ component$(({
         onToggle() {
           keepCaret(root)
           $shown(!$shown())
-        }
+        },
+        contains: target => root.contains(target as Node | null)
       })
     )(
       InputGroup({
@@ -126,7 +138,7 @@ export const PasswordGroup = /* @__PURE__ */ component$(({
         ],
         end: toggle,
         onFocusOut(event) {
-          if (!root.contains(event.relatedTarget as Node | null)) {
+          if (leaveGroup(event)) {
             onBlur?.(event)
           }
         }
@@ -142,15 +154,19 @@ export const PasswordGroup = /* @__PURE__ */ component$(({
   )
 })
 
-export interface PasswordInputProps extends Omit<TextInputProps, 'id' | 'type' | 'busy' | 'disabled' | 'aria-describedby' | 'aria-invalid'> {
+export interface PasswordInputProps extends Omit<TextInputProps, 'id' | 'type' | 'busy' | 'disabled' | 'onBlur' | 'onFocusOut' | 'aria-describedby'> {
   /**
    * The group's, which hands it on.
    */
   'aria-describedby'?: never
   /**
-   * The group's, which hands it on.
+   * Says otherwise than the group, whose own the input takes without it.
    */
-  'aria-invalid'?: never
+  'aria-invalid'?: TextInputProps['aria-invalid']
+  /**
+   * Focus has left the group, from its toggle too: from the input to the toggle it stays in it.
+   */
+  onBlur?(event: FocusEvent): void
 }
 
 /**
@@ -159,11 +175,15 @@ export interface PasswordInputProps extends Omit<TextInputProps, 'id' | 'type' |
  */
 export const PasswordInput = /* @__PURE__ */ component$(({
   class: className,
+  onBlur,
+  'aria-invalid': invalid,
   ...props
 }: PasswordInputProps) => {
   const {
+    'aria-invalid': groupInvalid,
     $shown,
     onToggle,
+    contains,
     ...group
   } = inject(PasswordGroup$)
 
@@ -175,7 +195,13 @@ export const PasswordInput = /* @__PURE__ */ component$(({
       spellCheck: false,
       ...props,
       ...group,
-      type: when($shown, 'text', 'password')
+      type: when($shown, 'text', 'password'),
+      onFocusOut(event) {
+        if (!contains?.(event.relatedTarget)) {
+          onBlur?.(event)
+        }
+      },
+      'aria-invalid': () => $get(invalid) ?? $get(groupInvalid)
     })
   )
 })

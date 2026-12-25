@@ -1,5 +1,6 @@
 import {
   afterEach,
+  beforeEach,
   describe,
   expect,
   it,
@@ -8,7 +9,8 @@ import {
 import { get } from '../../page.mock.ts'
 import {
   hideOnSubmit,
-  keepCaret
+  keepCaret,
+  leaveGroup
 } from './passwordGroup.ts'
 
 function nextFrame() {
@@ -54,6 +56,57 @@ describe('common', () => {
             await nextFrame()
 
             expect([input.selectionStart, input.selectionEnd]).toEqual([0, 6])
+          })
+        })
+
+        describe('leaveGroup', () => {
+          const onLeave = vi.fn((event: FocusEvent) => event.target)
+          const onInputLeave = vi.fn((event: FocusEvent) => event.relatedTarget)
+          const onFormLeave = vi.fn((event: FocusEvent) => event.target)
+
+          beforeEach(() => {
+            vi.clearAllMocks()
+            document.body.innerHTML = `
+              <div id="form">
+                <span id="group"><input id="input"><button id="toggle">Show</button></span>
+                <button id="next">Next</button>
+              </div>
+            `
+            get('group').addEventListener('focusout', (event) => {
+              if (leaveGroup(event)) {
+                onLeave(event)
+              }
+            })
+            get('input').addEventListener('focusout', onInputLeave)
+            get('form').addEventListener('focusout', onFormLeave)
+          })
+
+          it('should tell that focus has left the group by the input', () => {
+            get('input').focus()
+            get('next').focus()
+
+            expect(onLeave).toHaveBeenCalledOnce()
+            expect(onInputLeave).toHaveBeenCalledOnce()
+          })
+
+          it('should not take focus that goes from part to part for that', () => {
+            get('input').focus()
+            get('toggle').focus()
+            get('input').focus()
+
+            expect(onLeave).not.toHaveBeenCalled()
+          })
+
+          it('should have the input tell of focus that leaves by another part, once', () => {
+            get('toggle').focus()
+            get('next').focus()
+
+            expect(onLeave).toHaveBeenCalledOnce()
+            expect(onLeave).toHaveReturnedWith(get('input'))
+            expect(onInputLeave).toHaveBeenCalledOnce()
+            expect(onInputLeave).toHaveReturnedWith(get('next'))
+            expect(onFormLeave).toHaveBeenCalledOnce()
+            expect(onFormLeave).toHaveReturnedWith(get('input'))
           })
         })
 

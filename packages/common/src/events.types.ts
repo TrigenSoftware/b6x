@@ -43,3 +43,13 @@ export interface FocusingEvent {
   target: EventTarget | null
   preventDefault(): void
 }
+
+/**
+ * What tells where focus goes as it leaves an element: a DOM event and a React one both have it.
+ */
+export interface LeavingEvent {
+  target: EventTarget | null
+  currentTarget: EventTarget | null
+  relatedTarget: EventTarget | null
+  stopPropagation(): void
+}

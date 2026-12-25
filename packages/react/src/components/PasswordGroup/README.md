@@ -121,6 +121,49 @@ export function NewPassword({ saving, onSave }: NewPasswordProps) {
 }
 ```
 
+The binding of a field, as a library of forms gives it, goes to the input whole. It hears of a blur as focus leaves the group, not as it goes to the toggle. Here it is that of [nano_kit](https://nano-kit.js.org/form/):
+
+```tsx
+import { field, minLength } from '@nano_kit/form'
+import { useTextField } from '@nano_kit/react-form'
+import { FormControl, FormField, FormLabel, FormMessage } from '@b6x/react/components/Form'
+import { PasswordGroup, PasswordInput, PasswordToggle } from '@b6x/react/components/PasswordGroup'
+
+const $password = field('', minLength(8))
+
+/** The field of a new password, in a `Form` */
+export function NewPasswordField() {
+  const [passwordProps, errors] = useTextField($password)
+  const invalid = errors.length > 0
+
+  return (
+    <FormField invalid={invalid}>
+      <FormLabel>New password</FormLabel>
+      <FormControl
+        as={PasswordGroup}
+        shownLabel='Your password is visible'
+        hiddenLabel='Your password is hidden'
+        toggle={(
+          <PasswordToggle
+            showText='Show'
+            hideText='Hide'
+            showLabel='Show password'
+            hideLabel='Hide password'
+          />
+        )}
+      >
+        <PasswordInput
+          {...passwordProps}
+          name='password'
+          autoComplete='new-password'
+        />
+      </FormControl>
+      <FormMessage>{invalid && 'Eight characters or more'}</FormMessage>
+    </FormField>
+  )
+}
+```
+
 ## Props
 
 ### PasswordGroup
@@ -136,13 +179,18 @@ export function NewPassword({ saving, onSave }: NewPasswordProps) {
 | `disabled` | `boolean` | `false` | The input and the toggle are disabled. |
 | `aria-describedby` | `string` | | Goes to the input. A `FormField` gives it. |
 | `aria-invalid` | `boolean` | | Goes to the input. A `FormField` gives it. |
-| `onBlur` | `(event: FocusEvent<HTMLSpanElement>) => void` | | Focus has left the group. It is not called as focus goes from the input to the toggle. |
+| `onBlur` | `(event: FocusEvent<HTMLSpanElement>) => void` | | Focus has left the group. It is not called as focus goes from the input to the toggle, and the event is that of the input. |
 
 All other props go to the [`InputGroup`](../InputGroup/README.md) that it renders, `className` and `ref` too.
 
 ### PasswordInput
 
-It has no props of its own. It takes those of a [`TextInput`](../TextInput/README.md), such as `name`, `autoComplete`, `value` and `onChange`, but for those that the group gives it: `id`, `type`, `busy`, `disabled`, `aria-describedby` and `aria-invalid`.
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `aria-invalid` | `boolean` | that of the group | Says otherwise than the group. |
+| `onBlur` | `(event: FocusEvent<HTMLInputElement>) => void` | | Focus has left the group, from the toggle too. It is not called as focus goes from the input to the toggle. |
+
+All other props are those of a [`TextInput`](../TextInput/README.md), such as `name`, `autoComplete`, `value` and `onChange`, but for those that the group gives it: `id`, `type`, `busy`, `disabled` and `aria-describedby`.
 
 ### PasswordToggle
 

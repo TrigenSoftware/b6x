@@ -103,7 +103,7 @@ export default [
     name: 'PasswordGroup',
     path: 'dist/components/PasswordGroup/index.js',
     import: '*',
-    limit: '1.45 kB',
+    limit: '1.55 kB',
     modifyRolldownConfig
   },
   {

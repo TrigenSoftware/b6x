@@ -117,6 +117,6 @@
     "name": "PasswordGroup",
     "path": "dist/components/PasswordGroup/index.js",
     "import": "*",
-    "limit": "300 B"
+    "limit": "400 B"
   }
 ]

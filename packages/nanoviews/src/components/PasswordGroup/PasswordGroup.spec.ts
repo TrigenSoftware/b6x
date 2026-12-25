@@ -2,6 +2,7 @@ import {
   afterEach,
   describe,
   expect,
+  expectTypeOf,
   it,
   vi
 } from 'vitest'
@@ -211,6 +212,69 @@ describe('nanoviews', () => {
           name: 'Next'
         })).toHaveFocus()
         expect(onBlur).toHaveBeenCalledOnce()
+      })
+
+      it('should call `onBlur` of the input as focus leaves the group, by the toggle too', async () => {
+        const onBlur = vi.fn((event: FocusEvent) => event.currentTarget)
+
+        render(fragment(
+          renderPassword({
+            input: {
+              onBlur
+            }
+          }),
+          button()('Next')
+        ))
+
+        const input = screen.getByLabelText('Password')
+
+        await userEvent.click(input)
+        await userEvent.tab()
+
+        expect(screen.getByRole('button', {
+          name: 'Show password'
+        })).toHaveFocus()
+        expect(onBlur).not.toHaveBeenCalled()
+
+        await userEvent.tab()
+
+        expect(screen.getByRole('button', {
+          name: 'Next'
+        })).toHaveFocus()
+        // Libraries of forms read the field from it
+        expect(onBlur).toHaveBeenCalledOnce()
+        expect(onBlur).toHaveReturnedWith(input)
+
+        await userEvent.click(input)
+        await userEvent.click(screen.getByText('Next'))
+
+        expect(onBlur).toHaveBeenCalledTimes(2)
+      })
+
+      it('should be as invalid as the input says itself, and then as the group is', () => {
+        const $invalid = signal<boolean | undefined>(false)
+
+        render(renderPassword({
+          group: {
+            'aria-invalid': true
+          },
+          input: {
+            'aria-invalid': $invalid
+          }
+        }))
+
+        const input = screen.getByLabelText('Password')
+
+        expect(input).toHaveAttribute('aria-invalid', 'false')
+
+        $invalid(undefined)
+
+        expect(input).toHaveAttribute('aria-invalid', 'true')
+      })
+
+      it('should not take what is of the input alone', () => {
+        expectTypeOf<PasswordGroupProps['value']>().toEqualTypeOf<undefined>()
+        expectTypeOf<PasswordGroupProps['name']>().toEqualTypeOf<undefined>()
       })
 
       it('should refuse the press and the text while busy', async () => {
