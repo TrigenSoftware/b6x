@@ -12,7 +12,10 @@ import {
   time
 } from 'nanoviews'
 import { Button } from '../Button/index.ts'
-import { Dialog } from '../Dialog/index.ts'
+import {
+  Dialog,
+  DialogCloseButton
+} from '../Dialog/index.ts'
 import {
   type DatePickerProps,
   DatePicker
@@ -169,10 +172,8 @@ export const InDialog: Story = {
             'Watered: ',
             DatePickerRender(props)
           ),
-          Button({
-            onClick() {
-              $open(false)
-            }
+          DialogCloseButton({
+            as: Button
           })(
             'Close'
           )

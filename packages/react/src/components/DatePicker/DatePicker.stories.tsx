@@ -5,7 +5,10 @@ import type {
 import { useState } from 'react'
 import { fn } from 'storybook/test'
 import { Button } from '../Button/index.ts'
-import { Dialog } from '../Dialog/index.ts'
+import {
+  Dialog,
+  DialogCloseButton
+} from '../Dialog/index.ts'
 import {
   type DatePickerProps,
   DatePicker
@@ -161,7 +164,7 @@ export const InDialog: Story = {
             {' '}
             <DatePickerRender {...props}/>
           </p>
-          <Button onClick={() => setOpen(false)}>Close</Button>
+          <DialogCloseButton as={Button}>Close</DialogCloseButton>
         </Dialog>
       </>
     )

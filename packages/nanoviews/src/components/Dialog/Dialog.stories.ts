@@ -24,7 +24,9 @@ import { Radio } from '../Radio/index.ts'
 import { TextInput } from '../TextInput/index.ts'
 import {
   Dialog,
-  DialogHandle
+  DialogCloseButton,
+  DialogHandle,
+  DialogHeader
 } from './Dialog.ts'
 
 // The motion is the application's: the first styles of its way in, and `data-hiding` for its way out
@@ -100,6 +102,14 @@ const SHEET = `
     .sheet::backdrop {
       transition: none;
     }
+  }
+`
+const HEADER = `
+  .header {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
   }
 `
 const HANDLE = `
@@ -189,10 +199,8 @@ const meta: Meta<{
                 id: 'dialog-name'
               })
             ),
-            Button({
-              onClick() {
-                $open(false)
-              }
+            DialogCloseButton({
+              as: Button
             })(
               'Cancel'
             ),
@@ -228,6 +236,72 @@ export const Sheet: Story = {
   args: {
     class: 'sheet',
     closedBy: 'any'
+  }
+}
+
+/** Close stands over the contents, and focus starts on the field below it */
+export const WithHeader: Story = {
+  render: ({
+    open,
+    onClose,
+    ...props
+  }) => {
+    const $open = signal($get(open))
+
+    return (
+      fragment(
+        style()(HEADER),
+        Button({
+          'aria-haspopup': 'dialog',
+          onClick() {
+            $open(true)
+          }
+        })(
+          'Add a note'
+        ),
+        Dialog({
+          ...props,
+          open: $open,
+          onClose() {
+            onClose()
+            $open(false)
+          },
+          'aria-labelledby': 'note-title'
+        })(
+          DialogHeader({
+            class: 'header'
+          })(
+            h2({
+              id: 'note-title'
+            })(
+              'Add a note'
+            ),
+            DialogCloseButton({
+              as: Button,
+              'aria-label': 'Close'
+            })(
+              '×'
+            )
+          ),
+          form({
+            onSubmit(event) {
+              event.preventDefault()
+              $open(false)
+            }
+          })(
+            TextInput({
+              'aria-label': 'Note'
+            }),
+            ' ',
+            Button({
+              type: 'submit'
+            })(
+              'Add'
+            )
+          )
+        )
+      )
+    )
   }
 }
 
@@ -279,10 +353,8 @@ export const WithHandle: Story = {
             'Basil'
           ),
           p()('Likes light and warmth. Water it every other day, and pinch the tops off to make it bushy.'),
-          Button({
-            onClick() {
-              $open(false)
-            }
+          DialogCloseButton({
+            as: Button
           })(
             'Close'
           )
@@ -327,10 +399,8 @@ export const Alert: Story = {
           })(
             'Its notes and photos go with it.'
           ),
-          Button({
-            onClick() {
-              $open(false)
-            }
+          DialogCloseButton({
+            as: Button
           })(
             'Cancel'
           ),
@@ -522,10 +592,8 @@ export const Nested: Story = {
           })(
             'Delete basil?'
           ),
-          Button({
-            onClick() {
-              $asked(false)
-            }
+          DialogCloseButton({
+            as: Button
           })(
             'Cancel'
           ),

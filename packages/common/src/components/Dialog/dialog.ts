@@ -153,10 +153,10 @@ export function hideDialog(dialog: HTMLDialogElement) {
 
 /**
  * Ask a dialog to close, in the browser's own word for it, `cancel`.
- * @param dialog - The dialog.
+ * @param target - The dialog, or a button in it, as it is pressed.
  */
-export function askDialog(dialog: HTMLDialogElement) {
-  dialog.dispatchEvent(new Event('cancel', {
+export function askDialog(target: EventTarget | null) {
+  (target as Element).closest('dialog')!.dispatchEvent(new Event('cancel', {
     cancelable: true
   }))
 }
@@ -210,9 +210,9 @@ export function cancelDialog<E extends CancelEvent>(
 
 /**
  * Start focus in a dialog whose contents came after it was shown: on its first control, unless they
- * have taken it themselves. While what it starts with is on its way, `aria-busy`, focus waits for
- * that on the dialog, and goes to nothing below it. Under a finger it stays on the dialog: a field
- * would raise the on-screen keyboard over it.
+ * have taken it themselves. Its header comes last, as Close stands there. While what it starts with is
+ * on its way, `aria-busy`, focus waits for that on the dialog, and goes to nothing below it. Under a
+ * finger it stays on the dialog: a field would raise the on-screen keyboard over it.
  * @param dialog - The open dialog.
  */
 export function focusDialog(dialog: HTMLDialogElement) {
@@ -220,25 +220,28 @@ export function focusDialog(dialog: HTMLDialogElement) {
     return
   }
 
-  // All but a radio that is no Tab stop, as another one of its group is checked
-  for (const element of dialog.querySelectorAll<HTMLElement>(':not([type=radio]:not(:checked, :indeterminate))')) {
-    if (element.ariaBusy === 'true') {
-      // At each change it looks again: another busy part may have come instead
-      const observer = new MutationObserver(() => {
-        observer.disconnect()
-        focusDialog(dialog)
-      })
+  // First below its header, then anywhere. By `:scope` the header is its own: the dialog may stand in that of another
+  for (const place of [':not([data-part=header], :scope [data-part=header] *)', '']) {
+    // All but a radio that is no Tab stop, as another one of its group is checked
+    for (const element of dialog.querySelectorAll<HTMLElement>(`${place}:not([type=radio]:not(:checked, :indeterminate))`)) {
+      if (element.ariaBusy === 'true') {
+        // At each change it looks again: another busy part may have come instead
+        const observer = new MutationObserver(() => {
+          observer.disconnect()
+          focusDialog(dialog)
+        })
 
-      observer.observe(dialog, {
-        attributeFilter: ['aria-busy'],
-        childList: true,
-        subtree: true
-      })
-      return
-    }
+        observer.observe(dialog, {
+          attributeFilter: ['aria-busy'],
+          childList: true,
+          subtree: true
+        })
+        return
+      }
 
-    if (tryFocus(element)) {
-      return
+      if (tryFocus(element)) {
+        return
+      }
     }
   }
 }

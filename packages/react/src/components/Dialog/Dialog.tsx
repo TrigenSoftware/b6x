@@ -1,5 +1,7 @@
 import {
+  type JSX,
   type ComponentPropsWithRef,
+  type ElementType,
   type MouseEvent,
   type SyntheticEvent,
   useImperativeHandle,
@@ -144,6 +146,67 @@ export function Dialog({
     >
       {shown && children}
     </dialog>
+  )
+}
+
+export interface DialogHeaderProps extends ComponentPropsWithRef<'div'> {
+  /**
+   * What the dialog finds it by.
+   */
+  'data-part'?: never
+}
+
+/**
+ * What stands over the contents of a `Dialog`, such as its title and a Close. Focus starts below it, and in
+ * it only where there is no control below.
+ */
+export function DialogHeader({
+  children,
+  ...props
+}: DialogHeaderProps) {
+  return (
+    <div
+      {...props}
+      data-part='header'
+    >
+      {children}
+    </div>
+  )
+}
+
+export type DialogCloseButtonProps<T extends ElementType> = {
+  as: T
+} & Omit<ComponentPropsWithRef<T>, 'as'>
+
+interface AnyButtonProps extends ComponentPropsWithRef<'button'> {
+  as: ElementType
+}
+
+/**
+ * A button of a `Dialog`, the one given in `as`, that asks it to close: Close or Cancel. Pressed, it does what
+ * Escape does, unless its `onClick` prevents that: `onCancel` of the dialog comes first, and may prevent it too.
+ */
+export function DialogCloseButton<T extends ElementType>(props: DialogCloseButtonProps<T>): JSX.Element
+
+export function DialogCloseButton({
+  as: Component,
+  onClick,
+  children,
+  ...props
+}: AnyButtonProps) {
+  return (
+    <Component
+      {...props}
+      onClick={(event: MouseEvent<HTMLButtonElement>) => {
+        onClick?.(event)
+
+        if (!event.defaultPrevented) {
+          askDialog(event.currentTarget)
+        }
+      }}
+    >
+      {children}
+    </Component>
   )
 }
 

@@ -21,7 +21,7 @@ The components that b6x has, and those that may come, the most needed first. One
 - [x] `VisuallyHidden`
 - [x] `Status`
 - [x] `Form` and its parts
-- [x] `Dialog` and `DialogHandle`
+- [x] `Dialog` and its parts
 - [x] `Popover`
 - [x] `Menu`
 - [x] `Tooltip`

@@ -16,7 +16,11 @@ import {
   if_
 } from 'nanoviews'
 import { Button } from '../Button/index.ts'
-import { Dialog } from '../Dialog/index.ts'
+import {
+  Dialog,
+  DialogCloseButton,
+  DialogHeader
+} from '../Dialog/index.ts'
 import { Status } from '../Status/index.ts'
 import {
   type InfiniteScrollProps,
@@ -171,17 +175,17 @@ export const InDialog: Story = {
           },
           'aria-labelledby': 'plants-title'
         })(
-          h2({
-            id: 'plants-title'
-          })(
-            'Plants'
-          ),
-          Button({
-            onClick() {
-              $open(false)
-            }
-          })(
-            'Close'
+          DialogHeader()(
+            h2({
+              id: 'plants-title'
+            })(
+              'Plants'
+            ),
+            DialogCloseButton({
+              as: Button
+            })(
+              'Close'
+            )
           ),
           PlantsRender(props)
         )

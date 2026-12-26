@@ -13,7 +13,10 @@ import {
   style
 } from 'nanoviews'
 import { Button } from '../Button/index.ts'
-import { Dialog } from '../Dialog/index.ts'
+import {
+  Dialog,
+  DialogCloseButton
+} from '../Dialog/index.ts'
 import {
   type TooltipProps,
   Tooltip
@@ -203,10 +206,8 @@ export const InDialog: Story = {
           })(
             'Basil'
           ),
-          Button({
-            onClick() {
-              $open(false)
-            }
+          DialogCloseButton({
+            as: Button
           })(
             'Close'
           ),

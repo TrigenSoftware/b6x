@@ -11,6 +11,7 @@ import { PHOTOS } from '../../shared/photo.mock.ts'
 import { Button } from '../Button/index.ts'
 import {
   Dialog,
+  DialogCloseButton,
   DialogHandle
 } from '../Dialog/index.ts'
 import { Status } from '../Status/index.ts'
@@ -213,7 +214,6 @@ export const PhotoViewer: Story = {
   render: function Render({ onTurn }) {
     const [open, setOpen] = useState(true)
     const [index, setIndex] = useState(0)
-    const onCloseCallback = () => setOpen(false)
     // On the dark around a photo, and not the second press of a double one
     const onPhotoClick = (event: MouseEvent) => {
       if (event.target === event.currentTarget && event.detail < 2) {
@@ -235,7 +235,7 @@ export const PhotoViewer: Story = {
         <Dialog
           className='viewer'
           open={open}
-          onClose={onCloseCallback}
+          onClose={() => setOpen(false)}
           aria-labelledby='photos-title'
         >
           <DialogHandle className='bar'>
@@ -255,7 +255,7 @@ export const PhotoViewer: Story = {
             >
               Next
             </Button>
-            <Button onClick={onCloseCallback}>Close</Button>
+            <DialogCloseButton as={Button}>Close</DialogCloseButton>
           </DialogHandle>
           <Carousel
             className='photos'

@@ -127,7 +127,7 @@ import { type Accessor, signal } from 'nanoviews/store'
 import { component$, h2, img } from 'nanoviews'
 import { Button } from '@b6x/nanoviews/components/Button'
 import { Carousel } from '@b6x/nanoviews/components/Carousel'
-import { Dialog, DialogHandle } from '@b6x/nanoviews/components/Dialog'
+import { Dialog, DialogCloseButton, DialogHandle } from '@b6x/nanoviews/components/Dialog'
 import { Status } from '@b6x/nanoviews/components/Status'
 import { ZoomArea } from '@b6x/nanoviews/components/ZoomArea'
 import styles from './PhotoViewer.module.css'
@@ -178,8 +178,8 @@ export const PhotoViewer = component$(({ photos, $open, onClose }: PhotoViewerPr
         })(
           'Next'
         ),
-        Button({
-          onClick: onClose
+        DialogCloseButton({
+          as: Button
         })(
           'Close'
         )

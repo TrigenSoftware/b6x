@@ -14,6 +14,7 @@ import { pointAt } from '../../shared/touch.mock.ts'
 import { Button } from '../Button/index.ts'
 import {
   Dialog,
+  DialogCloseButton,
   DialogHandle
 } from '../Dialog/index.ts'
 import { ZoomArea } from './ZoomArea.ts'
@@ -196,9 +197,6 @@ export const InDialog: Story = {
   },
   render: ({ minZoom, maxZoom, doublePressZoom }) => {
     const $open = signal(true)
-    const close = () => {
-      $open(false)
-    }
 
     return (
       fragment(
@@ -214,14 +212,16 @@ export const InDialog: Story = {
         Dialog({
           class: 'viewer',
           open: $open,
-          onClose: close,
+          onClose() {
+            $open(false)
+          },
           'aria-label': 'Photo'
         })(
           DialogHandle({
             class: 'bar'
           })(
-            Button({
-              onClick: close
+            DialogCloseButton({
+              as: Button
             })(
               'Close'
             )

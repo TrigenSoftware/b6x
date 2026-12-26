@@ -128,10 +128,10 @@ export default [
     modifyRolldownConfig
   },
   {
-    name: 'Dialog with a handle',
+    name: 'Dialog with its parts',
     path: 'dist/components/Dialog/index.js',
     import: '*',
-    limit: '2.4 kB',
+    limit: '2.5 kB',
     modifyRolldownConfig
   },
   {

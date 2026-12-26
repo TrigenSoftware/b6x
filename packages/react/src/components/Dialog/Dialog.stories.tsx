@@ -14,7 +14,9 @@ import { TextInput } from '../TextInput/index.ts'
 import {
   type DialogProps,
   Dialog,
-  DialogHandle
+  DialogCloseButton,
+  DialogHandle,
+  DialogHeader
 } from './Dialog.tsx'
 
 // The motion is the application's: the first styles of its way in, and `data-hiding` for its way out
@@ -92,6 +94,14 @@ const SHEET = `
     }
   }
 `
+const HEADER = `
+  .header {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+`
 const HANDLE = `
   .handle {
     margin-inline: auto;
@@ -114,7 +124,6 @@ function DialogRender({
   ...props
 }: DialogProps) {
   const [open, setOpen] = useState(initialOpen)
-  const onCloseCallback = () => setOpen(false)
   const onSubmitCallback = (event: SubmitEvent) => {
     event.preventDefault()
     setOpen(false)
@@ -147,7 +156,7 @@ function DialogRender({
             {' '}
             <TextInput id='dialog-name'/>
           </p>
-          <Button onClick={onCloseCallback}>Cancel</Button>
+          <DialogCloseButton as={Button}>Cancel</DialogCloseButton>
           {' '}
           <Button type='submit'>Add</Button>
         </form>
@@ -199,6 +208,60 @@ export const Sheet: Story = {
   }
 }
 
+/** Close stands over the contents, and focus starts on the field below it */
+export const WithHeader: Story = {
+  render: function Render({
+    open: initialOpen,
+    onClose,
+    ...props
+  }) {
+    const [open, setOpen] = useState(initialOpen)
+
+    return (
+      <>
+        <style>
+          {HEADER}
+        </style>
+        <Button
+          aria-haspopup='dialog'
+          onClick={() => setOpen(true)}
+        >
+          Add a note
+        </Button>
+        <Dialog
+          {...props}
+          open={open}
+          onClose={(event) => {
+            onClose?.(event)
+            setOpen(false)
+          }}
+          aria-labelledby='note-title'
+        >
+          <DialogHeader className='header'>
+            <h2 id='note-title'>Add a note</h2>
+            <DialogCloseButton
+              as={Button}
+              aria-label='Close'
+            >
+              ×
+            </DialogCloseButton>
+          </DialogHeader>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              setOpen(false)
+            }}
+          >
+            <TextInput aria-label='Note'/>
+            {' '}
+            <Button type='submit'>Add</Button>
+          </form>
+        </Dialog>
+      </>
+    )
+  }
+}
+
 /** A finger pulls it away, by its text too. On a wide screen the handle is hidden, and there is no pull */
 export const WithHandle: Story = {
   args: {
@@ -241,7 +304,7 @@ export const WithHandle: Story = {
           <DialogHandle className='handle'/>
           <h2 id='care-title'>Basil</h2>
           <p>Likes light and warmth. Water it every other day, and pinch the tops off to make it bushy.</p>
-          <Button onClick={() => setOpen(false)}>Close</Button>
+          <DialogCloseButton as={Button}>Close</DialogCloseButton>
         </Dialog>
       </>
     )
@@ -252,7 +315,6 @@ export const WithHandle: Story = {
 export const Alert: Story = {
   render: function Render({ onClose }) {
     const [open, setOpen] = useState(true)
-    const onCloseCallback = () => setOpen(false)
 
     return (
       <>
@@ -274,9 +336,9 @@ export const Alert: Story = {
         >
           <h2 id='alert-title'>Delete basil?</h2>
           <p id='alert-text'>Its notes and photos go with it.</p>
-          <Button onClick={onCloseCallback}>Cancel</Button>
+          <DialogCloseButton as={Button}>Cancel</DialogCloseButton>
           {' '}
-          <Button onClick={onCloseCallback}>Delete</Button>
+          <Button onClick={() => setOpen(false)}>Delete</Button>
         </Dialog>
       </>
     )
@@ -412,7 +474,7 @@ export const Nested: Story = {
           aria-labelledby='delete-title'
         >
           <h2 id='delete-title'>Delete basil?</h2>
-          <Button onClick={() => setAsked(false)}>Cancel</Button>
+          <DialogCloseButton as={Button}>Cancel</DialogCloseButton>
           {' '}
           <Button
             onClick={() => {

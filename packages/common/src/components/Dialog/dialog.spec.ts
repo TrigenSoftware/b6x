@@ -14,6 +14,7 @@ import {
 } from '../../page.mock.ts'
 import { touch } from '../../touch.mock.ts'
 import {
+  askDialog,
   cancelDialog,
   closeDialog,
   focusDialog,
@@ -709,6 +710,28 @@ describe('common', () => {
           })
         })
 
+        describe('askDialog', () => {
+          it('should ask the dialog that a button stands in, and not the one around it', () => {
+            const onCancel = vi.fn()
+            const onOuterCancel = vi.fn()
+
+            append(`
+              <dialog id="outer">
+                <dialog id="dialog">
+                  <button id="button"></button>
+                </dialog>
+              </dialog>
+            `)
+            get('dialog').addEventListener('cancel', onCancel)
+            get('outer').addEventListener('cancel', onOuterCancel)
+
+            askDialog(get('button'))
+
+            expect(onCancel).toHaveBeenCalledOnce()
+            expect(onOuterCancel).not.toHaveBeenCalled()
+          })
+        })
+
         describe('cancelDialog', () => {
           it('should hide the dialog and tell its owner', () => {
             const handler = vi.fn()
@@ -927,6 +950,86 @@ describe('common', () => {
               <input id="first" type="radio" name="kind">
               <input type="radio" name="kind">
             `)
+
+            focusDialog(get('dialog'))
+
+            expect(get('first')).toHaveFocus()
+          })
+
+          it('should pass over the header', () => {
+            show(`
+              <div data-part="header">
+                <h2></h2>
+                <button></button>
+              </div>
+              <button id="first"></button>
+            `)
+
+            focusDialog(get('dialog'))
+
+            expect(get('first')).toHaveFocus()
+          })
+
+          it('should focus a control of the header when there is none below', () => {
+            show(`
+              <div data-part="header">
+                <button id="close"></button>
+              </div>
+              <p></p>
+            `)
+
+            focusDialog(get('dialog'))
+
+            expect(get('close')).toHaveFocus()
+          })
+
+          it('should not wait for a busy header', () => {
+            show(`
+              <div data-part="header" aria-busy="true">
+                <p aria-busy="true"></p>
+              </div>
+              <button id="first"></button>
+            `)
+
+            focusDialog(get('dialog'))
+
+            expect(get('first')).toHaveFocus()
+          })
+
+          it('should wait for a busy part, and not take a control of the header', async () => {
+            show(`
+              <div data-part="header">
+                <button></button>
+              </div>
+              <p id="part" aria-busy="true"></p>
+            `)
+
+            focusDialog(get('dialog'))
+
+            expect(get('dialog')).toHaveFocus()
+
+            get('part').outerHTML = '<input id="first">'
+            await Promise.resolve()
+
+            expect(get('first')).toHaveFocus()
+          })
+
+          it('should know its own header from the one it stands in', () => {
+            append(`
+              <dialog id="outer">
+                <div data-part="header">
+                  <dialog id="dialog"></dialog>
+                </div>
+              </dialog>
+            `)
+            showDialog(get('outer'))
+            showDialog(get('dialog'))
+            get('dialog').innerHTML = `
+              <div data-part="header">
+                <button></button>
+              </div>
+              <button id="first"></button>
+            `
 
             focusDialog(get('dialog'))
 
