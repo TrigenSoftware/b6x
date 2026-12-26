@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.3.0](https://github.com/TrigenSoftware/b6x/compare/v1.2.0...v1.3.0) (2026-12-26)
+
+### Features
+
+* add `DialogHeader`, which focus starts below, and `DialogCloseButton`, which asks a `Dialog` to close as Escape does ([6dd550c](https://github.com/TrigenSoftware/b6x/commit/6dd550cc1c1e52cac1c0b57179f8a8e93740cd71))
+
+### Bug Fixes
+
+* keep a `Dialog` open while its owner prevents `onCancel`, however many times in a row it is asked to close by Escape or Back ([ae7d716](https://github.com/TrigenSoftware/b6x/commit/ae7d716ad563cad8d71f1f61653250e292f25247))
+
 ## [1.2.0](https://github.com/TrigenSoftware/b6x/compare/v1.1.1...v1.2.0) (2026-12-26)
 
 ### Features
