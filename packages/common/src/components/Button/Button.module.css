@@ -1,5 +1,5 @@
 /* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
-:where(.root) {
+:where(.root:not([hidden])) {
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -86,6 +86,31 @@ describe('react', () => {
         expect(screen.getByText('Choose a photo').parentElement).toHaveClass('photo')
       })
 
+      it('should hide its words too when it is hidden', () => {
+        render(
+          <Photo hidden/>
+        )
+
+        expect(screen.getByText('Choose a photo')).not.toBeVisible()
+      })
+
+      it('should move its words too when its style moves it', () => {
+        render(
+          <Photo
+            style={{
+              marginTop: 40
+            }}
+          />
+        )
+
+        const { left, top, width, height } = getPhoto().getBoundingClientRect()
+        const root = screen.getByText('Choose a photo').parentElement!
+        const whole = root.getBoundingClientRect()
+
+        expect(getComputedStyle(root).marginTop).toBe('40px')
+        expect([left, top, width, height]).toEqual([whole.left, whole.top, whole.width, whole.height])
+      })
+
       it('should keep the words of the browser out of its tooltip', () => {
         const { rerender } = render(
           <Photo/>

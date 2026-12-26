@@ -47,7 +47,7 @@ export function WateredOn({ today }: WateredOnProps) {
 | `children` | `ReactNode` | required | The day in words. |
 | `busy` | `boolean` | `false` | An answer is on its way: it keeps focus and refuses a press and the keys that would change the day or open the calendar. A `disabled` one is never busy. |
 
-`className` goes to the whole. All other props are those of a [`DateInput`](../DateInput/README.md) and go to the field, `ref` too. There is no `type`: it is always a day.
+`className`, `style` and `hidden` go to the whole. All other props are those of a [`DateInput`](../DateInput/README.md) and go to the field, `ref` too. There is no `type`: it is always a day.
 
 ## Keyboard
 

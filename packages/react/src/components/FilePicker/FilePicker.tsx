@@ -16,15 +16,22 @@ export interface FilePickerProps extends FileInputProps {
 /**
  * Files that a person chooses or drops, in the words of the application: those of the browser cannot be
  * changed. A `FileInput` lies over them unseen, so all of the whole is pressed and takes a drop. The
- * class goes to the whole, and everything else, `ref` too, to the input. The words are its label.
+ * class, `style` and `hidden` go to the whole, and everything else, `ref` too, to the input. The words
+ * are its label.
  */
 export function FilePicker({
   className,
+  style,
+  hidden,
   children,
   ...props
 }: FilePickerProps) {
   return (
-    <label className={clsx(styles.root, className)}>
+    <label
+      className={clsx(styles.root, className)}
+      style={style}
+      hidden={hidden}
+    >
       {children}
       <FileInput
         // Its tooltip would say the words of the browser

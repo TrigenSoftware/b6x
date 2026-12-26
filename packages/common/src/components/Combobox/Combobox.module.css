@@ -13,7 +13,7 @@
 }
 
 /* One option under another, each as wide as the list, those of a group too */
-:where(.list, .list > [role=group]) {
+:where(.list:not([hidden]), .list > [role=group]:not([hidden])) {
   display: flex;
   flex-direction: column;
 }

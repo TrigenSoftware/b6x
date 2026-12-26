@@ -5,7 +5,7 @@
  * that of the page around nor the way back in the history
  */
 
-:where(.root) {
+:where(.root:not([hidden])) {
   display: flex;
   overflow: auto hidden;
   scroll-snap-type: x mandatory;

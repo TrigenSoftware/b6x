@@ -109,7 +109,7 @@ export const PlantPhoto = component$(({ saved }: PlantPhotoProps) => {
 | `busy` | `Signalish<boolean>` | `false` | An answer is on its way: it keeps focus and its place in the Tab order, and refuses a press and a drop. A `disabled` one is never busy. |
 | `onRefuse` | `(files: File[]) => void` | | Told of the files that are not taken: those over `maxSize`, and those dropped that are not in `accept`. |
 
-`class` goes to the whole. All other props are those of a [`FileInput`](../FileInput/README.md) and go to the field, `ref` too, and what it takes and refuses is as there.
+`class`, `style` and `hidden` go to the whole. All other props are those of a [`FileInput`](../FileInput/README.md) and go to the field, `ref` too, and what it takes and refuses is as there.
 Its children are what the application says of the files.
 
 ## Styles

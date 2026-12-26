@@ -108,6 +108,31 @@ describe('react', () => {
         expect(screen.getByText('Today').parentElement).toHaveClass('day')
       })
 
+      it('should hide its words too when it is hidden', () => {
+        render(
+          <Day hidden/>
+        )
+
+        expect(screen.getByText('Today')).not.toBeVisible()
+      })
+
+      it('should move its words too when its style moves it', () => {
+        render(
+          <Day
+            style={{
+              marginTop: 40
+            }}
+          />
+        )
+
+        const { left, top, width, height } = getDay().getBoundingClientRect()
+        const root = screen.getByText('Today').parentElement!
+        const whole = root.getBoundingClientRect()
+
+        expect(getComputedStyle(root).marginTop).toBe('40px')
+        expect([left, top, width, height]).toEqual([whole.left, whole.top, whole.width, whole.height])
+      })
+
       it('should open the calendar by a press', async () => {
         const onClick = vi.fn()
 

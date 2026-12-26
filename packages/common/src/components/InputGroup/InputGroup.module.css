@@ -1,7 +1,7 @@
 /* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
 
 /* As wide as its control, until the application gives it a width: then the control follows it */
-:where(.root) {
+:where(.root:not([hidden])) {
   display: inline-grid;
   grid-template-columns: minmax(0, 1fr);
   isolation: isolate;

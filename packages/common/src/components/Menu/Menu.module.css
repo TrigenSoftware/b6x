@@ -1,5 +1,5 @@
 /* One item under another, each as wide as the menu, those of a group too */
-:where(.list, .list > [role=group]) {
+:where(.list:not([hidden]), .list > [role=group]:not([hidden])) {
   display: flex;
   flex-direction: column;
 }

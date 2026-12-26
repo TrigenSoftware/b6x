@@ -54,7 +54,7 @@ export default [
     name: 'DatePicker',
     path: 'dist/components/DatePicker/index.js',
     import: '*',
-    limit: '1.2 kB',
+    limit: '1.25 kB',
     modifyRolldownConfig
   },
   {
@@ -68,7 +68,7 @@ export default [
     name: 'FilePicker',
     path: 'dist/components/FilePicker/index.js',
     import: '*',
-    limit: '1.1 kB',
+    limit: '1.15 kB',
     modifyRolldownConfig
   },
   {

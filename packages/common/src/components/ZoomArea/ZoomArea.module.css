@@ -5,7 +5,7 @@
  * that take room would come only then, and move it aside
  */
 
-:where(.root) {
+:where(.root:not([hidden])) {
   display: flex;
   align-items: safe center;
   justify-content: safe center;
