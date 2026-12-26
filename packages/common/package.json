@@ -1,7 +1,7 @@
 {
   "name": "@b6x/common",
   "type": "module",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Framework-agnostic code and styles shared by b6x components.",
   "author": "dangreen",
   "license": "MIT",

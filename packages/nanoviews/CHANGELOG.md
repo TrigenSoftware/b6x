@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.3.0](https://github.com/TrigenSoftware/b6x/compare/v1.2.0...v1.3.0) (2026-12-26)
+
+### Features
+
+* add `DialogHeader`, which focus starts below, `DialogCloseButton`, which asks a `Dialog` to close as Escape does, and `startFocus` for one whose contents have changed ([2a31eca](https://github.com/TrigenSoftware/b6x/commit/2a31ecab05657fd9ea0cf615852d998a2ea77869))
+
+### Bug Fixes
+
+* hide every component by the native `hidden`, and give `hidden` and `style` of a `DatePicker` or a `FilePicker` to the whole, as its class ([4f2b143](https://github.com/TrigenSoftware/b6x/commit/4f2b14324ca14418daab36907b5bdee0b340fd74))
+* keep a `Dialog` open while its owner prevents `onCancel`, however many times in a row it is asked to close by Escape or Back ([f75890d](https://github.com/TrigenSoftware/b6x/commit/f75890d1d418b92124535d50c938df0378c505a7))
+* require `nanoviews` 2.1.3, whose types do not let a polymorphic component be called without the `as` it needs ([34def2e](https://github.com/TrigenSoftware/b6x/commit/34def2edbe14429b32e5f019520947696738a2e4))
+* require `nanoviews` 2.1.5, which leaves the caret at the end of the text that a `Combobox` takes ([c04d32a](https://github.com/TrigenSoftware/b6x/commit/c04d32a974adcf7b12efe3d82215be3c4c146997))
+
 ## [1.2.0](https://github.com/TrigenSoftware/b6x/compare/v1.1.1...v1.2.0) (2026-12-26)
 
 ### Features
