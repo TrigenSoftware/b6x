@@ -87,6 +87,8 @@ It brings the field over the words, the cursor, and the focus ring of the browse
 }
 ```
 
+The children stand in a row, each an item of it. Words with an element among them go in one `span`: `span()('Watered ', time({ dateTime: $day })('today'))`. Without it the spaces between them are lost, and the `gap` of the row comes instead.
+
 | Selector | What it finds |
 |----------|---------------|
 | `:has(> :disabled)` | The whole while the field is `disabled`. |

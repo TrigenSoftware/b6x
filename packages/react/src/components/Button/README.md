@@ -62,6 +62,8 @@ A change in the state of a button in focus is not heard everywhere, so say what 
 
 It brings the layout of its contents, in a row and centred, and the cursor of its state. The look is that of the browser until the application draws its own.
 
+Each child is an item of that row. Words with an element among them, such as a number in bold or a [`VisuallyHidden`](../VisuallyHidden/README.md), go in one `<span>`: `<span>Show <b>24</b> more</span>`. Without it the spaces between them are lost, and the `gap` of the row comes instead.
+
 | Selector | What it finds |
 |----------|---------------|
 | `[data-part=start]`, `[data-part=end]` | The place before and after the words. It is there only while it is filled. |

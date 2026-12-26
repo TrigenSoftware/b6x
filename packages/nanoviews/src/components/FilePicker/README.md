@@ -116,6 +116,8 @@ Its children are what the application says of the files.
 
 It brings the field over the words, the cursor, and the focus ring of the browser round the whole. All else is the application's.
 
+The children stand in a row, each an item of it. Words with an element among them go in one `span`: `span()('Choose a photo, or ', b()('drop it here'))`. Without it the spaces between them are lost, and the `gap` of the row comes instead.
+
 | Selector | What it finds |
 |----------|---------------|
 | `:has([data-dragover])` | The whole while files that it takes are over it. |
