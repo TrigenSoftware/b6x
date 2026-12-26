@@ -180,6 +180,21 @@ export function cancelDialog<E extends CancelEvent>(
     return
   }
 
+  // After several Escapes in a row Chrome and Firefox let nobody prevent this one, and close next the dialog and those
+  // under it that were opened with no press in between. By the standard they let go of a dialog that loses its `open`,
+  // and take it up anew as that comes back. Then the one on top, where focus is, is asked as at any other time
+  if (!event.cancelable) {
+    dialog.open = false
+    dialog.open = true
+
+    if ((document.activeElement!.closest('dialog') ?? dialog) === dialog) {
+      // Not at once: as it closes, it gives focus back to the next one, which is still to hear of the same Escape
+      setTimeout(askDialog, 0, dialog)
+    }
+
+    return
+  }
+
   if (refused || isHiding(dialog)) {
     event.preventDefault()
     return
@@ -187,8 +202,7 @@ export function cancelDialog<E extends CancelEvent>(
 
   handler?.(event)
 
-  // One that cannot be prevented is closed by the browser, as by a second Escape in a row in Chrome
-  if (event.cancelable && !event.defaultPrevented) {
+  if (!event.defaultPrevented) {
     event.preventDefault()
     hideDialog(dialog)
   }
