@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.2.0](https://github.com/TrigenSoftware/b6x/compare/v1.1.1...v1.2.0) (2026-12-26)
+
+### Features
+
+* add `FormRefusal`, which says what a field has refused, and the hook `useSecondPressGuard` ([97181fd](https://github.com/TrigenSoftware/b6x/commit/97181fdfd11fa364f394b528aa6fe1fe651cc5bd))
+
+### Bug Fixes
+
+* draw the focus ring of a `DatePicker` in Safari, and on an iPhone put back the page under a `Dialog` and keep the result of a `Form` clear of the keyboard ([30a6766](https://github.com/TrigenSoftware/b6x/commit/30a6766237e3f16a87f63cee0c1fb6728d2892b0))
+
 ## [1.1.1](https://github.com/TrigenSoftware/b6x/compare/v1.1.0...v1.1.1) (2026-12-25)
 
 ### Bug Fixes
