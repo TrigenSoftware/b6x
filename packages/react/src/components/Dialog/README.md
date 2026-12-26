@@ -85,7 +85,7 @@ It has no props of its own. It takes those of a `<div>`, `className` and `ref` t
 | `any` | The same, and a press on the backdrop. |
 | `none` | Nothing but its owner, as while a save that cannot be called back is on its way. |
 
-`onCancel` comes first, as it is asked to close, and may prevent it. A dialog that is not prevented leaves by itself, and `onClose` comes at the end, where its owner sets `open` to `false`.
+`onCancel` comes first, as it is asked to close, and may prevent it, however many times in a row. The native dialog alone closes in Chrome and Firefox after several Escapes, whatever its owner says. A dialog that is not prevented leaves by itself, and `onClose` comes at the end, where its owner sets `open` to `false`.
 
 `onClose` comes after its owner has closed it as well. So where a button in the dialog calls the same handler, as in [the sheet](#a-sheet) below, that runs twice. Setting `open` to `false` again changes nothing, but a step back in the history would be made twice.
 

@@ -6,6 +6,7 @@ import {
   it,
   vi
 } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { stubFinger } from '../../focus.mock.ts'
 import {
   append,
@@ -768,6 +769,114 @@ describe('common', () => {
 
             expect(handler).not.toHaveBeenCalled()
             expect(dialog.open).toBe(true)
+          })
+
+          // As after several Escapes in a row in Chrome and Firefox, which close the dialog next
+          describe('when it cannot be prevented', () => {
+            function listen(id: string, handler?: (event: Event) => void) {
+              get(id).addEventListener('cancel', event => cancelDialog(get(id), event, false, handler))
+            }
+
+            function cancel(id: string) {
+              get(id).dispatchEvent(createCancel({
+                cancelable: false
+              }))
+            }
+
+            function prevent(event: Event) {
+              event.preventDefault()
+            }
+
+            function nextTask() {
+              return new Promise(resolve => setTimeout(resolve))
+            }
+
+            it('should ask the owner once, by one that can be', async () => {
+              const handler = vi.fn(prevent)
+
+              append('<dialog id="dialog"></dialog>')
+              listen('dialog', handler)
+              showDialog(get('dialog'))
+              cancel('dialog')
+              await nextTask()
+
+              expect(handler).toHaveBeenCalledOnce()
+              expect(get('dialog').matches(':modal')).toBe(true)
+            })
+
+            it('should ask it with focus nowhere too', async () => {
+              const handler = vi.fn()
+
+              append('<dialog id="dialog"></dialog>')
+              listen('dialog', handler)
+              showDialog(get('dialog'))
+              get('dialog').blur()
+              cancel('dialog')
+              await nextTask()
+
+              expect(handler).toHaveBeenCalledOnce()
+              expect(get('dialog').open).toBe(false)
+            })
+
+            // The browser goes on to it, and closes them both
+            it('should not ask the owner of the one under it, though it closes at once', async () => {
+              const handler = vi.fn()
+
+              append('<dialog id="dialog"></dialog><dialog id="question"></dialog>')
+              listen('dialog', handler)
+              listen('question')
+              showDialog(get('dialog'))
+              showDialog(get('question'))
+              cancel('question')
+              cancel('dialog')
+              await nextTask()
+
+              expect(get('question').open).toBe(false)
+              expect(get('dialog').open).toBe(true)
+              expect(handler).not.toHaveBeenCalled()
+            })
+
+            it('should leave each in its place, and focus where it is', async () => {
+              append(`
+                <dialog id="dialog"></dialog>
+                <dialog id="question">
+                  <button></button>
+                  <input id="field">
+                </dialog>
+              `)
+              listen('dialog', prevent)
+              listen('question', prevent)
+              showDialog(get('dialog'))
+              showDialog(get('question'))
+              get('field').focus()
+              cancel('question')
+              cancel('dialog')
+              await nextTask()
+
+              expect(document.elementFromPoint(innerWidth / 2, innerHeight / 2)!.closest('dialog')).toBe(get('question'))
+              expect(get('field')).toHaveFocus()
+            })
+
+            it('should not cut short the way out', async () => {
+              append(`
+                <style>
+                  dialog {
+                    transition: opacity 500ms;
+                  }
+
+                  dialog[data-hiding] {
+                    opacity: 0;
+                  }
+                </style>
+                <dialog id="dialog"></dialog>
+              `)
+              listen('dialog')
+              showDialog(get('dialog'))
+              // Some of them Chrome lets nobody prevent
+              await userEvent.keyboard('{Escape}'.repeat(10))
+
+              expect(get('dialog').open).toBe(true)
+            })
           })
         })
 

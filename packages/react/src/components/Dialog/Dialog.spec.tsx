@@ -247,6 +247,30 @@ describe('react', () => {
         expect(dialog.open).toBe(true)
       })
 
+      it('should stay however many times in a row its owner prevents the cancel', async () => {
+        const onCancel = vi.fn((event: SyntheticEvent) => event.preventDefault())
+        const onClose = vi.fn()
+
+        render(
+          <Dialog
+            aria-label='Plant'
+            open
+            onCancel={onCancel}
+            onClose={onClose}
+          >
+            <button>Water</button>
+            <input/>
+          </Dialog>
+        )
+        await userEvent.click(screen.getByRole('textbox'))
+        // Some of them Chrome lets nobody prevent
+        await userEvent.keyboard('{Escape}'.repeat(10))
+
+        expect(onCancel).toHaveBeenCalledTimes(10)
+        expect(onClose).not.toHaveBeenCalled()
+        expect(screen.getByRole('textbox')).toHaveFocus()
+      })
+
       it('should come back with what was typed when its owner keeps it open', async () => {
         const onClose = vi.fn()
 
