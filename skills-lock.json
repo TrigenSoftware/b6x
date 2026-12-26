@@ -71,8 +71,8 @@
       "sourceType": "github"
     },
     "native-overlays": {
-      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
-      "computedHash": "f313d5934cebf28a0fd5224432970576dff9e517cb4afab19808a6c78fbebbe6",
+      "commit": "5d761cd192a2317b0e7dad66904a3d6f77681579",
+      "computedHash": "651d7bb8d8fd0f65671a3f54f7e22051e8ae2e790f164d311b5920d012d25356",
       "skillPath": "skills/native-overlays/SKILL.md",
       "source": "TrigenSoftware/scripts",
       "sourceType": "github"
