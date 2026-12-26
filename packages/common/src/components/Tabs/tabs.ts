@@ -32,8 +32,8 @@ export function getTabPanelId(id: string, value: string) {
  * it, by `scroll-margin` of the tab, and how smooth that is, by `scroll-behavior` of the row.
  * @param tab - The tab, as it is pressed.
  */
-export function scrollToTab(tab: EventTarget | null) {
-  (tab as Element).scrollIntoView({
+export function scrollToTab(tab: Element) {
+  tab.scrollIntoView({
     block: 'nearest',
     inline: 'nearest'
   })

@@ -154,8 +154,8 @@ export function hideDialog(dialog: HTMLDialogElement) {
  * Ask a dialog to close, in the browser's own word for it, `cancel`.
  * @param target - The dialog, or a button in it, as it is pressed.
  */
-export function askDialog(target: EventTarget | null) {
-  (target as Element).closest('dialog')!.dispatchEvent(new Event('cancel', {
+export function askDialog(target: Element) {
+  target.closest('dialog')!.dispatchEvent(new Event('cancel', {
     cancelable: true
   }))
 }

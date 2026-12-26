@@ -258,8 +258,7 @@ describe('nanoviews', () => {
         expect(onSubmit).toHaveBeenCalledExactlyOnceWith('Bay laurel')
       })
 
-      // Nanoviews keeps the caret of a field in focus where it is, whoever writes the value
-      it.fails('should leave the caret at the end of the text taken', async () => {
+      it('should leave the caret at the end of the text taken', async () => {
         render(Plants())
         await userEvent.tab()
         await userEvent.keyboard('b{ArrowDown}{Enter}')
