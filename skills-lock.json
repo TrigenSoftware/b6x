@@ -43,8 +43,8 @@
       "sourceType": "github"
     },
     "form-states": {
-      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
-      "computedHash": "ae0796ddb085a8a5dbc45842fe4a983a43aa4156168fced9fc88e28514f72fd7",
+      "commit": "16dba1fae701c3c25348cd7b7d49039257f5f452",
+      "computedHash": "954200f437e4038ba60aa124f63b60465229769e5526c0af8f2e72343a48497c",
       "skillPath": "skills/form-states/SKILL.md",
       "source": "TrigenSoftware/scripts",
       "sourceType": "github"
@@ -57,8 +57,8 @@
       "sourceType": "github"
     },
     "layout-stability": {
-      "commit": "bbd8966aa5a7fb6029dd8c721cad8c699160aa77",
-      "computedHash": "2c0b72ce174b1eae74d7fc16b9e97557aa0a1ada7b45291b3a5a048de5ef0b07",
+      "commit": "16dba1fae701c3c25348cd7b7d49039257f5f452",
+      "computedHash": "93c52409c403a6ae6e1479d9fc155ccc9ce6e5ed66b58e4a0ef3fb45ed9cbdcc",
       "skillPath": "skills/layout-stability/SKILL.md",
       "source": "TrigenSoftware/scripts",
       "sourceType": "github"
