@@ -5,7 +5,11 @@ import type {
 import { useState } from 'react'
 import { fn } from 'storybook/test'
 import { Button } from '../Button/index.ts'
-import { Dialog } from '../Dialog/index.ts'
+import {
+  Dialog,
+  DialogCloseButton,
+  DialogHeader
+} from '../Dialog/index.ts'
 import { Status } from '../Status/index.ts'
 import {
   type InfiniteScrollProps,
@@ -152,8 +156,10 @@ export const InDialog: Story = {
           onClose={() => setOpen(false)}
           aria-labelledby='plants-title'
         >
-          <h2 id='plants-title'>Plants</h2>
-          <Button onClick={() => setOpen(false)}>Close</Button>
+          <DialogHeader>
+            <h2 id='plants-title'>Plants</h2>
+            <DialogCloseButton as={Button}>Close</DialogCloseButton>
+          </DialogHeader>
           <PlantsRender {...props}/>
         </Dialog>
       </>

@@ -5,7 +5,7 @@ export default [
     name: 'Root',
     path: 'dist/index.js',
     import: '*',
-    limit: '600 B',
+    limit: '850 B',
     modifyRolldownConfig
   },
   {
@@ -124,14 +124,14 @@ export default [
     name: 'Dialog',
     path: 'dist/components/Dialog/index.js',
     import: '{ Dialog }',
-    limit: '1.65 kB',
+    limit: '1.7 kB',
     modifyRolldownConfig
   },
   {
-    name: 'Dialog with a handle',
+    name: 'Dialog with its parts',
     path: 'dist/components/Dialog/index.js',
     import: '*',
-    limit: '2.4 kB',
+    limit: '2.55 kB',
     modifyRolldownConfig
   },
   {

@@ -21,7 +21,7 @@ The components that b6x has, and those that may come, the most needed first. One
 - [x] `VisuallyHidden`
 - [x] `Status`
 - [x] `Form` and its parts
-- [x] `Dialog` and `DialogHandle`
+- [x] `Dialog` and its parts
 - [x] `Popover`
 - [x] `Menu`
 - [x] `Tooltip`
@@ -58,7 +58,8 @@ What `useCheckboxGroupState` and `useFileUrl` do for React, signals of [nano_kit
 
 ## Functions
 
-They are called once, as an application starts, and come from the root of both packages.
+They come from the root of both packages. One for a whole application is called once, as it starts.
 
-- [x] `guardSecondPress`
-- [ ] What catches focus as its element goes, and gives it to the section round that, or else to `main` or the dialog. To be heard with a screen reader first
+- [x] `guardSecondPress`, for a whole application
+- [x] `startFocus`, for a `Dialog` whose contents have changed
+- [ ] What catches focus as its element goes, and gives it to the section round that, or else to `main` or the dialog, for a whole application. To be heard with a screen reader first

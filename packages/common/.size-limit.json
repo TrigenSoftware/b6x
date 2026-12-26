@@ -3,7 +3,7 @@
     "name": "All publics",
     "path": "dist/index.js",
     "import": "*",
-    "limit": "1.15 kB"
+    "limit": "1.4 kB"
   },
   {
     "name": "DatePicker",
@@ -27,7 +27,7 @@
     "name": "Dialog",
     "path": "dist/components/Dialog/index.js",
     "import": "*",
-    "limit": "1.9 kB"
+    "limit": "1.95 kB"
   },
   {
     "name": "Popover",

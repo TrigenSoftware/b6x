@@ -17,7 +17,10 @@ import {
 } from 'nanoviews'
 import { Button } from '../Button/index.ts'
 import { Checkbox } from '../Checkbox/index.ts'
-import { Dialog } from '../Dialog/index.ts'
+import {
+  Dialog,
+  DialogCloseButton
+} from '../Dialog/index.ts'
 import {
   type PopoverProps,
   Popover
@@ -259,10 +262,8 @@ export const WithDialog: Story = {
           })(
             'Delete basil?'
           ),
-          Button({
-            onClick() {
-              $asked(false)
-            }
+          DialogCloseButton({
+            as: Button
           })(
             'Cancel'
           ),

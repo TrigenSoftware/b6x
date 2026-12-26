@@ -5,11 +5,14 @@ import {
 } from 'nanoviews/store'
 import {
   type Attributes,
+  type ElementFactory,
+  type PolymorphicProps,
   component$,
   dialog,
   div,
   effect$,
   fragment,
+  polymorphic$,
   if_
 } from 'nanoviews'
 import {
@@ -137,6 +140,53 @@ export const Dialog = /* @__PURE__ */ component$(({
     )
   )
 })
+
+export interface DialogHeaderProps extends Attributes<'div'> {
+  /**
+   * What the dialog finds it by.
+   */
+  'data-part'?: never
+}
+
+/**
+ * What stands over the contents of a `Dialog`, such as its title and a Close. Focus starts below it, and in
+ * it only where there is no control below.
+ */
+export const DialogHeader = /* @__PURE__ */ component$((props: DialogHeaderProps, children) => (
+  div({
+    ...props,
+    'data-part': 'header'
+  })(
+    ...children
+  )
+))
+
+export interface DialogCloseButtonProps extends PolymorphicProps<'button'> {
+  as: ElementFactory<'button'>
+}
+
+/**
+ * A button of a `Dialog`, the one given in `as`, that asks it to close: Close or Cancel. Pressed, it does what
+ * Escape does, unless its `onClick` prevents that: `onCancel` of the dialog comes first, and may prevent it too.
+ */
+export const DialogCloseButton = /* @__PURE__ */ polymorphic$(({
+  as,
+  onClick,
+  ...props
+}: DialogCloseButtonProps, children) => (
+  as({
+    ...props,
+    onClick(event) {
+      onClick?.(event)
+
+      if (!event.defaultPrevented) {
+        askDialog(event.currentTarget)
+      }
+    }
+  })(
+    ...children
+  )
+))
 
 export interface DialogHandleProps extends Attributes<'div'> {}
 

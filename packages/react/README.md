@@ -77,7 +77,7 @@ There is no entry with everything in it, so an import names what it takes:
 |-------|---------------|
 | `@b6x/react/components/<Name>` | A [component](https://github.com/TrigenSoftware/b6x#components). Each has a README with examples and its props. |
 | `@b6x/react/hooks` | All the [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/react/src/hooks#readme): the state of a control, an id for the parts of a component, the address of a chosen file, a long press, a guard of [second presses](#second-presses). |
-| `@b6x/react` | What the components are built of, such as `onBusy` and `focusWithoutKeyboard`, for the controls you write yourself, and `guardSecondPress` for an application outside of its components. |
+| `@b6x/react` | What the components are built of, such as `onBusy` and `focusWithoutKeyboard`, for the controls you write yourself, [`startFocus`](https://github.com/TrigenSoftware/b6x/tree/main/packages/react/src/components/Dialog#focus) for a `Dialog` whose contents have changed, and `guardSecondPress` for an application outside of its components. |
 
 ## Second presses
 

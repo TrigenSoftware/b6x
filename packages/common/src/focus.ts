@@ -201,6 +201,60 @@ export function isTouch() {
 }
 
 /**
+ * Take focus from a dialog itself to what it starts with: the first control below its header, and one in the
+ * header, where Close stands, only when there is none below. While that is on its way, `aria-busy`, focus waits
+ * for it on the dialog, and goes to nothing below it. Under a finger it stays there: a field would raise the
+ * on-screen keyboard over the dialog.
+ * @param dialog - The open dialog. When focus is elsewhere, as its contents have taken it, nothing happens.
+ * @param options - Those of `focus()`.
+ */
+export function focusDialog(dialog: HTMLDialogElement, options?: FocusOptions) {
+  if (document.activeElement !== dialog || isTouch()) {
+    return
+  }
+
+  // First below its header, then anywhere. By `:scope` the header is its own: the dialog may stand in that of another
+  for (const place of [':not([data-part=header], :scope [data-part=header] *)', '']) {
+    // All but a radio that is no Tab stop, as another one of its group is checked
+    for (const element of dialog.querySelectorAll<HTMLElement>(`${place}:not([type=radio]:not(:checked, :indeterminate))`)) {
+      // Not one in a hidden step. Its boxes first: while a stylesheet is on its way, Safari 26 takes all that is new
+      // for hidden until it lays the page out. One that `visibility` hides counts: a shape may be held back for a
+      // moment, so that a quick load shows none
+      if (element.ariaBusy === 'true' && element.getClientRects().length && element.checkVisibility()) {
+        // At each change it looks again: another busy part may have come instead
+        const observer = new MutationObserver(() => {
+          observer.disconnect()
+          focusDialog(dialog, options)
+        })
+
+        observer.observe(dialog, {
+          attributeFilter: ['aria-busy'],
+          childList: true,
+          subtree: true
+        })
+        return
+      }
+
+      if (tryFocus(element, options)) {
+        return
+      }
+    }
+  }
+}
+
+/**
+ * Start focus anew in an open dialog whose contents have changed, by the rules of its opening: at its next step,
+ * or after a button that goes with its own press. It knows nothing of `autoFocus`: a control with that has focus
+ * as it comes, and loses it here.
+ * @param dialog - The dialog, with its new contents. When it is not open, nothing happens.
+ * @param options - Those of `focus()`.
+ */
+export function startFocus(dialog: HTMLDialogElement, options?: FocusOptions) {
+  dialog.focus(options)
+  focusDialog(dialog, options)
+}
+
+/**
  * Whether an element opens something as it takes focus: under a finger a field raises the on-screen
  * keyboard, and on an iPhone a select opens its list, a date or a color its picker.
  * @param element - The element.

@@ -1,6 +1,7 @@
 import {
   describe,
   expect,
+  expectTypeOf,
   it,
   vi
 } from 'vitest'
@@ -22,9 +23,16 @@ import {
 } from 'nanoviews'
 import { pull } from '../../shared/touch.mock.ts'
 import {
+  type ButtonProps,
+  Button
+} from '../Button/index.ts'
+import {
+  type DialogHeaderProps,
   type DialogProps,
   Dialog,
-  DialogHandle
+  DialogCloseButton,
+  DialogHandle,
+  DialogHeader
 } from './Dialog.ts'
 
 const TRANSITION = `
@@ -533,6 +541,145 @@ describe('nanoviews', () => {
         unmount()
 
         expect($dialog()).toBeNull()
+      })
+
+      describe('DialogHeader', () => {
+        it('should leave focus to what stands below it', async () => {
+          render(Owner()(
+            DialogHeader()(
+              button()('Close')
+            ),
+            button()('Water')
+          ))
+
+          await open()
+
+          expect(screen.getByText('Water')).toHaveFocus()
+        })
+
+        it('should give its element to ref', () => {
+          const $header = signal<HTMLElement | null>(null)
+
+          render(Dialog({
+            'aria-label': 'Plant',
+            open: true
+          })(
+            DialogHeader({
+              ref: $header,
+              class: 'header'
+            })(
+              'Basil'
+            )
+          ))
+
+          expect($header()).toBe(screen.getByText('Basil'))
+          expect($header()).toHaveClass('header')
+        })
+
+        it('should take only what works', () => {
+          expectTypeOf<DialogHeaderProps['data-part']>().toEqualTypeOf<undefined>()
+        })
+      })
+
+      describe('DialogCloseButton', () => {
+        it('should ask the dialog to close as Escape does', async () => {
+          const log: string[] = []
+
+          render(Owner({
+            onCancel() {
+              log.push('cancel')
+            },
+            onClose() {
+              log.push('close')
+            }
+          })(
+            DialogCloseButton({
+              as: Button,
+              onClick() {
+                log.push('click')
+              }
+            })(
+              'Close'
+            )
+          ))
+
+          const hidden = closed(await open())
+
+          await userEvent.click(screen.getByText('Close'))
+          await hidden
+
+          expect(log).toEqual(['click', 'cancel', 'close'])
+        })
+
+        it('should leave the dialog open when the owner prevents the cancel', async () => {
+          render(Owner({
+            onCancel(event) {
+              event.preventDefault()
+            }
+          })(
+            DialogCloseButton({
+              as: Button
+            })(
+              'Close'
+            )
+          ))
+
+          const dialog = await open()
+
+          await userEvent.click(screen.getByText('Close'))
+
+          expect(dialog.open).toBe(true)
+        })
+
+        it('should not ask when its handler prevents that', async () => {
+          const onCancel = vi.fn()
+
+          render(Owner({
+            onCancel
+          })(
+            DialogCloseButton({
+              as: Button,
+              onClick(event) {
+                event.preventDefault()
+              }
+            })(
+              'Close'
+            )
+          ))
+          await open()
+          await userEvent.click(screen.getByText('Close'))
+
+          expect(onCancel).not.toHaveBeenCalled()
+        })
+
+        it('should do nothing while nothing closes the dialog', async () => {
+          const onCancel = vi.fn()
+
+          render(Owner({
+            closedBy: 'none',
+            onCancel
+          })(
+            DialogCloseButton({
+              as: Button
+            })(
+              'Close'
+            )
+          ))
+
+          const dialog = await open()
+
+          await userEvent.click(screen.getByText('Close'))
+
+          expect(dialog.open).toBe(true)
+          expect(onCancel).not.toHaveBeenCalled()
+        })
+
+        it('should take the props of what it renders', () => {
+          type Props = Parameters<typeof DialogCloseButton<typeof Button>>[0]
+
+          expectTypeOf<Props['busy']>().toEqualTypeOf<ButtonProps['busy']>()
+          expectTypeOf<object>().not.toExtend<Pick<Props, 'as'>>()
+        })
       })
 
       describe('DialogHandle', () => {

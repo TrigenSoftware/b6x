@@ -9,7 +9,10 @@ import {
 import { fn } from 'storybook/test'
 import { Button } from '../Button/index.ts'
 import { Checkbox } from '../Checkbox/index.ts'
-import { Dialog } from '../Dialog/index.ts'
+import {
+  Dialog,
+  DialogCloseButton
+} from '../Dialog/index.ts'
 import {
   type PopoverProps,
   Popover
@@ -236,7 +239,7 @@ export const WithDialog: Story = {
           aria-labelledby='delete-title'
         >
           <h2 id='delete-title'>Delete basil?</h2>
-          <Button onClick={() => setAsked(false)}>Cancel</Button>
+          <DialogCloseButton as={Button}>Cancel</DialogCloseButton>
           {' '}
           <Button onClick={() => setAsked(false)}>Delete</Button>
         </Dialog>

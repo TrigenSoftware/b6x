@@ -14,9 +14,9 @@ import {
 } from '../../page.mock.ts'
 import { touch } from '../../touch.mock.ts'
 import {
+  askDialog,
   cancelDialog,
   closeDialog,
-  focusDialog,
   hideDialog,
   isOnBackdrop,
   showDialog,
@@ -709,6 +709,28 @@ describe('common', () => {
           })
         })
 
+        describe('askDialog', () => {
+          it('should ask the dialog that a button stands in, and not the one around it', () => {
+            const onCancel = vi.fn()
+            const onOuterCancel = vi.fn()
+
+            append(`
+              <dialog id="outer">
+                <dialog id="dialog">
+                  <button id="button"></button>
+                </dialog>
+              </dialog>
+            `)
+            get('dialog').addEventListener('cancel', onCancel)
+            get('outer').addEventListener('cancel', onOuterCancel)
+
+            askDialog(get('button'))
+
+            expect(onCancel).toHaveBeenCalledOnce()
+            expect(onOuterCancel).not.toHaveBeenCalled()
+          })
+        })
+
         describe('cancelDialog', () => {
           it('should hide the dialog and tell its owner', () => {
             const handler = vi.fn()
@@ -877,111 +899,6 @@ describe('common', () => {
 
               expect(get('dialog').open).toBe(true)
             })
-          })
-        })
-
-        describe('focusDialog', () => {
-          // The contents of a component come once it is open
-          function show(contents: string) {
-            append('<dialog id="dialog"></dialog>')
-            showDialog(get('dialog'))
-            get('dialog').innerHTML = contents
-          }
-
-          it('should focus the first control that takes it', () => {
-            show(`
-              <h2 tabindex="-1"></h2>
-              <button disabled></button>
-              <button hidden></button>
-              <button id="first"></button>
-              <button></button>
-            `)
-
-            focusDialog(get('dialog'))
-
-            expect(get('first')).toHaveFocus()
-          })
-
-          it('should leave focus where the contents took it', () => {
-            show('<button></button><button id="second"></button>')
-            get('second').focus()
-
-            focusDialog(get('dialog'))
-
-            expect(get('second')).toHaveFocus()
-          })
-
-          it('should focus the checked radio of a group', () => {
-            show(`
-              <input type="radio" name="kind">
-              <input id="checked" type="radio" name="kind" checked>
-            `)
-
-            focusDialog(get('dialog'))
-
-            expect(get('checked')).toHaveFocus()
-          })
-
-          it('should focus the first radio of a group when none is checked', () => {
-            show(`
-              <input id="first" type="radio" name="kind">
-              <input type="radio" name="kind">
-            `)
-
-            focusDialog(get('dialog'))
-
-            expect(get('first')).toHaveFocus()
-          })
-
-          it('should leave focus on the dialog under a finger', () => {
-            stubFinger()
-            show('<input>')
-
-            focusDialog(get('dialog'))
-
-            expect(get('dialog')).toHaveFocus()
-          })
-
-          it('should wait for what takes the place of a busy part', async () => {
-            show('<p id="part" aria-busy="true"></p><input>')
-
-            focusDialog(get('dialog'))
-
-            expect(get('dialog')).toHaveFocus()
-
-            get('part').outerHTML = '<p id="part" aria-busy="true"></p>'
-            await Promise.resolve()
-
-            expect(get('dialog')).toHaveFocus()
-
-            get('part').outerHTML = '<input id="first">'
-            await Promise.resolve()
-
-            expect(get('first')).toHaveFocus()
-          })
-
-          it('should wait for a part to be busy no more', async () => {
-            show('<div id="part" aria-busy="true"><input id="first"></div>')
-
-            focusDialog(get('dialog'))
-
-            expect(get('dialog')).toHaveFocus()
-
-            get('part').ariaBusy = 'false'
-            await Promise.resolve()
-
-            expect(get('first')).toHaveFocus()
-          })
-
-          it('should leave focus where it has moved while it waited', async () => {
-            show('<p id="part" aria-busy="true"></p><input id="second">')
-
-            focusDialog(get('dialog'))
-            get('second').focus()
-            get('part').outerHTML = '<input>'
-            await Promise.resolve()
-
-            expect(get('second')).toHaveFocus()
           })
         })
 

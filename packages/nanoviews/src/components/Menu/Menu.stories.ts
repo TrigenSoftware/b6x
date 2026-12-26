@@ -15,7 +15,10 @@ import {
   hr
 } from 'nanoviews'
 import { Button } from '../Button/index.ts'
-import { Dialog } from '../Dialog/index.ts'
+import {
+  Dialog,
+  DialogCloseButton
+} from '../Dialog/index.ts'
 import {
   Menu,
   MenuItem,
@@ -216,10 +219,8 @@ export const WithDialog: Story = {
           })(
             'Delete basil?'
           ),
-          Button({
-            onClick() {
-              $asked(false)
-            }
+          DialogCloseButton({
+            as: Button
           })(
             'Cancel'
           ),

@@ -7,7 +7,10 @@ import {
   useState
 } from 'react'
 import { Button } from '../Button/index.ts'
-import { Dialog } from '../Dialog/index.ts'
+import {
+  Dialog,
+  DialogCloseButton
+} from '../Dialog/index.ts'
 import {
   type TooltipProps,
   Tooltip
@@ -200,7 +203,7 @@ export const InDialog: Story = {
           aria-labelledby='basil-title'
         >
           <h2 id='basil-title'>Basil</h2>
-          <Button onClick={() => setOpen(false)}>Close</Button>
+          <DialogCloseButton as={Button}>Close</DialogCloseButton>
           {' '}
           <MoreRender {...props}/>
         </Dialog>

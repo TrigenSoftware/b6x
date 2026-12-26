@@ -14,6 +14,7 @@ import { PHOTOS } from '../../shared/photo.mock.ts'
 import { Button } from '../Button/index.ts'
 import {
   Dialog,
+  DialogCloseButton,
   DialogHandle
 } from '../Dialog/index.ts'
 import { Status } from '../Status/index.ts'
@@ -254,8 +255,8 @@ export const PhotoViewer: Story = {
             })(
               'Next'
             ),
-            Button({
-              onClick: close
+            DialogCloseButton({
+              as: Button
             })(
               'Close'
             )

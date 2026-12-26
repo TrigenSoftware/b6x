@@ -9,6 +9,7 @@ import { pointAt } from '../../shared/touch.mock.ts'
 import { Button } from '../Button/index.ts'
 import {
   Dialog,
+  DialogCloseButton,
   DialogHandle
 } from '../Dialog/index.ts'
 import { ZoomArea } from './ZoomArea.tsx'
@@ -188,7 +189,6 @@ export const InDialog: Story = {
   },
   render: function Render({ minZoom, maxZoom, doublePressZoom }) {
     const [open, setOpen] = useState(true)
-    const onCloseCallback = () => setOpen(false)
 
     return (
       <>
@@ -204,11 +204,11 @@ export const InDialog: Story = {
         <Dialog
           className='viewer'
           open={open}
-          onClose={onCloseCallback}
+          onClose={() => setOpen(false)}
           aria-label='Photo'
         >
           <DialogHandle className='bar'>
-            <Button onClick={onCloseCallback}>Close</Button>
+            <DialogCloseButton as={Button}>Close</DialogCloseButton>
           </DialogHandle>
           <ZoomArea
             className='photo'

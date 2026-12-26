@@ -122,7 +122,7 @@ It is no component of its own: a [`Dialog`](../Dialog/README.md) with a `Carouse
 import { type MouseEvent, useState } from 'react'
 import { Button } from '@b6x/react/components/Button'
 import { Carousel } from '@b6x/react/components/Carousel'
-import { Dialog, DialogHandle } from '@b6x/react/components/Dialog'
+import { Dialog, DialogCloseButton, DialogHandle } from '@b6x/react/components/Dialog'
 import { Status } from '@b6x/react/components/Status'
 import { ZoomArea } from '@b6x/react/components/ZoomArea'
 import styles from './PhotoViewer.module.css'
@@ -169,7 +169,7 @@ export function PhotoViewer({ photos, open, onClose }: PhotoViewerProps) {
         >
           Next
         </Button>
-        <Button onClick={onClose}>Close</Button>
+        <DialogCloseButton as={Button}>Close</DialogCloseButton>
       </DialogHandle>
       <Carousel
         className={styles.photos}

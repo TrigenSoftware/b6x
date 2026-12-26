@@ -7,16 +7,19 @@ import {
   vi
 } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import { stubFinger } from './focus.mock.ts'
 import {
   append,
   drawPage,
   get
 } from './page.mock.ts'
 import {
+  focusDialog,
   focusWithoutKeyboard,
   isKeyboardUp,
   isKeyTaken,
   lowerKeyboard,
+  startFocus,
   watchLostFocus
 } from './focus.ts'
 
@@ -193,6 +196,287 @@ describe('common', () => {
         await userEvent.click(field)
 
         expect(field.inputMode).toBe('search')
+      })
+    })
+
+    describe('focusDialog', () => {
+      // The contents of a component come once it is open
+      function show(contents: string) {
+        append('<dialog id="dialog"></dialog>')
+        get<HTMLDialogElement>('dialog').showModal()
+        get('dialog').innerHTML = contents
+      }
+
+      afterEach(() => vi.unstubAllGlobals())
+
+      it('should focus the first control that takes it', () => {
+        show(`
+          <h2 tabindex="-1"></h2>
+          <button disabled></button>
+          <button hidden></button>
+          <button id="first"></button>
+          <button></button>
+        `)
+
+        focusDialog(get('dialog'))
+
+        expect(get('first')).toHaveFocus()
+      })
+
+      it('should leave focus where the contents took it', () => {
+        show('<button></button><button id="second"></button>')
+        get('second').focus()
+
+        focusDialog(get('dialog'))
+
+        expect(get('second')).toHaveFocus()
+      })
+
+      it('should focus the checked radio of a group', () => {
+        show(`
+          <input type="radio" name="kind">
+          <input id="checked" type="radio" name="kind" checked>
+        `)
+
+        focusDialog(get('dialog'))
+
+        expect(get('checked')).toHaveFocus()
+      })
+
+      it('should focus the first radio of a group when none is checked', () => {
+        show(`
+          <input id="first" type="radio" name="kind">
+          <input type="radio" name="kind">
+        `)
+
+        focusDialog(get('dialog'))
+
+        expect(get('first')).toHaveFocus()
+      })
+
+      it('should pass over the header', () => {
+        show(`
+          <div data-part="header">
+            <h2></h2>
+            <button></button>
+          </div>
+          <button id="first"></button>
+        `)
+
+        focusDialog(get('dialog'))
+
+        expect(get('first')).toHaveFocus()
+      })
+
+      it('should focus a control of the header when there is none below', () => {
+        show(`
+          <div data-part="header">
+            <button id="close"></button>
+          </div>
+          <p></p>
+        `)
+
+        focusDialog(get('dialog'))
+
+        expect(get('close')).toHaveFocus()
+      })
+
+      it('should not wait for a busy header', () => {
+        show(`
+          <div data-part="header" aria-busy="true">
+            <p aria-busy="true"></p>
+          </div>
+          <button id="first"></button>
+        `)
+
+        focusDialog(get('dialog'))
+
+        expect(get('first')).toHaveFocus()
+      })
+
+      it('should wait for a busy part, and not take a control of the header', async () => {
+        show(`
+          <div data-part="header">
+            <button></button>
+          </div>
+          <p id="part" aria-busy="true"></p>
+        `)
+
+        focusDialog(get('dialog'))
+
+        expect(get('dialog')).toHaveFocus()
+
+        get('part').outerHTML = '<input id="first">'
+        await Promise.resolve()
+
+        expect(get('first')).toHaveFocus()
+      })
+
+      it('should know its own header from the one it stands in', () => {
+        append(`
+          <dialog id="outer">
+            <div data-part="header">
+              <dialog id="dialog"></dialog>
+            </div>
+          </dialog>
+        `)
+        get<HTMLDialogElement>('outer').showModal()
+        get<HTMLDialogElement>('dialog').showModal()
+        get('dialog').innerHTML = `
+          <div data-part="header">
+            <button></button>
+          </div>
+          <button id="first"></button>
+        `
+
+        focusDialog(get('dialog'))
+
+        expect(get('first')).toHaveFocus()
+      })
+
+      it('should leave focus on the dialog under a finger', () => {
+        stubFinger()
+        show('<input>')
+
+        focusDialog(get('dialog'))
+
+        expect(get('dialog')).toHaveFocus()
+      })
+
+      it('should wait for what takes the place of a busy part', async () => {
+        show('<p id="part" aria-busy="true"></p><input>')
+
+        focusDialog(get('dialog'))
+
+        expect(get('dialog')).toHaveFocus()
+
+        get('part').outerHTML = '<p id="part" aria-busy="true"></p>'
+        await Promise.resolve()
+
+        expect(get('dialog')).toHaveFocus()
+
+        get('part').outerHTML = '<input id="first">'
+        await Promise.resolve()
+
+        expect(get('first')).toHaveFocus()
+      })
+
+      it('should wait for a part to be busy no more', async () => {
+        show('<div id="part" aria-busy="true"><input id="first"></div>')
+
+        focusDialog(get('dialog'))
+
+        expect(get('dialog')).toHaveFocus()
+
+        get('part').ariaBusy = 'false'
+        await Promise.resolve()
+
+        expect(get('first')).toHaveFocus()
+      })
+
+      it('should not wait for one in a hidden step', () => {
+        show('<div hidden><p aria-busy="true"></p></div><input id="first">')
+
+        focusDialog(get('dialog'))
+
+        expect(get('first')).toHaveFocus()
+      })
+
+      it('should wait for one that is not shown yet, held back so that a quick load shows no shape', () => {
+        show('<p style="visibility: hidden" aria-busy="true"></p><input>')
+
+        focusDialog(get('dialog'))
+
+        expect(get('dialog')).toHaveFocus()
+      })
+
+      it('should wait for one that Safari takes for hidden, as it has not laid the page out yet', () => {
+        show('<p id="part" aria-busy="true"></p><input>')
+
+        const getClientRects = vi.spyOn(get('part'), 'getClientRects')
+
+        // As it does while a stylesheet is on its way
+        vi.spyOn(get('part'), 'checkVisibility').mockImplementation(() => getClientRects.mock.calls.length > 0)
+
+        focusDialog(get('dialog'))
+
+        expect(get('dialog')).toHaveFocus()
+      })
+
+      it('should leave focus where it has moved while it waited', async () => {
+        show('<p id="part" aria-busy="true"></p><input id="second">')
+
+        focusDialog(get('dialog'))
+        get('second').focus()
+        get('part').outerHTML = '<input>'
+        await Promise.resolve()
+
+        expect(get('second')).toHaveFocus()
+      })
+    })
+
+    describe('startFocus', () => {
+      // The next step of a dialog, its button pressed
+      function show(step: string) {
+        append(`
+          <dialog id="dialog">
+            <div id="step"></div>
+            <button id="next"></button>
+          </dialog>
+        `)
+
+        const dialog = get<HTMLDialogElement>('dialog')
+
+        dialog.showModal()
+        get('next').focus()
+        get('step').innerHTML = step
+
+        return dialog
+      }
+
+      afterEach(() => vi.unstubAllGlobals())
+
+      it('should take focus to the first control of what has come', () => {
+        startFocus(show('<input id="first"><input>'))
+
+        expect(get('first')).toHaveFocus()
+      })
+
+      it('should take it to the dialog under a finger', () => {
+        stubFinger()
+
+        const dialog = show('<input>')
+
+        startFocus(dialog)
+
+        expect(dialog).toHaveFocus()
+      })
+
+      it('should scroll nothing when asked so, after a wait too', async () => {
+        const dialog = show('<div style="block-size: 200vh"></div><p id="part" aria-busy="true"></p>')
+
+        // Not in sight itself
+        dialog.style.cssText = 'position: absolute; inset-block-start: 200vh'
+        startFocus(dialog, {
+          preventScroll: true
+        })
+        get('part').outerHTML = '<input id="first">'
+        await Promise.resolve()
+
+        expect(get('first')).toHaveFocus()
+        expect(dialog.scrollTop).toBe(0)
+        expect(scrollY).toBe(0)
+      })
+
+      it('should leave focus alone when the dialog is not open', () => {
+        const dialog = show('<input>')
+
+        append('<button id="opener"></button>')
+        dialog.close()
+        get('opener').focus()
+        startFocus(dialog)
+
+        expect(get('opener')).toHaveFocus()
       })
     })
 
