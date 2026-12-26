@@ -14,6 +14,7 @@ import {
 } from './page.mock.ts'
 import {
   focusWithoutKeyboard,
+  isKeyboardUp,
   isKeyTaken,
   lowerKeyboard,
   watchLostFocus
@@ -192,6 +193,51 @@ describe('common', () => {
         await userEvent.click(field)
 
         expect(field.inputMode).toBe('search')
+      })
+    })
+
+    describe('isKeyboardUp', () => {
+      // As much of the window is seen, zoomed in or not
+      function stubSeen(height: number, scale = 1) {
+        vi.stubGlobal('visualViewport', {
+          height: height / scale,
+          scale
+        })
+      }
+
+      afterEach(() => vi.unstubAllGlobals())
+
+      it('should tell when the keyboard takes a part of the window', () => {
+        stubSeen(innerHeight - 300)
+
+        expect(isKeyboardUp()).toBe(true)
+      })
+
+      it('should tell so at the end of the page, where an iPhone takes it from `innerHeight` too', () => {
+        const height = innerHeight - 300
+
+        vi.stubGlobal('innerHeight', height)
+        stubSeen(height)
+
+        expect(isKeyboardUp()).toBe(true)
+      })
+
+      it('should tell so in a page zoomed in', () => {
+        stubSeen(innerHeight - 300, 1.5)
+
+        expect(isKeyboardUp()).toBe(true)
+      })
+
+      it('should not take the zoom for it', () => {
+        stubSeen(innerHeight, 1.5)
+
+        expect(isKeyboardUp()).toBe(false)
+      })
+
+      it('should not take for it the few pixels that an iPhone leaves out in a page zoomed in', () => {
+        stubSeen(innerHeight - 8, 4.8)
+
+        expect(isKeyboardUp()).toBe(false)
       })
     })
 

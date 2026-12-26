@@ -53,11 +53,15 @@ export function watchResult(result: HTMLElement) {
         block: 'nearest'
       })
 
-      const { offsetTop, height } = visualViewport!
+      const { pageTop, height } = visualViewport!
+      // Where what is seen starts, as a rectangle is counted. Chrome counts that from the top of the window, which
+      // the keyboard moves out of sight. An iPhone counts it from what is seen, so there it is 0, and less than that
+      // while `pageTop` is still the one of before the scroll
+      const top = Math.max(pageTop - scrollY, 0)
 
       // By more than a pixel, which is no keyboard. On an iPhone it covers the end of a dialog as tall as the
       // window, and there is nothing to scroll there
-      if (result.getBoundingClientRect().bottom > offsetTop + height + 1) {
+      if (result.getBoundingClientRect().bottom > top + height + 1) {
         lowerKeyboard(document.activeElement as HTMLElement)
       }
     }

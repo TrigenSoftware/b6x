@@ -47,7 +47,8 @@ function getScrollbar() {
 // It takes a part of the window
 function raiseKeyboard() {
   vi.stubGlobal('visualViewport', {
-    height: innerHeight - 300
+    height: innerHeight - 300,
+    scale: 1
   })
 }
 
@@ -678,20 +679,6 @@ describe('common', () => {
               hideDialog(get('dialog'))
 
               expect(scrollY).toBe(1200)
-            })
-
-            it('should not be taken for a height that the browser rounds', async () => {
-              await showWithField()
-              get('field').focus()
-              vi.stubGlobal('visualViewport', {
-                height: innerHeight - 0.5
-              })
-              await scrollPage(1200)
-
-              hideDialog(get('dialog'))
-
-              expect(scrollY).toBe(1200)
-              expect(get('field')).toHaveFocus()
             })
 
             it('should leave alone a page whose own field has raised it', async () => {

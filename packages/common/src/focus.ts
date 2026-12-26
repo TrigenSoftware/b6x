@@ -7,6 +7,8 @@ interface Opening {
   parent: Opening | undefined
 }
 
+// No on-screen keyboard is as low, in pixels. In a page zoomed in an iPhone tells of up to 8 fewer than are seen
+const LEAST_KEYBOARD = 20
 let openings: WeakMap<Element, Opening> | undefined
 
 /**
@@ -184,8 +186,9 @@ export function focusWithoutKeyboard(field: HTMLInputElement | HTMLTextAreaEleme
  */
 /* @__NO_SIDE_EFFECTS__ */
 export function isKeyboardUp() {
-  // A pixel less is no keyboard, as Firefox rounds `innerHeight` up
-  return visualViewport!.height < innerHeight - 1
+  // `scale` makes up for the zoom. Not against `innerHeight`: on an iPhone it shrinks with the keyboard too, at the
+  // end of the page
+  return visualViewport!.height * visualViewport!.scale < document.documentElement.clientHeight - LEAST_KEYBOARD
 }
 
 /**

@@ -17,6 +17,16 @@ import {
   watchResult
 } from './form.ts'
 
+// The on-screen keyboard has moved what is seen down by 100 pixels, to show the field. In Chrome `pageTop` is then
+// that far past the scroll of the page, and on an iPhone it is the scroll
+function raiseKeyboard(pageTop: number, height: number) {
+  vi.stubGlobal('visualViewport', {
+    offsetTop: 100,
+    pageTop,
+    height
+  })
+}
+
 describe('common', () => {
   describe('components', () => {
     describe('Form', () => {
@@ -112,19 +122,30 @@ describe('common', () => {
             const field = get<HTMLInputElement>('field')
 
             field.focus()
-            await say('Wrong password')
-
-            expect(field.inputMode).toBe('')
-
-            await say('')
-            vi.stubGlobal('visualViewport', {
-              offsetTop: 0,
-              height: 50
-            })
+            raiseKeyboard(scrollY, 50)
             await say('Wrong password')
 
             expect(field.inputMode).toBe('none')
             expect(field).toHaveFocus()
+          })
+
+          it('should leave the keyboard up where the result is in view above it', async () => {
+            append('<input id="field">')
+
+            const field = get<HTMLInputElement>('field')
+
+            field.focus()
+            raiseKeyboard(scrollY + 100, 50)
+            await say('Wrong password')
+
+            expect(field.inputMode).toBe('')
+
+            // An iPhone tells where that is a moment after the scroll
+            await say('')
+            raiseKeyboard(scrollY - 100, 150)
+            await say('Wrong password')
+
+            expect(field.inputMode).toBe('')
           })
 
           it('should stop', async () => {

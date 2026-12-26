@@ -33,10 +33,11 @@
 
 /**
  * Its focus is seen round the whole, by the ring of the browser. As in any text field it is there after a
- * press too, and Safari matches no `:focus-visible` while a part of a date has focus
+ * press too. While a part of a date has focus Safari matches no `:focus-visible`, and does not draw what
+ * `:has(> input:focus)` matches
  */
 
-:where(.root:has(> input:focus)) {
+:where(.root:focus-within) {
   outline: auto;
 }
 
