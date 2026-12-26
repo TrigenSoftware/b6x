@@ -39,7 +39,7 @@ The components that b6x has, and those that may come, the most needed first. One
 
 ## Hooks
 
-They are for React alone. In Nanoviews a signal holds a state, and a behavior is a custom event: `onLongPress` for `useLongPress`.
+They are for React, and only the last one is for Nanoviews too. There a signal holds a state, and a behavior of an element is a custom event: `onLongPress` for `useLongPress`.
 
 - [x] `useId`
 - [x] `useTextState`
@@ -49,8 +49,9 @@ They are for React alone. In Nanoviews a signal holds a state, and a behavior is
 - [x] `useLongPress`
 - [x] `useCheckboxGroupState`
 - [x] `useFileUrl`
+- [x] `useSecondPressGuard`
 
-What the last two do for React, signals of [nano_kit](https://github.com/TrigenSoftware/nano_kit) do for Nanoviews:
+What `useCheckboxGroupState` and `useFileUrl` do for React, signals of [nano_kit](https://github.com/TrigenSoftware/nano_kit) do for Nanoviews:
 
 - [x] `toggleOf`: whether a value is chosen, in a list or alone. `checked` of a `Checkbox` or a `Radio` writes to the signal by it
 - [x] `fileUrl` of `@nano_kit/platform-web`: the address of a chosen file

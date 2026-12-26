@@ -80,23 +80,19 @@ There is no entry with everything in it, so an import names what it takes:
 | Entry | What it holds |
 |-------|---------------|
 | `@b6x/nanoviews/components/<Name>` | A [component](https://github.com/TrigenSoftware/b6x#components). Each has a README with examples and its props. |
+| `@b6x/nanoviews/hooks` | The [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews/src/hooks#readme): a guard of [second presses](#second-presses). |
 | `@b6x/nanoviews/custom-events/<name>` | A [custom event](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews/src/custom-events#readme), a prop of any element, such as `onLongPress`. |
-| `@b6x/nanoviews` | What the components are built of, such as `onBusy` and `focusWithoutKeyboard`, for the controls you write yourself, and [`guardSecondPress`](#second-presses) for the whole application. |
+| `@b6x/nanoviews` | What the components are built of, such as `onBusy` and `focusWithoutKeyboard`, for the controls you write yourself, and `guardSecondPress` for an application outside of its components. |
 
 ## Second presses
 
-A press may take what it was aimed at from under the pointer: a dialog closes, a page opens, a row goes. The second press of a double one then falls on what has come there. `guardSecondPress` refuses it, and an application calls it once, where it starts in the browser:
+The second press of a double one may fall on what the first has brought under the pointer, such as the page under a dialog that closed. The hook [`useSecondPressGuard`](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews/src/hooks#usesecondpressguard) in the root component of an application refuses it. Outside of components `guardSecondPress` does the same, and returns what stops it:
 
 ```ts
 import { guardSecondPress } from '@b6x/nanoviews'
 
 guardSecondPress()
 ```
-
-- Where what was pressed still stands, every press counts, however quick: a box ticked and unticked, a word selected, two buttons side by side.
-- A button that its own press makes anew is another one, so it takes no second press for half a second.
-- A press of the keyboard is never refused, nor is one that a script makes, as Testing Library does in a test.
-- It returns what stops it, so it fits an effect of the root component too: `effect$(guardSecondPress)`.
 
 ## Styles
 

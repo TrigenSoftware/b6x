@@ -1,4 +1,6 @@
 import {
+  afterEach,
+  beforeEach,
   describe,
   expect,
   expectTypeOf,
@@ -12,13 +14,17 @@ import {
   screen,
   waitFor
 } from '@nanoviews/testing-library'
-import { signal } from 'nanoviews/store'
+import {
+  type Accessor,
+  signal
+} from 'nanoviews/store'
 import {
   context$,
   div,
   legend,
   option,
-  p
+  p,
+  if_
 } from 'nanoviews'
 import {
   type ButtonProps,
@@ -36,6 +42,7 @@ import { VisuallyHidden } from '../VisuallyHidden/index.ts'
 import {
   type FormButtonProps,
   type FormControlProps,
+  type FormRefusalProps,
   Form,
   FormButton,
   FormControl,
@@ -44,6 +51,7 @@ import {
   FormHint,
   FormLabel,
   FormMessage,
+  FormRefusal,
   FormResult
 } from './Form.ts'
 
@@ -736,7 +744,175 @@ describe('nanoviews', () => {
         })
       })
 
+      describe('FormRefusal', () => {
+        beforeEach(() => {
+          vi.useFakeTimers()
+        })
+
+        afterEach(() => {
+          vi.useRealTimers()
+        })
+
+        it('should show its words at once, and have them said in new nodes after a silence', () => {
+          render(Form()(
+            FormMessage()(
+              FormRefusal({
+                of: signal([]),
+                'data-testid': 'refusal'
+              })(
+                p()('Up to 5 MB')
+              )
+            )
+          ))
+
+          const refusal = screen.getByTestId('refusal')
+          const words = screen.getByText('Up to 5 MB')
+
+          expect(refusal).toHaveAttribute('inert')
+
+          vi.runOnlyPendingTimers()
+
+          expect(refusal).not.toHaveAttribute('inert')
+          // Not the element from before: a live region tells of what comes into it
+          expect(screen.getByText('Up to 5 MB')).not.toBe(words)
+        })
+
+        it('should do so again at a new refusal in the same words', () => {
+          const $refused = signal([new File([], 'garden.png')])
+
+          render(Form()(
+            FormMessage()(
+              FormRefusal({
+                of: $refused,
+                'data-testid': 'refusal'
+              })(
+                p()('Up to 5 MB')
+              )
+            )
+          ))
+
+          const refusal = screen.getByTestId('refusal')
+
+          vi.runOnlyPendingTimers()
+
+          const words = screen.getByText('Up to 5 MB')
+
+          $refused([...$refused()])
+
+          expect(screen.getByTestId('refusal')).toBe(refusal)
+          expect(refusal).toHaveAttribute('inert')
+
+          vi.runOnlyPendingTimers()
+
+          expect(refusal).not.toHaveAttribute('inert')
+          expect(screen.getByText('Up to 5 MB')).not.toBe(words)
+        })
+
+        it('should have only the last said of a few that come one upon another, and none once it has gone', () => {
+          const $refused = signal<{ words: string } | undefined>({
+            words: 'Up to 5 MB'
+          })
+
+          render(Form()(
+            if_($refused)($refusal => (
+              FormRefusal({
+                of: $refusal,
+                'data-testid': 'refusal'
+              })(
+                () => $refusal().words
+              )
+            ))
+          ))
+          $refused({
+            words: 'Not an image'
+          })
+
+          expect(vi.getTimerCount()).toBe(1)
+
+          vi.runOnlyPendingTimers()
+
+          expect(screen.getByTestId('refusal')).not.toHaveAttribute('inert')
+          expect(screen.getByTestId('refusal')).toHaveTextContent('Not an image')
+
+          $refused({
+            words: 'Up to 5 MB'
+          })
+          $refused(undefined)
+
+          expect(screen.queryByTestId('refusal')).not.toBeInTheDocument()
+          expect(vi.getTimerCount()).toBe(0)
+        })
+
+        it('should come into view each time', () => {
+          const $refused = signal<object>([])
+
+          render(
+            div({
+              style: {
+                blockSize: '100px',
+                overflow: 'auto'
+              },
+              'data-testid': 'scroller'
+            })(
+              div({
+                style: {
+                  blockSize: '500px'
+                }
+              }),
+              FormRefusal({
+                of: $refused
+              })(
+                'Up to 5 MB'
+              )
+            )
+          )
+
+          const scroller = screen.getByTestId('scroller')
+          const end = scroller.scrollHeight - scroller.clientHeight
+
+          expect(scroller.scrollTop).toBe(end)
+
+          scroller.scrollTop = 0
+          $refused([])
+
+          expect(scroller.scrollTop).toBe(end)
+        })
+
+        it('should give its element the props and `ref`, and be no object of its own to a screen reader', () => {
+          const ref = vi.fn()
+          const $refused = signal<object>([])
+
+          render(FormRefusal({
+            class: 'refusal',
+            ref,
+            of: $refused,
+            'data-testid': 'refusal'
+          }))
+
+          const refusal = screen.getByTestId('refusal')
+
+          expect(refusal).toHaveClass('refusal')
+          expect(refusal).toHaveRole('none')
+
+          $refused([])
+
+          expect(ref).toHaveBeenCalledExactlyOnceWith(refusal)
+        })
+
+        it('should take only what tells one refusal from the next, and no role to be said twice by', () => {
+          expectTypeOf<Accessor<File[]>>().toExtend<FormRefusalProps['of']>()
+          expectTypeOf<Accessor<Error>>().toExtend<FormRefusalProps['of']>()
+          expectTypeOf<Accessor<string>>().not.toExtend<FormRefusalProps['of']>()
+          expectTypeOf<Accessor<boolean>>().not.toExtend<FormRefusalProps['of']>()
+          expectTypeOf<FormRefusalProps>().not.toHaveProperty('role')
+        })
+      })
+
       describe('FormResult', () => {
+        afterEach(() => {
+          vi.useRealTimers()
+        })
+
         it('should be a live region before its words come, and take no place in the layout until then', () => {
           const $result = signal('')
 
@@ -784,14 +960,42 @@ describe('nanoviews', () => {
 
           const words = screen.getByText('Wrong password')
 
+          vi.useFakeTimers()
           $busy(true)
 
           expect(screen.getByTestId('result').matches(':empty')).toBe(true)
 
+          vi.runOnlyPendingTimers()
           $busy(false)
 
           // Not the element from before: a live region tells of what comes into it
           expect(screen.getByText('Wrong password')).not.toBe(words)
+        })
+
+        it('should keep the words back for a moment after an answer that comes at once', () => {
+          const $busy = signal(false)
+
+          render(Form({
+            busy: $busy
+          })(
+            FormResult({
+              'data-testid': 'result'
+            })(
+              'No network'
+            )
+          ))
+
+          const result = screen.getByTestId('result')
+
+          vi.useFakeTimers()
+          $busy(true)
+          $busy(false)
+
+          expect(result.matches(':empty')).toBe(true)
+
+          vi.runOnlyPendingTimers()
+
+          expect(result).toHaveTextContent('No network')
         })
 
         it('should come into view, and stay where it is as the page opens', async () => {
@@ -820,8 +1024,6 @@ describe('nanoviews', () => {
           expect(form.scrollTop).toBe(0)
 
           $busy(true)
-          // The answer to a submit never comes at once
-          await Promise.resolve()
           $busy(false)
 
           await waitFor(() => expect(form.scrollTop).toBe(form.scrollHeight - form.clientHeight))

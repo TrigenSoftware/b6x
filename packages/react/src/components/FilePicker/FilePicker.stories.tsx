@@ -12,7 +12,8 @@ import {
   FormField,
   FormHint,
   FormLabel,
-  FormMessage
+  FormMessage,
+  FormRefusal
 } from '../Form/index.ts'
 import {
   type FilePickerProps,
@@ -139,18 +140,15 @@ export const InForm: Story = {
     onRefuse,
     ...props
   }) {
-    const [refused, setRefused] = useState(false)
+    const [refused, setRefused] = useState<File[]>()
 
     return (
       <Form
         busy={busy}
         onSubmit={event => event.preventDefault()}
-        onReset={() => setRefused(false)}
+        onReset={() => setRefused(undefined)}
       >
-        <FormField
-          id='cover'
-          invalid={refused}
-        >
+        <FormField id='cover'>
           <FormLabel>Cover</FormLabel>
           <FormControl
             className='zone'
@@ -158,16 +156,16 @@ export const InForm: Story = {
             {...props}
             onChange={(event) => {
               onChange?.(event)
-              setRefused(false)
+              setRefused(undefined)
             }}
             onRefuse={(files) => {
               onRefuse?.(files)
-              setRefused(true)
+              setRefused(files)
             }}
           />
           <FormHint>A photo of up to 5 MB</FormHint>
           <FormMessage>
-            {refused && 'This one does not fit'}
+            {refused && <FormRefusal of={refused}>This one does not fit</FormRefusal>}
           </FormMessage>
         </FormField>
         <FormButton

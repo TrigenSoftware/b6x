@@ -9,6 +9,13 @@ export default [
     modifyRolldownConfig
   },
   {
+    name: 'Hooks',
+    path: 'dist/hooks/index.js',
+    import: '*',
+    limit: '450 B',
+    modifyRolldownConfig
+  },
+  {
     name: 'onLongPress',
     path: 'dist/custom-events/onLongPress.js',
     import: '*',
@@ -236,7 +243,7 @@ export default [
     name: 'Form',
     path: 'dist/components/Form/index.js',
     import: '*',
-    limit: '1.15 kB',
+    limit: '1.3 kB',
     modifyRolldownConfig
   },
   {

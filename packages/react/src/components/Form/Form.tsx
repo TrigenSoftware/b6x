@@ -2,18 +2,22 @@ import {
   type JSX,
   type ComponentPropsWithRef,
   type ElementType,
+  Fragment,
   createContext,
   use,
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
-  useRef
+  useRef,
+  useState
 } from 'react'
 import clsx from 'clsx'
 import {
   getDescribedBy,
   getHintId,
   getMessageId,
+  holdResult,
+  showRefusal,
   watchResult
 } from '@b6x/common/components/Form'
 import styles from '@b6x/common/components/Form/Form.module.css'
@@ -343,13 +347,58 @@ export function FormMessage({
   )
 }
 
+export interface FormRefusalProps extends Omit<ComponentPropsWithRef<'div'>, 'role' | 'inert'> {
+  /**
+   * What has been refused, such as the files that a field has not taken. A new object is a new refusal: it is
+   * brought into view and announced again, in the same words too.
+   */
+  of: object
+}
+
+/**
+ * Why a field has not taken what it was given, such as a file that is too large. It stands in the `FormMessage` of
+ * the field or the fieldset, is brought into view as it comes, and is announced each time. The field keeps what it
+ * held, so it is not `invalid` by that. It holds words, or a card of them, and nothing that takes focus: they are
+ * drawn anew as they are announced, a moment after they are seen, and it is `inert` until then.
+ */
+export function FormRefusal({
+  ref,
+  of,
+  children,
+  ...props
+}: FormRefusalProps) {
+  const refusalRef = useRef<HTMLDivElement>(null)
+  const [said, setSaid] = useState<object>()
+  const silent = said !== of
+
+  // The element has one ref, and it is taken: the consumer's gets the same element
+  useImperativeHandle(ref, () => refusalRef.current!, [])
+
+  useEffect(() => showRefusal(refusalRef.current!, () => setSaid(() => of)), [of])
+
+  return (
+    <div
+      {...props}
+      ref={refusalRef}
+      // By an object of its own a screen reader would hear new words twice: from that and from the live region
+      role='none'
+      inert={silent}
+    >
+      <Fragment key={Number(silent)}>
+        {children}
+      </Fragment>
+    </div>
+  )
+}
+
 export interface FormResultProps extends ComponentPropsWithRef<'div'> {}
 
 /**
  * What has come of a submit and no single field speaks for, such as "Saved" or "Wrong email or password". It
  * stands under the buttons, is announced as it comes, and is brought into view. Render it without words too,
  * as a `FormMessage`. While the form is busy it shows nothing: what it says is of the submit before, and when
- * the next one comes to the same, the same words are announced again.
+ * the next one comes to the same, the same words are announced again. For that it stays empty for a moment after
+ * a submit, however soon the answer has come.
  */
 export function FormResult({
   ref,
@@ -359,11 +408,18 @@ export function FormResult({
 }: FormResultProps) {
   const resultRef = useRef<HTMLDivElement>(null)
   const busy = use(FormBusyContext)
+  const [held, setHeld] = useState(false)
 
   // The element has one ref, and it is taken: the consumer's gets the same element
   useImperativeHandle(ref, () => resultRef.current!, [])
 
   useEffect(() => watchResult(resultRef.current!), [])
+
+  useEffect(() => {
+    if (busy) {
+      holdResult(setHeld)
+    }
+  }, [busy])
 
   return (
     <div
@@ -372,7 +428,7 @@ export function FormResult({
       {...props}
       ref={resultRef}
     >
-      {!busy && children}
+      {!busy && !held && children}
     </div>
   )
 }

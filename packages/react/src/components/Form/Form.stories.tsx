@@ -26,6 +26,7 @@ import {
   FormHint,
   FormLabel,
   FormMessage,
+  FormRefusal,
   FormResult
 } from './Form.tsx'
 
@@ -152,6 +153,25 @@ export const Refused: Story = {
         <FormResult>
           {refused && 'Wrong password'}
         </FormResult>
+      </Form>
+    )
+  }
+}
+
+/** Each press of Record is refused: the words come into view and are announced again, and nothing is invalid */
+export const WithRefusal: Story = {
+  render: function Render(props) {
+    const [refused, setRefused] = useState<Error>()
+
+    return (
+      <Form {...props}>
+        <FormFieldset id='note'>
+          <legend>Voice note</legend>
+          <Button onClick={() => setRefused(new Error('No microphone'))}>Record</Button>
+          <FormMessage>
+            {refused && <FormRefusal of={refused}>Let the page use the microphone</FormRefusal>}
+          </FormMessage>
+        </FormFieldset>
       </Form>
     )
   }

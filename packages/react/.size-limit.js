@@ -12,7 +12,7 @@ export default [
     name: 'Hooks',
     path: 'dist/hooks/index.js',
     import: '*',
-    limit: '1.05 kB',
+    limit: '1.25 kB',
     modifyRolldownConfig
   },
   {
@@ -236,7 +236,7 @@ export default [
     name: 'Form',
     path: 'dist/components/Form/index.js',
     import: '*',
-    limit: '1.4 kB',
+    limit: '1.6 kB',
     modifyRolldownConfig
   },
   {

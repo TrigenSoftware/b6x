@@ -6,39 +6,42 @@ Files that a person chooses or drops: the native field, which also holds a choic
 
 ```ts
 import { signal } from 'nanoviews/store'
-import { component$, fragment, p, if_ } from 'nanoviews'
+import { component$, p, if_ } from 'nanoviews'
 import { FileInput } from '@b6x/nanoviews/components/FileInput'
+import { FormControl, FormField, FormLabel, FormMessage, FormRefusal } from '@b6x/nanoviews/components/Form'
 
 const MAX_SIZE = 5_000_000
 
-export const PlantPhoto = component$(() => {
+/** The photo of a plant, in a `Form` */
+export const PhotoField = component$(() => {
   const $photo = signal<File>()
-  const $refused = signal(false)
+  const $refused = signal<File[]>()
 
   return (
-    fragment(
-      FileInput({
+    FormField()(
+      FormLabel()('Photo'),
+      FormControl({
+        as: FileInput,
         accept: 'image/*',
         maxSize: MAX_SIZE,
         onChange(event) {
           $photo(event.target.files![0])
-          $refused(false)
+          $refused(undefined)
         },
-        onRefuse() {
-          $refused(true)
-        },
-        'aria-label': 'Photo'
+        onRefuse: $refused
       }),
       if_($photo)(
         $chosen => p()(() => $chosen().name)
       ),
-      if_($refused)(() => (
-        p({
-          role: 'alert'
-        })(
-          'Choose an image of up to 5 MB'
-        )
-      ))
+      FormMessage()(
+        if_($refused)($files => (
+          FormRefusal({
+            of: $files
+          })(
+            'Choose an image of up to 5 MB'
+          )
+        ))
+      )
     )
   )
 })
@@ -127,7 +130,7 @@ All other props are those of the native `<input>` and go to it, `class` and `ref
 - With `multiple` the files that fit are taken, and the others go to `onRefuse` after that. Without it the first one that fits is taken.
 - `accept` holds what is dropped too: by itself it narrows only the window of the system.
 - A file chosen again is a change too, as the application may have let go of it since. A window closed without a choice leaves everything as it was.
-- Why a file is refused is for the application to say, in its own words.
+- Why a file is refused is for the application to say, in its own words. In a [`FormRefusal`](../Form/README.md#refusal) they are announced each time, the same ones too.
 
 ## Styles
 

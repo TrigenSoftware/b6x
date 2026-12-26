@@ -6,39 +6,43 @@ Files that a person chooses or drops, in the application's own words and look, s
 
 ```ts
 import { signal } from 'nanoviews/store'
-import { component$, fragment, p, if_ } from 'nanoviews'
+import { component$, if_ } from 'nanoviews'
 import { FilePicker } from '@b6x/nanoviews/components/FilePicker'
-import styles from './PlantPhoto.module.css'
+import { FormControl, FormField, FormLabel, FormMessage, FormRefusal } from '@b6x/nanoviews/components/Form'
+import styles from './PhotoField.module.css'
 
 const MAX_SIZE = 5_000_000
 
-export const PlantPhoto = component$(() => {
+/** The photo of a plant, in a `Form` */
+export const PhotoField = component$(() => {
   const $photo = signal<File>()
-  const $refused = signal(false)
+  const $refused = signal<File[]>()
 
   return (
-    fragment(
-      FilePicker({
+    FormField()(
+      FormLabel()('Photo'),
+      FormControl({
+        as: FilePicker,
         class: styles.photo,
         accept: 'image/*',
         maxSize: MAX_SIZE,
         onChange(event) {
           $photo(event.target.files![0])
-          $refused(false)
+          $refused(undefined)
         },
-        onRefuse() {
-          $refused(true)
-        }
+        onRefuse: $refused
       })(
-        () => $photo()?.name ?? 'Choose a photo, or drop it here'
+        () => $photo()?.name ?? 'Choose one, or drop it here'
       ),
-      if_($refused)(() => (
-        p({
-          role: 'alert'
-        })(
-          'Choose an image of up to 5 MB'
-        )
-      ))
+      FormMessage()(
+        if_($refused)($files => (
+          FormRefusal({
+            of: $files
+          })(
+            'Choose an image of up to 5 MB'
+          )
+        ))
+      )
     )
   )
 })

@@ -25,7 +25,8 @@ import {
   FormField,
   FormHint,
   FormLabel,
-  FormMessage
+  FormMessage,
+  FormRefusal
 } from '../Form/index.ts'
 import {
   type FilePickerProps,
@@ -161,19 +162,18 @@ export const InForm: Story = {
     onRefuse,
     ...props
   }) => {
-    const $refused = signal(false)
+    const $refused = signal<File[]>()
 
     return (
       Form({
         busy,
         onSubmit: event => event.preventDefault(),
         onReset() {
-          $refused(false)
+          $refused(undefined)
         }
       })(
         FormField({
-          id: 'cover',
-          invalid: $refused
+          id: 'cover'
         })(
           FormLabel()('Cover'),
           FormControl({
@@ -182,16 +182,22 @@ export const InForm: Story = {
             class: 'zone',
             onChange(event) {
               onChange(event)
-              $refused(false)
+              $refused(undefined)
             },
             onRefuse(files) {
               onRefuse(files)
-              $refused(true)
+              $refused(files)
             }
           }),
           FormHint()('A photo of up to 5 MB'),
           FormMessage()(
-            if_($refused)(() => 'This one does not fit')
+            if_($refused)($files => (
+              FormRefusal({
+                of: $files
+              })(
+                'This one does not fit'
+              )
+            ))
           )
         ),
         FormButton({

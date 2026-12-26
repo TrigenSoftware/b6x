@@ -1,5 +1,6 @@
 import {
   afterEach,
+  beforeEach,
   describe,
   expect,
   expectTypeOf,
@@ -10,6 +11,7 @@ import { userEvent } from 'vitest/browser'
 import type { ReactNode } from 'react'
 import { renderToString } from 'react-dom/server'
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -31,6 +33,7 @@ import { VisuallyHidden } from '../VisuallyHidden/index.ts'
 import {
   type FormButtonProps,
   type FormControlProps,
+  type FormRefusalProps,
   Form,
   FormButton,
   FormControl,
@@ -39,8 +42,18 @@ import {
   FormHint,
   FormLabel,
   FormMessage,
+  FormRefusal,
   FormResult
 } from './Form.tsx'
+
+/**
+ * Wait until what is kept silent is said.
+ */
+function waitOutSilence() {
+  act(() => {
+    vi.runOnlyPendingTimers()
+  })
+}
 
 describe('react', () => {
   describe('components', () => {
@@ -758,7 +771,173 @@ describe('react', () => {
         })
       })
 
+      describe('FormRefusal', () => {
+        beforeEach(() => {
+          vi.useFakeTimers()
+        })
+
+        afterEach(() => {
+          vi.useRealTimers()
+        })
+
+        it('should show its words at once, and have them said in new nodes after a silence', () => {
+          render(
+            <FormMessage>
+              <FormRefusal
+                of={[]}
+                data-testid='refusal'
+              >
+                <p>Up to 5 MB</p>
+              </FormRefusal>
+            </FormMessage>
+          )
+
+          const refusal = screen.getByTestId('refusal')
+          const words = screen.getByText('Up to 5 MB')
+
+          expect(refusal).toHaveAttribute('inert')
+
+          waitOutSilence()
+
+          expect(refusal).not.toHaveAttribute('inert')
+          // Not the element from before: a live region tells of what comes into it
+          expect(screen.getByText('Up to 5 MB')).not.toBe(words)
+        })
+
+        it('should do so again at a new refusal in the same words, and only then', () => {
+          const renderMessage = (refused: object) => (
+            <FormMessage>
+              <FormRefusal
+                of={refused}
+                data-testid='refusal'
+              >
+                <p>Up to 5 MB</p>
+              </FormRefusal>
+            </FormMessage>
+          )
+          const refused = [new File([], 'garden.png')]
+          const { rerender } = render(renderMessage(refused))
+          const refusal = screen.getByTestId('refusal')
+
+          waitOutSilence()
+
+          const words = screen.getByText('Up to 5 MB')
+
+          rerender(renderMessage(refused))
+
+          expect(refusal).not.toHaveAttribute('inert')
+          expect(screen.getByText('Up to 5 MB')).toBe(words)
+
+          rerender(renderMessage([...refused]))
+
+          expect(screen.getByTestId('refusal')).toBe(refusal)
+          expect(refusal).toHaveAttribute('inert')
+
+          waitOutSilence()
+
+          expect(refusal).not.toHaveAttribute('inert')
+          expect(screen.getByText('Up to 5 MB')).not.toBe(words)
+        })
+
+        it('should have only the last said of a few that come one upon another', () => {
+          const renderRefusal = (words: string) => (
+            <FormRefusal
+              of={[words]}
+              data-testid='refusal'
+            >
+              {words}
+            </FormRefusal>
+          )
+          const { rerender, unmount } = render(renderRefusal('Up to 5 MB'))
+
+          rerender(renderRefusal('Not an image'))
+
+          expect(vi.getTimerCount()).toBe(1)
+
+          waitOutSilence()
+
+          expect(screen.getByTestId('refusal')).not.toHaveAttribute('inert')
+          expect(screen.getByTestId('refusal')).toHaveTextContent('Not an image')
+
+          rerender(renderRefusal('Up to 5 MB'))
+          unmount()
+
+          expect(vi.getTimerCount()).toBe(0)
+        })
+
+        it('should come into view at each refusal, and not as its owner is drawn again', () => {
+          const renderMessage = (refused: object) => (
+            <div
+              style={{
+                blockSize: 100,
+                overflow: 'auto'
+              }}
+              data-testid='scroller'
+            >
+              <div
+                style={{
+                  blockSize: 500
+                }}
+              />
+              <FormRefusal of={refused}>Up to 5 MB</FormRefusal>
+            </div>
+          )
+          const refused = [new File([], 'garden.png')]
+          const { rerender } = render(renderMessage(refused))
+          const scroller = screen.getByTestId('scroller')
+          const end = scroller.scrollHeight - scroller.clientHeight
+
+          expect(scroller.scrollTop).toBe(end)
+
+          scroller.scrollTop = 0
+          rerender(renderMessage(refused))
+
+          expect(scroller.scrollTop).toBe(0)
+
+          rerender(renderMessage([...refused]))
+
+          expect(scroller.scrollTop).toBe(end)
+        })
+
+        it('should give its element the props and `ref`, and be no object of its own to a screen reader', () => {
+          const ref = vi.fn()
+          const { rerender } = render(
+            <FormRefusal
+              ref={ref}
+              className='refusal'
+              of={[]}
+              data-testid='refusal'
+            />
+          )
+          const refusal = screen.getByTestId('refusal')
+
+          expect(refusal).toHaveClass('refusal')
+          expect(refusal).toHaveRole('none')
+
+          rerender(
+            <FormRefusal
+              ref={ref}
+              of={[]}
+            />
+          )
+
+          expect(ref).toHaveBeenCalledExactlyOnceWith(refusal)
+        })
+
+        it('should take only what tells one refusal from the next, and no role to be said twice by', () => {
+          expectTypeOf<File[]>().toExtend<FormRefusalProps['of']>()
+          expectTypeOf<Error>().toExtend<FormRefusalProps['of']>()
+          expectTypeOf<string>().not.toExtend<FormRefusalProps['of']>()
+          expectTypeOf<boolean>().not.toExtend<FormRefusalProps['of']>()
+          expectTypeOf<FormRefusalProps>().not.toHaveProperty('role')
+        })
+      })
+
       describe('FormResult', () => {
+        afterEach(() => {
+          vi.useRealTimers()
+        })
+
         it('should be a live region before its words come, and take no place in the layout until then', () => {
           const renderForm = (result?: string) => (
             <Form
@@ -801,14 +980,36 @@ describe('react', () => {
           const { rerender } = render(renderForm(false))
           const words = screen.getByText('Wrong password')
 
+          vi.useFakeTimers()
           rerender(renderForm(true))
 
           expect(screen.getByTestId('result')).toBeEmptyDOMElement()
 
+          waitOutSilence()
           rerender(renderForm(false))
 
           // Not the element from before: a live region tells of what comes into it
           expect(screen.getByText('Wrong password')).not.toBe(words)
+        })
+
+        it('should keep the words back for a moment after an answer that comes at once', () => {
+          const renderForm = (busy: boolean) => (
+            <Form busy={busy}>
+              <FormResult data-testid='result'>No network</FormResult>
+            </Form>
+          )
+          const { rerender } = render(renderForm(false))
+          const result = screen.getByTestId('result')
+
+          vi.useFakeTimers()
+          rerender(renderForm(true))
+          rerender(renderForm(false))
+
+          expect(result).toBeEmptyDOMElement()
+
+          waitOutSilence()
+
+          expect(result).toHaveTextContent('No network')
         })
 
         it('should come into view, and stay where it is as the page opens', async () => {
@@ -837,8 +1038,6 @@ describe('react', () => {
           expect(form.scrollTop).toBe(0)
 
           rerender(renderForm(true))
-          // The answer to a submit never comes at once
-          await Promise.resolve()
           rerender(renderForm(false))
 
           await waitFor(() => expect(form.scrollTop).toBe(form.scrollHeight - form.clientHeight))

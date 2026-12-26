@@ -1,5 +1,9 @@
 import { lowerKeyboard } from '../../focus.ts'
 
+// How long a screen reader is given no words before the same ones, in ms. It passes over those that it has just
+// said: in Safari there have to be none for 100 of them, and Chrome joins what goes and comes at once
+const SILENCE = 200
+
 /**
  * The id of the hint of a field or a fieldset.
  * @param id - The id of the field or the fieldset. None outside of one.
@@ -34,10 +38,32 @@ export function getDescribedBy(id: string | undefined, ...describedBy: (string |
 }
 
 /**
+ * Bring words into view as they come. The stylesheet says how much is seen past them, by the `scroll-margin` of
+ * what they stand in, and how smooth that is, by `scroll-behavior` of what scrolls. Where the on-screen keyboard
+ * still covers them, that goes down, and focus stays in its field.
+ * @param words - What they stand in.
+ */
+function bringIntoView(words: HTMLElement) {
+  words.scrollIntoView({
+    block: 'nearest'
+  })
+
+  const { pageTop, height } = visualViewport!
+  // Where what is seen starts, as a rectangle is counted. Chrome counts that from the top of the window, which the
+  // keyboard moves out of sight. An iPhone counts it from what is seen, so there it is 0, and less than that while
+  // `pageTop` is still the one of before the scroll
+  const top = Math.max(pageTop - scrollY, 0)
+
+  // By more than a pixel, which is no keyboard. On an iPhone it covers the end of a dialog as tall as the window,
+  // and what scrolls there knows nothing of it
+  if (words.getBoundingClientRect().bottom > top + height + 1) {
+    lowerKeyboard(document.activeElement as HTMLElement)
+  }
+}
+
+/**
  * Bring the result of a form into view as it comes: the buttons that it stands under may be low in the window, or
- * at the end of what scrolls. One that is there as the page opens is left where it is. The stylesheet says how
- * much is seen past it, by its `scroll-margin`, and how smooth that is, by `scroll-behavior` of what scrolls.
- * Where the on-screen keyboard still covers it, that goes down, and focus stays in its field.
+ * at the end of what scrolls. One that is there as the page opens is left where it is.
  * @param result - What the result comes into, empty until then.
  * @returns A function that stops it.
  */
@@ -49,21 +75,7 @@ export function watchResult(result: HTMLElement) {
     filled = !result.matches(':empty')
 
     if (filled && !wasFilled) {
-      result.scrollIntoView({
-        block: 'nearest'
-      })
-
-      const { pageTop, height } = visualViewport!
-      // Where what is seen starts, as a rectangle is counted. Chrome counts that from the top of the window, which
-      // the keyboard moves out of sight. An iPhone counts it from what is seen, so there it is 0, and less than that
-      // while `pageTop` is still the one of before the scroll
-      const top = Math.max(pageTop - scrollY, 0)
-
-      // By more than a pixel, which is no keyboard. On an iPhone it covers the end of a dialog as tall as the
-      // window, and there is nothing to scroll there
-      if (result.getBoundingClientRect().bottom > top + height + 1) {
-        lowerKeyboard(document.activeElement as HTMLElement)
-      }
+      bringIntoView(result)
     }
   })
 
@@ -75,4 +87,29 @@ export function watchResult(result: HTMLElement) {
   })
 
   return () => observer.disconnect()
+}
+
+/**
+ * Keep the result of a form back for the silence from a submit on: the answer to that may come at once, and to the
+ * same words as before.
+ * @param onChange - Called with whether it is kept back, as that starts and as it ends.
+ */
+export function holdResult(onChange: (held: boolean) => void) {
+  onChange(true)
+  setTimeout(onChange, SILENCE, false)
+}
+
+/**
+ * Show a refusal: bring it into view, and have it said after the silence, as its words may be those of the one
+ * before. Of a few that come one upon another only the last is said.
+ * @param refusal - What its words stand in, unread by a screen reader until they are said.
+ * @param onSay - Called when it is time to say them, in new nodes: a live region tells only of what comes into it.
+ * @returns A function that stops it.
+ */
+export function showRefusal(refusal: HTMLElement, onSay: () => void) {
+  bringIntoView(refusal)
+
+  const timeout = setTimeout(onSay, SILENCE)
+
+  return () => clearTimeout(timeout)
 }

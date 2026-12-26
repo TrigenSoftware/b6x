@@ -1,6 +1,6 @@
 # Hooks
 
-Hooks for the controls and for the components of your own. All of them have one entry, `@b6x/react/hooks`.
+Hooks for the controls, for the components of your own and for the whole application. All of them have one entry, `@b6x/react/hooks`.
 
 | Hook | What it does |
 |------|--------------|
@@ -12,6 +12,7 @@ Hooks for the controls and for the components of your own. All of them have one 
 | [`useId`](#useid) | Gives the id that the parts of a component are wired by. |
 | [`useFileUrl`](#usefileurl) | Gives the address of a chosen file, to show it before it is sent. |
 | [`useLongPress`](#uselongpress) | Hears a finger that is held on an element. |
+| [`useSecondPressGuard`](#usesecondpressguard) | Keeps the second press of a double one from what the first has brought under the pointer. |
 
 ## The state of a control
 
@@ -331,3 +332,27 @@ export function PlantCard({ href, name }: PlantCardProps) {
 - A field in the card keeps the finger held on it, and so does a menu that is open over the card.
 - A finger selects no words of the card, and a mouse still does.
 - Neither a mouse nor a keyboard has a long press, and nobody is told that there is one: give another way to do the same, such as the checkbox here or an item of a menu.
+
+## useSecondPressGuard
+
+A press may take what it was aimed at from under the pointer: a dialog closes, a page opens, a row goes. The second press of a double one then falls on what has come there. `useSecondPressGuard` refuses it in the whole application, so its root component calls it, once:
+
+```tsx
+import { useSecondPressGuard } from '@b6x/react/hooks'
+
+export function App() {
+  useSecondPressGuard()
+
+  return (
+    <main>
+      <h1>Garden</h1>
+    </main>
+  )
+}
+```
+
+- It takes nothing and returns nothing.
+- Where what was pressed still stands, every press counts, however quick: a box ticked and unticked, a word selected, two buttons side by side.
+- A button that its own press makes anew is another one, so it takes no second press for half a second.
+- Two buttons that take turns in one place, as the branches of a `?:` do, are one element for React, and so one for the guard. Give each a `key`.
+- A press of the keyboard is never refused, nor is one that a script makes, as Testing Library does in a test.

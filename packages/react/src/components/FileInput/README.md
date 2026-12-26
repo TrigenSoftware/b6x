@@ -7,28 +7,33 @@ Files that a person chooses or drops: the native field, which also holds a choic
 ```tsx
 import { useState } from 'react'
 import { FileInput } from '@b6x/react/components/FileInput'
+import { FormControl, FormField, FormLabel, FormMessage, FormRefusal } from '@b6x/react/components/Form'
 
 const MAX_SIZE = 5_000_000
 
-export function PlantPhoto() {
+/** The photo of a plant, in a `Form` */
+export function PhotoField() {
   const [photo, setPhoto] = useState<File>()
-  const [refused, setRefused] = useState(false)
+  const [refused, setRefused] = useState<File[]>()
 
   return (
-    <>
-      <FileInput
+    <FormField>
+      <FormLabel>Photo</FormLabel>
+      <FormControl
+        as={FileInput}
         accept='image/*'
         maxSize={MAX_SIZE}
         onChange={(event) => {
           setPhoto(event.target.files?.[0])
-          setRefused(false)
+          setRefused(undefined)
         }}
-        onRefuse={() => setRefused(true)}
-        aria-label='Photo'
+        onRefuse={setRefused}
       />
       {photo && <p>{photo.name}</p>}
-      {refused && <p role='alert'>Choose an image of up to 5 MB</p>}
-    </>
+      <FormMessage>
+        {refused && <FormRefusal of={refused}>Choose an image of up to 5 MB</FormRefusal>}
+      </FormMessage>
+    </FormField>
   )
 }
 ```
@@ -104,7 +109,7 @@ All other props are those of the native `<input>` and go to it, `className` and 
 - With `multiple` the files that fit are taken, and the others go to `onRefuse` after that. Without it the first one that fits is taken.
 - `accept` holds what is dropped too: by itself it narrows only the window of the system.
 - A file chosen again is a change too, as the application may have let go of it since. A window closed without a choice leaves everything as it was.
-- Why a file is refused is for the application to say, in its own words.
+- Why a file is refused is for the application to say, in its own words. In a [`FormRefusal`](../Form/README.md#refusal) they are announced each time, the same ones too.
 
 ## Styles
 

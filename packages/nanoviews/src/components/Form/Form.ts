@@ -1,9 +1,10 @@
 import {
+  type Accessor,
   type Signalish,
   $get,
   inject,
-  not,
-  provide
+  provide,
+  signal
 } from 'nanoviews/store'
 import {
   type Attributes,
@@ -20,12 +21,15 @@ import {
   fragment,
   label,
   useId,
-  if_
+  if_,
+  swap_
 } from 'nanoviews'
 import {
   getDescribedBy,
   getHintId,
   getMessageId,
+  holdResult,
+  showRefusal,
   watchResult
 } from '@b6x/common/components/Form'
 import styles from '@b6x/common/components/Form/Form.module.css'
@@ -323,13 +327,62 @@ export const FormMessage = /* @__PURE__ */ component$(({
   )
 })
 
+export interface FormRefusalProps extends Omit<Attributes<'div'>, 'role' | 'inert'> {
+  /**
+   * What has been refused, such as the files that a field has not taken. A new object is a new refusal: it is
+   * brought into view and announced again, in the same words too.
+   */
+  of: Accessor<object>
+}
+
+/**
+ * Why a field has not taken what it was given, such as a file that is too large. It stands in the `FormMessage` of
+ * the field or the fieldset, is brought into view as it comes, and is announced each time. The field keeps what it
+ * held, so it is not `invalid` by that. It holds words, or a card of them, and nothing that takes focus: they are
+ * drawn anew as they are announced, a moment after they are seen, and it is `inert` until then.
+ */
+export const FormRefusal = /* @__PURE__ */ component$(({
+  ref,
+  of: $of,
+  ...props
+}: FormRefusalProps, children) => {
+  const $said = signal<object>()
+  let refusal: HTMLDivElement
+
+  effect$(() => {
+    const refused = $of()
+
+    return showRefusal(refusal, () => $said(() => refused))
+  })
+
+  return (
+    div({
+      ...props,
+      // By an object of its own a screen reader would hear new words twice: from that and from the live region
+      role: 'none',
+      inert: () => $said() !== $of(),
+      ref: [
+        (target) => {
+          if (target) {
+            refusal = target
+          }
+        },
+        ref
+      ]
+    })(
+      swap_($said, () => fragment(...children))
+    )
+  )
+})
+
 export interface FormResultProps extends Attributes<'div'> {}
 
 /**
  * What has come of a submit and no single field speaks for, such as "Saved" or "Wrong email or password". It
  * stands under the buttons, is announced as it comes, and is brought into view. Render it without words too,
  * as a `FormMessage`. While the form is busy it shows nothing: what it says is of the submit before, and when
- * the next one comes to the same, the same words are announced again.
+ * the next one comes to the same, the same words are announced again. For that it stays empty for a moment after
+ * a submit, however soon the answer has come.
  */
 export const FormResult = /* @__PURE__ */ component$(({
   class: className,
@@ -337,9 +390,16 @@ export const FormResult = /* @__PURE__ */ component$(({
   ...props
 }: FormResultProps, children) => {
   const busy = inject(FormBusy$)
+  const $held = signal(false)
   let result: HTMLDivElement
 
   effect$(() => watchResult(result))
+
+  effect$(() => {
+    if ($get(busy)) {
+      holdResult($held)
+    }
+  })
 
   return (
     div({
@@ -355,7 +415,7 @@ export const FormResult = /* @__PURE__ */ component$(({
         ref
       ]
     })(
-      if_(not(busy))(
+      if_(() => !$get(busy) && !$held())(
         () => fragment(...children)
       )
     )

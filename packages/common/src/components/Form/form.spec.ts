@@ -14,6 +14,8 @@ import {
   getDescribedBy,
   getHintId,
   getMessageId,
+  holdResult,
+  showRefusal,
   watchResult
 } from './form.ts'
 
@@ -153,6 +155,92 @@ describe('common', () => {
             await say('Saved')
 
             expect(get('scroller').scrollTop).toBe(0)
+          })
+        })
+
+        describe('holdResult', () => {
+          it('should keep the result back until there have been no words for long enough to say the same', () => {
+            const onChange = vi.fn()
+
+            vi.useFakeTimers()
+            holdResult(onChange)
+
+            expect(onChange).toHaveBeenCalledExactlyOnceWith(true)
+
+            // Safari has the same words said again only after this long without them
+            vi.advanceTimersByTime(100)
+
+            expect(onChange).toHaveBeenCalledOnce()
+
+            vi.advanceTimersByTime(100)
+
+            expect(onChange).toHaveBeenLastCalledWith(false)
+
+            vi.useRealTimers()
+          })
+        })
+
+        describe('showRefusal', () => {
+          let stop: (() => void) | undefined
+
+          beforeEach(() => {
+            vi.useFakeTimers()
+            append(`
+              <input id="field">
+              <div id="scroller" style="block-size: 100px; overflow: auto">
+                <div style="block-size: 500px"></div>
+                <div id="refusal">Up to 5 MB</div>
+              </div>
+            `)
+          })
+
+          afterEach(() => {
+            stop?.()
+            vi.useRealTimers()
+            vi.unstubAllGlobals()
+            document.body.replaceChildren()
+          })
+
+          it('should bring the refusal into view', () => {
+            stop = showRefusal(get('refusal'), () => { /* Not under test */ })
+
+            const scroller = get('scroller')
+
+            expect(scroller.scrollTop).toBe(scroller.scrollHeight - scroller.clientHeight)
+          })
+
+          it('should put the on-screen keyboard down where it covers the refusal, and leave focus in the field', () => {
+            const field = get<HTMLInputElement>('field')
+
+            field.focus()
+            raiseKeyboard(scrollY, 50)
+            stop = showRefusal(get('refusal'), () => { /* Not under test */ })
+
+            expect(field.inputMode).toBe('none')
+            expect(field).toHaveFocus()
+          })
+
+          it('should have it said once there have been no words for long enough to say the same', () => {
+            const onSay = vi.fn()
+
+            stop = showRefusal(get('refusal'), onSay)
+            // Safari has the same words said again only after this long without them
+            vi.advanceTimersByTime(100)
+
+            expect(onSay).not.toHaveBeenCalled()
+
+            vi.advanceTimersByTime(100)
+
+            expect(onSay).toHaveBeenCalledOnce()
+          })
+
+          it('should have nothing said once it is stopped', () => {
+            const onSay = vi.fn()
+
+            showRefusal(get('refusal'), onSay)()
+            vi.runAllTimers()
+
+            expect(onSay).not.toHaveBeenCalled()
           })
         })
       })

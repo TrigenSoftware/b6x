@@ -7,30 +7,36 @@ Files that a person chooses or drops, in the application's own words and look, s
 ```tsx
 import { useState } from 'react'
 import { FilePicker } from '@b6x/react/components/FilePicker'
-import styles from './PlantPhoto.module.css'
+import { FormControl, FormField, FormLabel, FormMessage, FormRefusal } from '@b6x/react/components/Form'
+import styles from './PhotoField.module.css'
 
 const MAX_SIZE = 5_000_000
 
-export function PlantPhoto() {
+/** The photo of a plant, in a `Form` */
+export function PhotoField() {
   const [photo, setPhoto] = useState<File>()
-  const [refused, setRefused] = useState(false)
+  const [refused, setRefused] = useState<File[]>()
 
   return (
-    <>
-      <FilePicker
+    <FormField>
+      <FormLabel>Photo</FormLabel>
+      <FormControl
         className={styles.photo}
+        as={FilePicker}
         accept='image/*'
         maxSize={MAX_SIZE}
         onChange={(event) => {
           setPhoto(event.target.files?.[0])
-          setRefused(false)
+          setRefused(undefined)
         }}
-        onRefuse={() => setRefused(true)}
+        onRefuse={setRefused}
       >
-        {photo ? photo.name : 'Choose a photo, or drop it here'}
-      </FilePicker>
-      {refused && <p role='alert'>Choose an image of up to 5 MB</p>}
-    </>
+        {photo ? photo.name : 'Choose one, or drop it here'}
+      </FormControl>
+      <FormMessage>
+        {refused && <FormRefusal of={refused}>Choose an image of up to 5 MB</FormRefusal>}
+      </FormMessage>
+    </FormField>
   )
 }
 ```

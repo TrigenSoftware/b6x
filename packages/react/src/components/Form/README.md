@@ -1,6 +1,6 @@
 # Form
 
-A form, the parts that join a control to its label, its hint and its message, `FormField`, `FormFieldset`, `FormLabel`, `FormControl`, `FormButton`, `FormHint` and `FormMessage`, and what has come of its submit, `FormResult`. While the form is `busy` it refuses another submit, and so do its controls and buttons whatever would change what is being sent.
+A form, the parts that join a control to its label, its hint and its message, `FormField`, `FormFieldset`, `FormLabel`, `FormControl`, `FormButton`, `FormHint` and `FormMessage`, why a field has not taken what it was given, `FormRefusal`, and what has come of the submit, `FormResult`. While the form is `busy` it refuses another submit, and so do its controls and buttons whatever would change what is being sent.
 
 The ids and the `aria-*` attributes that join the parts are set by themselves. What is right and what is wrong in a field is for the application to say, by hand or with any library of forms.
 
@@ -114,6 +114,48 @@ export function LettersField() {
 
 A control may stand deep in its field, in an [`InputGroup`](../InputGroup/README.md) too. A button there that changes the field, such as Clear, is a `FormButton`.
 
+What a field has not taken, such as a file that is too large, is no error of the field, which keeps what it held. A `FormRefusal` in its `FormMessage` says why, and is announced each time, in the same words too:
+
+```tsx
+import { useState } from 'react'
+import { FileInput } from '@b6x/react/components/FileInput'
+import { FormControl, FormField, FormLabel, FormMessage, FormRefusal } from '@b6x/react/components/Form'
+
+const MAX_SIZE = 5_000_000
+
+interface PhotoFieldProps {
+  /** What is wrong with it, such as that there is none as the form is sent */
+  error?: string
+  onChoose(photo: File): void
+}
+
+/** The photo of a plant, in a `Form` */
+export function PhotoField({ error, onChoose }: PhotoFieldProps) {
+  const [refused, setRefused] = useState<File[]>()
+
+  return (
+    <FormField invalid={Boolean(error)}>
+      <FormLabel>Photo</FormLabel>
+      <FormControl
+        as={FileInput}
+        accept='image/*'
+        maxSize={MAX_SIZE}
+        onChange={(event) => {
+          onChoose(event.target.files![0])
+          setRefused(undefined)
+        }}
+        onRefuse={setRefused}
+      />
+      <FormMessage>
+        {refused
+          ? <FormRefusal of={refused}>Choose an image of up to 5 MB</FormRefusal>
+          : error}
+      </FormMessage>
+    </FormField>
+  )
+}
+```
+
 What has come of the submit, a refusal of the whole form or a success, stands in a `FormResult` under the buttons:
 
 ```tsx
@@ -219,6 +261,14 @@ All other props are those of the component in `as` and go to it, `className` and
 
 All other props are those of the component in `as` and go to it.
 
+### FormRefusal
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `of` | `object` | required | What has been refused: the files that `onRefuse` of a [`FileInput`](../FileInput/README.md) gives, or the `Error` of a recording that did not start. A new object is a new refusal. |
+
+All other props go to the `<div>` round its words, but for `role` and `inert`, which are its own.
+
 ### FormLabel, FormHint, FormMessage and FormResult
 
 They have no props of their own. A `FormLabel` takes those of a `<label>`, but for `htmlFor`, and a `FormHint` and a `FormMessage` those of a `<div>`, but for `id`: the field gives them. A `FormResult` takes all those of a `<div>`.
@@ -235,11 +285,18 @@ They have no props of their own. A `FormLabel` takes those of a `<label>`, but f
 - Render the `FormMessage` without a message too: it is announced as it comes when its place is in the page before it. Empty, it takes no room.
 - Say `invalid={false}` while nothing is wrong. Left to itself, Chrome tells a screen reader that an empty `required` select, checkbox or radio is invalid before anyone has touched it.
 
+## Refusal
+
+- It stands in the `FormMessage` of its field or of its fieldset, in place of an error. Where the two stand together, put the words of each in a `<p>`, or a screen reader reads both as either comes.
+- It is brought into view each time, and the on-screen keyboard goes down where it covers it, as for a result.
+- A screen reader passes over words that it has just read. So a refusal is `inert` for a fifth of a second as it comes, seen and not heard, and then what is in it is drawn anew: words, or a card of them, and nothing that takes focus. An animation of its coming is for the refusal itself.
+- A card in it has no `role='alert'` of its own, or it would be announced twice.
+
 ## Result
 
 - It is announced as it comes, and brought into view: the buttons may stand low in the window, or at the end of a dialog that scrolls. Focus stays on the button, which is the retry. `scroll-margin` keeps the result off what sticks to the edge, and `scroll-behavior` of what scrolls says how smooth it goes.
 - Where the on-screen keyboard still covers it, as it does the end of a tall dialog on an iPhone, the keyboard goes down. Focus stays in the field, and a press on it brings the keyboard back.
-- While the form is `busy` it shows nothing: what it says is of the submit before. When the next one comes to the same, the same words are announced again. With no `busy` between the two they are not, so what a check in the page refuses is for the `FormMessage` of its field.
+- While the form is `busy` it shows nothing: what it says is of the submit before. When the next one comes to the same, the same words are announced again, and for that they come no sooner than a fifth of a second after the submit. With no `busy` between the two they are not, so what a check in the page refuses is for the `FormMessage` of its field.
 - Render it without words too, as a `FormMessage`. It waits until a screen reader has read what it is reading, and with `aria-live='assertive'` breaks into it.
 - It stands in its `Form`. Where the buttons are in the foot of a dialog and the result is at the end of its body, the `Form` goes round both.
 - What is saved with no press is told by a [`Status`](../Status/README.md), as nothing should scroll then.
@@ -264,6 +321,7 @@ It brings only two things: a fieldset that may be narrower than the longest line
 |----------|---------------|
 | `:has([aria-invalid=true])` | A field, or a fieldset, with something wrong in it. |
 | `:empty` | A message without words. |
+| `[inert]` | A refusal in the fifth of a second as it comes, the same one again too, such as to blink. |
 
 ```css
 .field {
