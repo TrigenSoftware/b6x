@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.4.0](https://github.com/TrigenSoftware/b6x/compare/v1.3.0...v1.4.0) (2026-12-27)
+
+### Features
+
+* let an `InputGroup` be the label of its field, by `as`, and leave focus in the field when the words beside it are pressed ([40f5c4c](https://github.com/TrigenSoftware/b6x/commit/40f5c4c8cea7da6eee2f1a2882df811e89525aa9))
+
+### Bug Fixes
+
+* call `onCancel` of a `Popover`, and so close a `Menu` or a `Combobox`, when a breakpoint hides its anchor, and keep the items of a low list from shrinking ([d0cb636](https://github.com/TrigenSoftware/b6x/commit/d0cb636e7b7d6e079fd06b53c26054cc1d0c19d5))
+* keep words alone in `start` or `end` of a `Button` or an `InputGroup` apart from those beside them in Firefox, where a name was read as "Comments3" ([69fc90a](https://github.com/TrigenSoftware/b6x/commit/69fc90a66b4df0f41d9bc8272caf5f2c01c228e2))
+
 ## [1.3.0](https://github.com/TrigenSoftware/b6x/compare/v1.2.0...v1.3.0) (2026-12-26)
 
 ### Features
