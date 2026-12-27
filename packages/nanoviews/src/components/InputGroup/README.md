@@ -88,6 +88,8 @@ It brings the layout: `start` and `end` over the control, centred along its heig
 | `[data-part=start]`, `[data-part=end]` | What lies over the start and the end. It is not seen while it is empty. |
 | `:has(> [data-part=end]:not(:empty)) > input` | The control while there is something over its end, for one that needs its room only then. |
 
+Where `start` or `end` is wider than what it holds, `text-align` places words alone in it, and `justify-content` an element.
+
 A press goes through an icon or a unit to the control. A button, a link or a field there takes its own.
 
 ## Notes

@@ -15,10 +15,15 @@
 /* Over the control, a positioned one too. With `order` the group's baseline is the control's, not an icon's */
 :where(.root > [data-part=start], .root > [data-part=end]) {
   pointer-events: none;
-  display: flex;
   z-index: 1;
-  align-items: center;
+  align-content: center;
   order: 1;
+}
+
+/* Words alone stay in a block: in a name Firefox puts no space between those of two flexboxes */
+:where(.root > [data-part]:has(> *)) {
+  display: flex;
+  align-items: center;
 }
 
 :where(.root > [data-part=start]) {

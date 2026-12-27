@@ -52,6 +52,43 @@ describe('common', () => {
 
         expect(get('item').offsetHeight).toBe(100)
       })
+
+      it.each(['Button', 'InputGroup'])('should keep words alone in a slot of %s in a block, or Firefox runs them together with the next ones in a name', (name) => {
+        const { root } = stylesheets[`./${name}/${name}.module.css`]
+
+        append(`
+          <div class="${root}">
+            <span id="words" data-part="start">3</span>
+            <span id="element" data-part="end"><b>3</b></span>
+          </div>
+        `)
+
+        expect(getComputedStyle(get('words')).display).toBe('block')
+        expect(getComputedStyle(get('element')).display).toBe('flex')
+      })
+
+      it.each(['Button', 'InputGroup'])('should centre what is in a slot of %s when that is lower', (name) => {
+        const { root } = stylesheets[`./${name}/${name}.module.css`]
+
+        append(`
+          <div class="${root}">
+            <span data-part="start" style="height: 100px">3</span>
+            <span data-part="end" style="height: 100px"><b style="height: 20px">3</b></span>
+          </div>
+        `)
+
+        for (const slot of document.querySelectorAll('[data-part]')) {
+          const { top } = slot.getBoundingClientRect()
+          const contents = document.createRange()
+
+          contents.selectNodeContents(slot)
+
+          const { y, height } = contents.getBoundingClientRect()
+
+          // A line of words stands on a whole pixel
+          expect(Math.abs(y + height / 2 - top - 50)).toBeLessThan(1)
+        }
+      })
     })
   })
 })

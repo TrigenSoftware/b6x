@@ -16,8 +16,13 @@
 }
 
 :where(.root > [data-part=start], .root > [data-part=end]) {
-  display: flex;
   flex: none;
+  align-content: center;
+}
+
+/* Words alone stay in a block: in a name Firefox puts no space between those of a flexbox and the next ones */
+:where(.root > [data-part]:has(> *)) {
+  display: flex;
   align-items: center;
 }
 
