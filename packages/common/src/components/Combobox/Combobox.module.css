@@ -18,6 +18,11 @@
   flex-direction: column;
 }
 
+/* With a `min-block-size` an option would shrink below its words rather than let the list scroll */
+:where(.list > *) {
+  flex: none;
+}
+
 /**
  * The words of an option start where those of the others do, and a button centres its own. With `html` this
  * wins over the button whichever stylesheet loads last, and a class of the application over both

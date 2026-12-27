@@ -6,7 +6,10 @@ import {
   it,
   vi
 } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import {
+  page,
+  userEvent
+} from 'vitest/browser'
 import { COMPOSING } from '../../events.mock.ts'
 import { stubFinger } from '../../focus.mock.ts'
 import {
@@ -717,6 +720,71 @@ describe('common', () => {
             expect(onCancel).toHaveBeenCalledTimes(2)
 
             vi.unstubAllGlobals()
+          })
+
+          describe('as the window changes', () => {
+            const resize = async (width: number) => {
+              const resized = new Promise(resolve => addEventListener('resize', resolve, {
+                once: true
+              }))
+
+              await page.viewport(width, 720)
+              await resized
+            }
+
+            beforeEach(() => append(`
+              <style>
+                @media (width < 600px) {
+                  #anchor {
+                    display: none;
+                  }
+                }
+              </style>
+              <button id="anchor"></button>
+              <div id="popover" popover="manual"></div>
+            `))
+
+            afterEach(() => page.viewport(1280, 720))
+
+            it('should hear a breakpoint that hides its anchor', async () => {
+              const {
+                onCancel,
+                stop
+              } = watch()
+
+              await resize(500)
+
+              expect(onCancel).toHaveBeenCalledOnce()
+
+              stop()
+            })
+
+            it('should not hear it while its anchor is there', async () => {
+              const {
+                onCancel,
+                stop
+              } = watch()
+
+              await resize(700)
+
+              expect(onCancel).not.toHaveBeenCalled()
+
+              stop()
+            })
+
+            it('should not hear it with no anchor', async () => {
+              const onCancel = vi.fn()
+
+              showPopover(get('popover'), null)
+
+              const stop = watchPopover(get('popover'), () => null, onCancel)
+
+              await resize(500)
+
+              expect(onCancel).not.toHaveBeenCalled()
+
+              stop()
+            })
           })
 
           it('should leave Escape to a popover inside and to a dialog over it', () => {

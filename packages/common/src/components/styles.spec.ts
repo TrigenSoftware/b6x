@@ -38,6 +38,20 @@ describe('common', () => {
 
         expect(getComputedStyle(get('group')).display).toBe('none')
       })
+
+      it.each(['Combobox', 'Menu'])('should not shrink what is in the list of a %s when that is lower', (name) => {
+        const { list } = stylesheets[`./${name}/${name}.module.css`]
+
+        append(`
+          <div class="${list}" style="max-height: 50px">
+            <div id="item" style="min-height: 10px">
+              <div style="height: 100px"></div>
+            </div>
+          </div>
+        `)
+
+        expect(get('item').offsetHeight).toBe(100)
+      })
     })
   })
 })

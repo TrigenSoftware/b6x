@@ -32,9 +32,9 @@ export interface PopoverProps extends Omit<ComponentPropsWithRef<'div'>, 'popove
    */
   'data-hiding'?: never
   /**
-   * It is asked to close, by Escape, the back gesture, a press outside or focus that goes outside:
-   * its owner closes it, or it stays. A finger outside presses what is under it too, unless the event
-   * is prevented.
+   * It is asked to close, by Escape, the back gesture, a press outside, focus that goes outside or a
+   * breakpoint that hides its anchor: its owner closes it, or it stays. A finger outside presses what
+   * is under it too, unless the event is prevented.
    */
   onCancel?(event: Event): void
   /**

@@ -73,7 +73,7 @@ All other props go to the `<div>`, `class` and `ref` too, but for `popover` and 
 
 ## Closing
 
-`onCancel` is called at Escape, the back gesture of a phone, a press outside and focus that goes outside. Its anchor is not outside: a press on it is for its own handler.
+`onCancel` is called at Escape, the back gesture of a phone, a press outside, focus that goes outside and a breakpoint that hides its anchor. The anchor is not outside: a press on it is for its own handler.
 
 - With no `onCancel` nothing asks to close it, and Escape is left to a dialog around it.
 - The page stays in reach, so a press outside also presses what is there, such as a link. Under a finger `event.preventDefault()` in `onCancel` stops that: the tap closes the popover and does nothing else.
