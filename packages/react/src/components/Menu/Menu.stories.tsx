@@ -150,6 +150,46 @@ export const Loading: Story = {
   )
 }
 
+/** Sign out takes two seconds: the menu stays open for it, and then its owner closes it */
+export const Busy: Story = {
+  render: function Render(props) {
+    const [open, setOpen] = useState(false)
+    const [signingOut, setSigningOut] = useState(false)
+
+    return (
+      <Menu
+        open={open}
+        onOpenChange={setOpen}
+      >
+        <MenuTrigger as={Button}>Anna</MenuTrigger>
+        <MenuList {...props}>
+          <MenuItem busy={signingOut}>Settings</MenuItem>
+          <MenuItem
+            busy={signingOut}
+            onClick={(event) => {
+              event.preventDefault()
+              setSigningOut(true)
+              setTimeout(() => {
+                setSigningOut(false)
+                setOpen(false)
+              }, 2000)
+            }}
+          >
+            {signingOut ? 'Signing out…' : 'Sign out'}
+          </MenuItem>
+        </MenuList>
+      </Menu>
+    )
+  },
+  play: async ({
+    canvas,
+    userEvent
+  }) => {
+    await userEvent.click(canvas.getByText('Anna'))
+    await userEvent.click(canvas.getByText('Sign out'))
+  }
+}
+
 /** An item opens a dialog, and as that closes, focus is back on the button */
 export const WithDialog: Story = {
   render: function Render(props) {

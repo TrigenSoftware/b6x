@@ -93,6 +93,72 @@ export const AccessMenu = component$(() => {
 
 Where a few may be chosen, an item is a `menuitemcheckbox`, and its `onClick` prevents the default, which leaves the menu open.
 
+An item whose work takes a while leaves it open in the same way. The owner of the menu, which gives it the signal in `$open`, closes it once that is over:
+
+```ts
+import { signal } from 'nanoviews/store'
+import { a, component$, fragment, if_ } from 'nanoviews'
+import { Button } from '@b6x/nanoviews/components/Button'
+import { Menu, MenuItem, MenuList, MenuTrigger } from '@b6x/nanoviews/components/Menu'
+import { Status } from '@b6x/nanoviews/components/Status'
+import { VisuallyHidden } from '@b6x/nanoviews/components/VisuallyHidden'
+import styles from './AccountMenu.module.css'
+
+interface AccountMenuProps {
+  /** Resolves once the answer has come, a refusal too */
+  onSignOut(): Promise<void>
+}
+
+export const AccountMenu = component$(({ onSignOut }: AccountMenuProps) => {
+  const $open = signal(false)
+  const $signingOut = signal(false)
+
+  return (
+    fragment(
+      Menu({
+        $open
+      })(
+        MenuTrigger({
+          as: Button
+        })(
+          'Anna'
+        ),
+        MenuList({
+          class: styles.menu
+        })(
+          MenuItem({
+            as: a,
+            href: '/settings',
+            busy: $signingOut
+          })(
+            'Settings'
+          ),
+          MenuItem({
+            busy: $signingOut,
+            async onClick(event) {
+              event.preventDefault()
+              $signingOut(true)
+              await onSignOut()
+              $signingOut(false)
+              $open(false)
+            }
+          })(
+            () => ($signingOut() ? 'Signing out…' : 'Sign out')
+          )
+        )
+      ),
+      VisuallyHidden({
+        as: Status
+      })(
+        if_($signingOut)(() => 'Signing out…')
+      )
+    )
+  )
+})
+```
+
+A person may leave before that. The menu closes then, and closing it again moves no focus.
+
 ## Props
 
 ### Menu
@@ -100,6 +166,7 @@ Where a few may be chosen, an item is a `menuitemcheckbox`, and its `onClick` pr
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | `string` | made by itself | The id of its button. That of its list derives from it. |
+| `$open` | `WritableSignal<boolean>` | made by itself | Whether it is open. The menu writes to it, and so may its owner. |
 
 ### MenuTrigger
 

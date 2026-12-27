@@ -76,6 +76,62 @@ export function AccessMenu() {
 
 Where a few may be chosen, an item is a `menuitemcheckbox`, and its `onClick` prevents the default, which leaves the menu open.
 
+An item whose work takes a while leaves it open in the same way. The owner of the menu, which has its state in `open` and `onOpenChange`, closes it once that is over:
+
+```tsx
+import { useState } from 'react'
+import { Button } from '@b6x/react/components/Button'
+import { Menu, MenuItem, MenuList, MenuTrigger } from '@b6x/react/components/Menu'
+import { Status } from '@b6x/react/components/Status'
+import { VisuallyHidden } from '@b6x/react/components/VisuallyHidden'
+import styles from './AccountMenu.module.css'
+
+interface AccountMenuProps {
+  /** Resolves once the answer has come, a refusal too */
+  onSignOut(): Promise<void>
+}
+
+export function AccountMenu({ onSignOut }: AccountMenuProps) {
+  const [open, setOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+
+  return (
+    <>
+      <Menu
+        open={open}
+        onOpenChange={setOpen}
+      >
+        <MenuTrigger as={Button}>Anna</MenuTrigger>
+        <MenuList className={styles.menu}>
+          <MenuItem
+            as='a'
+            href='/settings'
+            busy={signingOut}
+          >
+            Settings
+          </MenuItem>
+          <MenuItem
+            busy={signingOut}
+            onClick={async (event) => {
+              event.preventDefault()
+              setSigningOut(true)
+              await onSignOut()
+              setSigningOut(false)
+              setOpen(false)
+            }}
+          >
+            {signingOut ? 'Signing out…' : 'Sign out'}
+          </MenuItem>
+        </MenuList>
+      </Menu>
+      <VisuallyHidden as={Status}>{signingOut && 'Signing out…'}</VisuallyHidden>
+    </>
+  )
+}
+```
+
+A person may leave before that. The menu closes then, and closing it again moves no focus.
+
 ## Props
 
 ### Menu
@@ -83,6 +139,8 @@ Where a few may be chosen, an item is a `menuitemcheckbox`, and its `onClick` pr
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | `string` | made by itself | The id of its button. That of its list derives from it. |
+| `open` | `boolean` | | Whether it is open, in the hands of its owner. Left out, the menu opens and closes by itself. |
+| `onOpenChange` | `(open: boolean) => void` | | A person opens it or closes it. Take that in `open` where it is given, or the menu stays as it is. |
 
 ### MenuTrigger
 

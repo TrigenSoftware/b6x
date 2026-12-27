@@ -31,6 +31,7 @@ import {
 import {
   type MenuItemProps,
   type MenuListProps,
+  type MenuProps,
   type MenuTriggerProps,
   Menu,
   MenuItem,
@@ -74,6 +75,19 @@ const Actions = component$(({
       })(
         'Move'
       ),
+      MenuItem()('Delete')
+    )
+  )
+))
+const Owned = component$((props: MenuProps) => (
+  Menu(props)(
+    MenuTrigger({
+      as: Button
+    })(
+      'Basil'
+    ),
+    MenuList()(
+      MenuItem()('Water'),
       MenuItem()('Delete')
     )
   )
@@ -514,6 +528,67 @@ describe('nanoviews', () => {
         await userEvent.keyboard('{ArrowDown}')
 
         expect(getItem('Balcony')).toHaveFocus()
+      })
+
+      it('should open and close as its owner says', () => {
+        const $open = signal(true)
+
+        render(Owned({
+          $open
+        }))
+
+        expect(isOpen()).toBe(true)
+        expect(getButton()).toHaveAttribute('aria-expanded', 'true')
+        expect(getItem('Water')).toHaveFocus()
+
+        $open(false)
+
+        expect(isOpen()).toBe(false)
+        expect(getButton()).toHaveAttribute('aria-expanded', 'false')
+        expect(getButton()).toHaveFocus()
+      })
+
+      it('should tell its owner as a person opens and closes it', async () => {
+        const $open = signal(false)
+
+        render(Owned({
+          $open
+        }))
+        await userEvent.click(getButton())
+
+        expect($open()).toBe(true)
+
+        await userEvent.click(getItem('Water'))
+
+        expect($open()).toBe(false)
+      })
+
+      it('should start on the first item when its owner opens it after an arrow has', async () => {
+        const $open = signal(false)
+
+        render(Owned({
+          $open
+        }))
+        getButton().focus()
+        await userEvent.keyboard('{ArrowUp}')
+        $open(false)
+        $open(true)
+
+        expect(getItem('Water')).toHaveFocus()
+      })
+
+      it('should start on the first item after an arrow on its button that came while it was open', async () => {
+        const $open = signal(true)
+
+        render(Owned({
+          $open
+        }))
+        getButton().focus()
+        await userEvent.keyboard('{ArrowUp}')
+        $open(false)
+        $open(true)
+
+        expect(getItem('Water')).toHaveFocus()
       })
 
       it('should start the words of an item where those of the others do', async () => {

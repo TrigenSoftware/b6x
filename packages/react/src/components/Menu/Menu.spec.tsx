@@ -21,6 +21,7 @@ import {
 import {
   type MenuItemProps,
   type MenuListProps,
+  type MenuProps,
   type MenuTriggerProps,
   Menu,
   MenuItem,
@@ -61,6 +62,18 @@ function Actions({
       <MenuList {...props}>
         <MenuItem>Water</MenuItem>
         <MenuItem disabled>Move</MenuItem>
+        <MenuItem>Delete</MenuItem>
+      </MenuList>
+    </Menu>
+  )
+}
+
+function Owned(props: Omit<MenuProps, 'children'>) {
+  return (
+    <Menu {...props}>
+      <MenuTrigger as={Button}>Basil</MenuTrigger>
+      <MenuList>
+        <MenuItem>Water</MenuItem>
         <MenuItem>Delete</MenuItem>
       </MenuList>
     </Menu>
@@ -463,6 +476,114 @@ describe('react', () => {
         await userEvent.keyboard('{ArrowDown}')
 
         expect(getItem('Balcony')).toHaveFocus()
+      })
+
+      it('should open and close as its owner says', () => {
+        const { rerender } = render(
+          <Owned open/>
+        )
+
+        expect(isOpen()).toBe(true)
+        expect(getButton()).toHaveAttribute('aria-expanded', 'true')
+        expect(getItem('Water')).toHaveFocus()
+
+        rerender(
+          <Owned open={false}/>
+        )
+
+        expect(isOpen()).toBe(false)
+        expect(getButton()).toHaveAttribute('aria-expanded', 'false')
+        expect(getButton()).toHaveFocus()
+      })
+
+      it('should ask its owner, and stay until that agrees', async () => {
+        const onOpenChange = vi.fn()
+        const { rerender } = render(
+          <Owned
+            open={false}
+            onOpenChange={onOpenChange}
+          />
+        )
+
+        await userEvent.click(getButton())
+
+        expect(onOpenChange).toHaveBeenLastCalledWith(true)
+        expect(isOpen()).toBe(false)
+
+        rerender(
+          <Owned
+            open
+            onOpenChange={onOpenChange}
+          />
+        )
+        await userEvent.keyboard('{Escape}')
+
+        expect(onOpenChange).toHaveBeenLastCalledWith(false)
+        expect(isOpen()).toBe(true)
+      })
+
+      it('should leave focus on its item when its owner keeps it open', async () => {
+        const { rerender } = render(
+          <Owned open={false}/>
+        )
+
+        getButton().focus()
+        await userEvent.keyboard('{ArrowUp}')
+        rerender(
+          <Owned open/>
+        )
+        await userEvent.keyboard('{Escape}')
+
+        expect(getItem('Delete')).toHaveFocus()
+      })
+
+      it('should start on the first item when its owner opens it after an arrow has', async () => {
+        const { rerender } = render(
+          <Owned open={false}/>
+        )
+
+        getButton().focus()
+        await userEvent.keyboard('{ArrowUp}')
+        rerender(
+          <Owned open/>
+        )
+        rerender(
+          <Owned open={false}/>
+        )
+        rerender(
+          <Owned open/>
+        )
+
+        expect(getItem('Water')).toHaveFocus()
+      })
+
+      it('should start on the first item after an arrow on its button that came while it was open', async () => {
+        const { rerender } = render(
+          <Owned open/>
+        )
+
+        getButton().focus()
+        await userEvent.keyboard('{ArrowUp}')
+        rerender(
+          <Owned open={false}/>
+        )
+        rerender(
+          <Owned open/>
+        )
+
+        expect(getItem('Water')).toHaveFocus()
+      })
+
+      it('should tell of what a person does while it opens and closes by itself', async () => {
+        const onOpenChange = vi.fn()
+
+        render(
+          <Owned onOpenChange={onOpenChange}/>
+        )
+        await userEvent.click(getButton())
+        await userEvent.click(getItem('Water'))
+
+        expect(onOpenChange.mock.calls).toEqual([[true], [false]])
       })
 
       it('should start the words of an item where those of the others do', async () => {

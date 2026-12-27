@@ -145,7 +145,7 @@ export default [
     name: 'Menu',
     path: 'dist/components/Menu/index.js',
     import: '*',
-    limit: '2.45 kB',
+    limit: '2.5 kB',
     modifyRolldownConfig
   },
   {

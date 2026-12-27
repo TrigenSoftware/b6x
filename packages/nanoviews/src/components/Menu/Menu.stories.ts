@@ -181,6 +181,53 @@ export const Loading: Story = {
   )
 }
 
+/** Sign out takes two seconds: the menu stays open for it, and then its owner closes it */
+export const Busy: Story = {
+  render: (props) => {
+    const $open = signal(false)
+    const $signingOut = signal(false)
+
+    return (
+      Menu({
+        $open
+      })(
+        MenuTrigger({
+          as: Button
+        })(
+          'Anna'
+        ),
+        MenuList(props)(
+          MenuItem({
+            busy: $signingOut
+          })(
+            'Settings'
+          ),
+          MenuItem({
+            busy: $signingOut,
+            onClick(event) {
+              event.preventDefault()
+              $signingOut(true)
+              setTimeout(() => {
+                $signingOut(false)
+                $open(false)
+              }, 2000)
+            }
+          })(
+            () => ($signingOut() ? 'Signing out…' : 'Sign out')
+          )
+        )
+      )
+    )
+  },
+  play: async ({
+    canvas,
+    userEvent
+  }) => {
+    await userEvent.click(canvas.getByText('Anna'))
+    await userEvent.click(canvas.getByText('Sign out'))
+  }
+}
+
 /** An item opens a dialog, and as that closes, focus is back on the button */
 export const WithDialog: Story = {
   render: (props) => {

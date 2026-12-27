@@ -18,7 +18,6 @@ import {
   useId
 } from 'nanoviews'
 import {
-  type MenuStart,
   focusMenu,
   getMenuId,
   pressMenuKey,
@@ -37,17 +36,17 @@ import {
 interface MenuState {
   id: string
   $trigger: WritableSignal<HTMLButtonElement | null>
-  /**
-   * The item that focus starts on, while it is open.
-   */
-  $start: WritableSignal<MenuStart | undefined>
+  $open: WritableSignal<boolean>
 }
 
-function Menu$(id?: string): MenuState {
+function Menu$({
+  id,
+  $open = signal(false)
+}: MenuProps = {}): MenuState {
   return {
     id: useId(id),
     $trigger: signal<HTMLButtonElement | null>(null),
-    $start: signal<MenuStart>()
+    $open
   }
 }
 
@@ -56,6 +55,11 @@ export interface MenuProps {
    * The id of its button. That of its list derives from it. Left out, it is made.
    */
   id?: string
+  /**
+   * Whether it is open. The menu writes to it, and so may its owner, such as to close it once the work of
+   * an item is over. Left out, it is made.
+   */
+  $open?: WritableSignal<boolean>
 }
 
 /**
@@ -64,9 +68,9 @@ export interface MenuProps {
  * or in a menu of choices alone on the chosen one, and the arrow up with focus on the last. As it
  * closes, focus is back on the button, unless the person has taken it elsewhere.
  */
-export const Menu = /* @__PURE__ */ component$(({ id }: MenuProps, children) => (
+export const Menu = /* @__PURE__ */ component$((props: MenuProps, children) => (
   context$(
-    provide(Menu$, Menu$(id))
+    provide(Menu$, Menu$(props))
   )(
     fragment(...children)
   )
@@ -103,7 +107,7 @@ export const MenuTrigger = /* @__PURE__ */ component$(({
   const {
     id,
     $trigger,
-    $start
+    $open
   } = inject(Menu$)
 
   return (
@@ -115,20 +119,22 @@ export const MenuTrigger = /* @__PURE__ */ component$(({
         onClick?.(event)
 
         if (!event.defaultPrevented) {
-          $start($start() ? undefined : 'first')
+          $open(!$open())
         }
       },
       onKeyDown(event) {
         onKeyDown?.(event)
 
-        const nextStart = pressMenuTriggerKey(event)
+        const start = pressMenuTriggerKey(event)
 
-        if (nextStart) {
-          $start(nextStart)
+        if (start && !$open()) {
+          $open(true)
+          // It has opened by now, with focus on the first
+          focusMenu(id, start)
         }
       },
       'aria-haspopup': 'menu',
-      'aria-expanded': () => Boolean($start()),
+      'aria-expanded': $open,
       'aria-controls': getMenuId(id)
     })(
       ...children
@@ -148,14 +154,12 @@ export interface MenuListProps extends Omit<PopoverProps, 'id' | 'open' | 'ancho
 const MenuContents = /* @__PURE__ */ component$((_props, children) => {
   const {
     id,
-    $start
+    $open
   } = inject(Menu$)
 
   effect$(() => {
-    const start = $start()
-
-    if (start) {
-      focusMenu(id, start)
+    if ($open()) {
+      focusMenu(id, 'first')
     }
   })
 
@@ -177,16 +181,16 @@ export const MenuList = /* @__PURE__ */ component$(({
   const {
     id,
     $trigger,
-    $start
+    $open
   } = inject(Menu$)
-  const onClose = () => $start(undefined)
+  const onClose = () => $open(false)
 
   return (
     Popover({
       class: [styles.list, className],
       ...props,
       id: getMenuId(id),
-      open: () => Boolean($start()),
+      open: $open,
       anchor: $trigger,
       onCancel(event) {
         // As on a phone: a finger outside closes the menu and presses nothing there
@@ -236,7 +240,7 @@ export const MenuItem = /* @__PURE__ */ polymorphic$(({
   onClick,
   ...props
 }: MenuItemProps, children) => {
-  const { $start } = inject(Menu$)
+  const { $open } = inject(Menu$)
 
   return (
     Button({
@@ -248,7 +252,7 @@ export const MenuItem = /* @__PURE__ */ polymorphic$(({
         onClick?.(event)
 
         if (!event.defaultPrevented) {
-          $start(undefined)
+          $open(false)
         }
       }
     })(
