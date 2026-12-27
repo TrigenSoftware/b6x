@@ -185,7 +185,7 @@ export const NewPasswordField = component$(() => (
 | `aria-invalid` | `Signalish<boolean>` | | Goes to the input. A `FormField` gives it. |
 | `onBlur` | `(event: FocusEvent) => void` | | Focus has left the group. It is not called as focus goes from the input to the toggle, and the event is that of the input. |
 
-All other props go to the [`InputGroup`](../InputGroup/README.md) that it renders, `class` and `ref` too.
+All other props go to the [`InputGroup`](../InputGroup/README.md) that it renders, `class` and `ref` too, but for `as` and `end`.
 
 ### PasswordInput
 

@@ -41,6 +41,7 @@ export interface PressEvent {
  */
 export interface FocusingEvent {
   target: EventTarget | null
+  currentTarget: EventTarget | null
   preventDefault(): void
 }
 

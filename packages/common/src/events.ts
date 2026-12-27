@@ -74,6 +74,18 @@ export function keepFocus(event: FocusingEvent) {
   }
 }
 
+/**
+ * Keep focus where it is when what holds a field is pressed around the field, for the `mousedown` of that:
+ * on its padding, or on words that let a press through to it. The field in focus is then not checked as if
+ * the person had left it, and a label still leads the press into its field.
+ * @param event - The `mousedown`.
+ */
+export function keepFocusAround(event: FocusingEvent) {
+  if (event.target === event.currentTarget) {
+    event.preventDefault()
+  }
+}
+
 /* @__NO_SIDE_EFFECTS__ */
 function getPressed(element: Element | null) {
   return element?.closest(PRESSED) ?? element

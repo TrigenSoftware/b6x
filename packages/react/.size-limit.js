@@ -96,7 +96,7 @@ export default [
     name: 'InputGroup',
     path: 'dist/components/InputGroup/index.js',
     import: '*',
-    limit: '450 B',
+    limit: '500 B',
     modifyRolldownConfig
   },
   {

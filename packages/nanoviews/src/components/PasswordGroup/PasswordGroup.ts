@@ -48,7 +48,7 @@ function PasswordGroup$(): PasswordGroupState {
   return {}
 }
 
-export interface PasswordGroupProps extends Omit<InputGroupProps, 'end' | 'id' | 'onBlur' | 'onFocusOut' | keyof BusyProps>, BusyProps {
+export interface PasswordGroupProps extends Omit<InputGroupProps, 'as' | 'end' | 'id' | 'onBlur' | 'onFocusOut' | keyof BusyProps>, BusyProps {
   /**
    * The id of its input, not of the group itself. Left out, it is made.
    */

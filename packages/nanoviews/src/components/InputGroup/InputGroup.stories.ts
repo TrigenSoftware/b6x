@@ -4,8 +4,11 @@ import type {
 } from '@nanoviews/storybook-vite'
 import { signal } from 'nanoviews/store'
 import {
+  fragment,
+  label,
   option,
   span,
+  style,
   if_
 } from 'nanoviews'
 import { Button } from '../Button/index.ts'
@@ -13,6 +16,21 @@ import { Select } from '../Select/index.ts'
 import { TextInput } from '../TextInput/index.ts'
 import { InputGroup } from './InputGroup.ts'
 
+// The words are as wide as they are in each language, so they stand beside the field. The row is the application's
+const ROW = `
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .row > input {
+    grid-column: 2;
+  }
+
+  .row > [data-part=end] {
+    grid-column: 3;
+  }
+`
 const meta: Meta = {
   title: 'Components/InputGroup',
   parameters: {
@@ -97,6 +115,27 @@ export const Arrow: Story = {
         })(
           'By name'
         )
+      )
+    )
+  )
+}
+
+/** Its words name the field, and a press on them leads into it. In focus, the field stays so */
+export const Label: Story = {
+  render: () => (
+    fragment(
+      style()(ROW),
+      InputGroup({
+        class: 'row',
+        as: label,
+        start: 'Water every',
+        end: 'days'
+      })(
+        TextInput({
+          size: 4,
+          inputMode: 'numeric',
+          defaultValue: '7'
+        })
       )
     )
   )

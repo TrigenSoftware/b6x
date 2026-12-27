@@ -9,6 +9,21 @@ import { Select } from '../Select/index.ts'
 import { TextInput } from '../TextInput/index.ts'
 import { InputGroup } from './InputGroup.tsx'
 
+// The words are as wide as they are in each language, so they stand beside the field. The row is the application's
+const ROW = `
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .row > input {
+    grid-column: 2;
+  }
+
+  .row > [data-part=end] {
+    grid-column: 3;
+  }
+`
 const meta = {
   title: 'Components/InputGroup',
   component: InputGroup,
@@ -66,6 +81,29 @@ export const Arrow: Story = {
         <option value='name'>By name</option>
       </Select>
     </InputGroup>
+  )
+}
+
+/** Its words name the field, and a press on them leads into it. In focus, the field stays so */
+export const Label: Story = {
+  render: () => (
+    <>
+      <style>
+        {ROW}
+      </style>
+      <InputGroup
+        className='row'
+        as='label'
+        start='Water every'
+        end='days'
+      >
+        <TextInput
+          size={4}
+          inputMode='numeric'
+          defaultValue='7'
+        />
+      </InputGroup>
+    </>
   )
 }
 

@@ -284,6 +284,10 @@ describe('react', () => {
         expectTypeOf<PasswordGroupProps['name']>().toEqualTypeOf<undefined>()
       })
 
+      it('should not be a label, as it holds a button', () => {
+        expectTypeOf<PasswordGroupProps>().not.toHaveProperty('as')
+      })
+
       it('should refuse the press and the text while busy', async () => {
         const onChange = vi.fn()
 

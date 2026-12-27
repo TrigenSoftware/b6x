@@ -13,13 +13,42 @@ import { signal } from 'nanoviews/store'
 import {
   button,
   input,
+  label,
   p,
   span,
   show_
 } from 'nanoviews'
 import { svg } from 'nanoviews/svg'
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormLabel
+} from '../Form/index.ts'
 import { TextInput } from '../TextInput/index.ts'
 import { InputGroup } from './InputGroup.ts'
+
+// Lays the words beside the control
+const ROW = {
+  display: 'flex'
+}
+
+/**
+ * Press the words of the group, which let it through to what is under them
+ * @param text - The words.
+ */
+async function pressWords(text: string) {
+  const group = screen.getByTestId('group')
+  const { x, y } = group.getBoundingClientRect()
+  const words = screen.getByText(text).getBoundingClientRect()
+
+  await userEvent.click(group, {
+    position: {
+      x: words.x + words.width / 2 - x,
+      y: words.y + words.height / 2 - y
+    }
+  })
+}
 
 describe('nanoviews', () => {
   describe('components', () => {
@@ -304,6 +333,106 @@ describe('nanoviews', () => {
         expect(screen.getByRole('textbox', {
           name: 'Code'
         })).toHaveFocus()
+      })
+
+      it('should render the element given in as', () => {
+        render(InputGroup({
+          as: label,
+          start: 'Water every',
+          end: 'days'
+        })(
+          TextInput()
+        ))
+
+        expect(screen.getByRole('textbox')).toHaveAccessibleName('Water every days')
+      })
+
+      it('should lead a press on its words into the control when it is a label', async () => {
+        render(InputGroup({
+          style: ROW,
+          as: label,
+          end: 'days',
+          'data-testid': 'group'
+        })(
+          TextInput()
+        ))
+        await pressWords('days')
+
+        expect(screen.getByRole('textbox')).toHaveFocus()
+      })
+
+      it('should leave focus in the control when the words beside it are pressed', async () => {
+        const onBlur = vi.fn()
+
+        render(InputGroup({
+          style: ROW,
+          as: label,
+          start: 'Water every',
+          end: 'days',
+          'data-testid': 'group'
+        })(
+          TextInput({
+            onBlur
+          })
+        ))
+        screen.getByRole('textbox').focus()
+        await pressWords('Water every')
+        await pressWords('days')
+
+        expect(onBlur).not.toHaveBeenCalled()
+        expect(screen.getByRole('textbox')).toHaveFocus()
+      })
+
+      it('should call the handler of its own press', async () => {
+        const onMouseDown = vi.fn()
+
+        render(InputGroup({
+          style: ROW,
+          end: 'days',
+          'data-testid': 'group',
+          onMouseDown
+        })(
+          TextInput({
+            'aria-label': 'Water every, days'
+          })
+        ))
+        await pressWords('days')
+
+        expect(onMouseDown).toHaveBeenCalledOnce()
+      })
+
+      it('should be the label of a field in a form', async () => {
+        const onBlur = vi.fn()
+
+        render(() => (
+          Form()(
+            FormField()(
+              InputGroup({
+                style: ROW,
+                as: FormLabel,
+                end: 'days',
+                'data-testid': 'group'
+              })(
+                FormControl({
+                  as: TextInput,
+                  onBlur
+                })
+              )
+            )
+          )
+        ))
+
+        const control = screen.getByRole('textbox', {
+          name: 'days'
+        })
+
+        expect(screen.getByTestId('group')).toHaveAttribute('for', control.id)
+
+        await pressWords('days')
+        await pressWords('days')
+
+        expect(control).toHaveFocus()
+        expect(onBlur).not.toHaveBeenCalled()
       })
     })
   })

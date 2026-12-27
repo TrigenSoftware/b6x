@@ -14,6 +14,7 @@ import {
   isPickerKey,
   isShortcut,
   keepFocus,
+  keepFocusAround,
   refuseEvent
 } from './events.ts'
 import {
@@ -176,6 +177,31 @@ describe('common', () => {
 
       it('should leave a press on anything else alone', () => {
         expect(press('<select></select>', 'select').defaultPrevented).toBe(false)
+      })
+    })
+
+    describe('keepFocusAround', () => {
+      const group = document.createElement('label')
+      const field = group.appendChild(document.createElement('input'))
+      const press = (target: Element) => {
+        const event = new MouseEvent('mousedown', {
+          bubbles: true,
+          cancelable: true
+        })
+
+        target.dispatchEvent(event)
+
+        return event
+      }
+
+      group.addEventListener('mousedown', keepFocusAround)
+
+      it('should keep a press on the element itself from moving focus', () => {
+        expect(press(group).defaultPrevented).toBe(true)
+      })
+
+      it('should leave a press on what is in it alone', () => {
+        expect(press(field).defaultPrevented).toBe(false)
       })
     })
 
