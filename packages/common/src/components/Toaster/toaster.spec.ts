@@ -67,6 +67,10 @@ describe('common', () => {
             })
           })
 
+          it('should lay nothing between the place and the page', () => {
+            expect(getComputedStyle(get('toaster'), '::backdrop').display).toBe('none')
+          })
+
           it('should let a press between the toasts through', () => {
             get('gone').style.marginBlockStart = '20px'
 

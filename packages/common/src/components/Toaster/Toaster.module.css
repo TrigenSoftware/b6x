@@ -15,6 +15,16 @@
   color: inherit;
 }
 
+/**
+ * The place is open all the time, and so would be the empty layer that the browser lays under a popover.
+ * Safari 26 and 27 take that for a veil over the page: behind their own bars they paint its ground then,
+ * and not the header or the tab bar that the application has at that edge
+ */
+
+:where(.root)::backdrop {
+  display: none;
+}
+
 :where(.toast) {
   pointer-events: auto;
 }
