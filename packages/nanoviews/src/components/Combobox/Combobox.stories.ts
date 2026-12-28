@@ -151,6 +151,23 @@ export const Last: Story = {
   }
 }
 
+/** No room under its field: the list opens over it, and stays there as the options become fewer */
+export const InCorner: Story = {
+  decorators: [
+    story => (
+      div({
+        style: {
+          position: 'fixed',
+          insetBlockEnd: '16px',
+          insetInlineEnd: '16px'
+        }
+      })(
+        story()
+      )
+    )
+  ]
+}
+
 /** The next options are on their way: those of the former text stay, and none of them is highlighted */
 export const Searching: Story = {
   args: {

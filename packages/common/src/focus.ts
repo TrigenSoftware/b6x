@@ -192,6 +192,17 @@ export function isKeyboardUp() {
 }
 
 /**
+ * Where what is seen starts, as a rectangle is counted. Chrome counts that from the top of the window, which the
+ * on-screen keyboard moves out of sight. An iPhone counts it from what is seen, so there it is 0.
+ * @returns The place, in pixels. What is seen is as high as the `visualViewport`.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function getSeenTop() {
+  // Less than 0 on an iPhone while `pageTop` is still the one of before a scroll
+  return Math.max(visualViewport!.pageTop - scrollY, 0)
+}
+
+/**
  * Whether the main pointer is a finger.
  * @returns Whether it is, as on a phone.
  */

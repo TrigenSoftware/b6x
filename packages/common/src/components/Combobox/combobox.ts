@@ -3,7 +3,10 @@ import type {
   KeyEvent
 } from '../../events.types.ts'
 import { isComposing } from '../../events.ts'
-import { focusWithoutKeyboard } from '../../focus.ts'
+import {
+  focusWithoutKeyboard,
+  getSeenTop
+} from '../../focus.ts'
 import {
   getNextItem,
   getPreviousItem
@@ -145,7 +148,8 @@ function watchPlace(popover: HTMLElement, input: HTMLElement, signal: AbortSigna
  * Keep the options of an open combobox: which one is highlighted, as they come and go and as a mouse moves
  * over them, and whether there is any, which is what the field is expanded by. What a person types takes
  * the highlight off, and so do an option that goes and a mouse that leaves the list. While the list is
- * `aria-busy`, its options are those of the former text, and none is highlighted by itself.
+ * `aria-busy`, its options are those of the former text, and none is highlighted by itself. The side of the
+ * field for the list is picked here too, and the stylesheet reads it from `data-side`.
  * @param popover - The open popover with the list.
  * @param input - The field.
  * @param start - The option to start on, once there is one.
@@ -188,7 +192,23 @@ export function watchOptions(
     }
   }
   const observer = new MutationObserver(settle)
+  // By hand, as the browser places it with no regard to the on-screen keyboard. Over the field its first options are
+  // the ones that go out of sight, so it is there only for twice the room
+  const turn = () => {
+    const {
+      top,
+      bottom
+    } = input.getBoundingClientRect()
+    const seenTop = getSeenTop()
 
+    popover.dataset.side = top - seenTop > 2 * (seenTop + visualViewport!.height - bottom) ? 'top' : 'bottom'
+  }
+
+  turn()
+  // The keyboard comes after the press that opens the list
+  visualViewport!.addEventListener('resize', turn, {
+    signal
+  })
   observer.observe(popover, {
     childList: true,
     subtree: true,

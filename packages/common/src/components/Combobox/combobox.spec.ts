@@ -12,12 +12,15 @@ import {
   drawPage,
   get
 } from '../../page.mock.ts'
+import { showPopover } from '../Popover/index.ts'
+import popoverStyles from '../Popover/Popover.module.css'
 import {
   type ComboboxStart,
   pressCombobox,
   pressComboboxKey,
   watchOptions
 } from './combobox.ts'
+import styles from './Combobox.module.css'
 
 const OPTIONS = `
   <button id="basil" role="option" aria-selected="false">Basil</button>
@@ -111,6 +114,7 @@ describe('common', () => {
         afterEach(() => {
           document.body.replaceChildren()
           vi.restoreAllMocks()
+          vi.unstubAllGlobals()
         })
 
         describe('pressCombobox', () => {
@@ -609,6 +613,74 @@ describe('common', () => {
             expect(onAnotherClose).toHaveBeenCalledOnce()
 
             stopAnother()
+          })
+
+          describe('by the room for the list', () => {
+            // How far the end of the list is over the field, or its start under it
+            function getGaps() {
+              const field = get('field').getBoundingClientRect()
+              const list = get('popover').getBoundingClientRect()
+
+              return {
+                over: Math.round(field.top - list.bottom),
+                under: Math.round(list.top - field.bottom)
+              }
+            }
+
+            function open(place: string) {
+              append(`
+                <input id="field" style="position: fixed; ${place}">
+                <div id="popover" class="${popoverStyles.root} ${styles.popover}" popover="manual">
+                  <div style="block-size: 100px"></div>
+                </div>
+              `)
+              showPopover(get('popover'), get('field'))
+
+              return watch()
+            }
+
+            it.each([
+              ['under', 'at the top', 'top: 40px'],
+              ['under', 'in the middle', 'top: 50%'],
+              ['over', 'at the bottom', 'bottom: 40px']
+            ] as const)('should open it %s a field %s of the window', (side, _where, place) => {
+              const { stop } = open(place)
+
+              expect(getGaps()[side]).toBe(0)
+              expect(get('popover').clientHeight).toBeGreaterThanOrEqual(100)
+
+              stop()
+            })
+
+            it('should take it to the other side as the on-screen keyboard comes, and back as that goes', () => {
+              const viewport = Object.assign(new EventTarget(), {
+                pageTop: scrollY,
+                height: innerHeight
+              })
+              const setHeight = (height: number) => {
+                viewport.height = height
+                viewport.dispatchEvent(new Event('resize'))
+              }
+
+              vi.stubGlobal('visualViewport', viewport)
+
+              const { stop } = open('top: 200px')
+
+              expect(getGaps().under).toBe(0)
+
+              setHeight(250)
+
+              expect(getGaps().over).toBe(0)
+
+              setHeight(innerHeight)
+
+              expect(getGaps().under).toBe(0)
+
+              stop()
+              setHeight(250)
+
+              expect(getGaps().under).toBe(0)
+            })
           })
 
           it('should place the list under the field where the browser cannot', async () => {

@@ -1,15 +1,24 @@
 /* In `:where()`, at no specificity: a class of the application wins whichever stylesheet loads last */
 
-/**
- * At least as wide as its field, and no longer than there is room for. It opens on the side with more of
- * that, so it does not change sides as the options do
- */
-
+/* At least as wide as its field, and no longer than there is room for */
 :where(.popover) {
   box-sizing: border-box;
   max-block-size: 100%;
   min-inline-size: anchor-size(inline);
-  position-try-order: most-block-size;
+}
+
+/**
+ * The script gives it a side, so it does not change sides as the options do. One that is too wide moves along the
+ * field first. Chrome tries five places at most
+ */
+
+html :where(.popover) {
+  position-try-fallbacks: flip-inline, block-end span-all, flip-block, flip-block flip-inline, block-start span-all;
+}
+
+html :where(.popover[data-side=top]) {
+  position-area: block-start span-inline-end;
+  position-try-fallbacks: flip-inline, block-start span-all, flip-block, flip-block flip-inline, block-end span-all;
 }
 
 /* One option under another, each as wide as the list, those of a group too */

@@ -1,4 +1,7 @@
-import { lowerKeyboard } from '../../focus.ts'
+import {
+  getSeenTop,
+  lowerKeyboard
+} from '../../focus.ts'
 
 // How long a screen reader is given no words before the same ones, in ms. It passes over those that it has just
 // said: in Safari there have to be none for 100 of them, and Chrome joins what goes and comes at once
@@ -48,15 +51,9 @@ function bringIntoView(words: HTMLElement) {
     block: 'nearest'
   })
 
-  const { pageTop, height } = visualViewport!
-  // Where what is seen starts, as a rectangle is counted. Chrome counts that from the top of the window, which the
-  // keyboard moves out of sight. An iPhone counts it from what is seen, so there it is 0, and less than that while
-  // `pageTop` is still the one of before the scroll
-  const top = Math.max(pageTop - scrollY, 0)
-
   // By more than a pixel, which is no keyboard. On an iPhone it covers the end of a dialog as tall as the window,
   // and what scrolls there knows nothing of it
-  if (words.getBoundingClientRect().bottom > top + height + 1) {
+  if (words.getBoundingClientRect().bottom > getSeenTop() + visualViewport!.height + 1) {
     lowerKeyboard(document.activeElement as HTMLElement)
   }
 }
