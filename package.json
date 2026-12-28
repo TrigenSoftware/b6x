@@ -2,7 +2,7 @@
   "name": "b6x",
   "type": "module",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Styleless base UI components for React and Nanoviews.",
   "author": "dangreen",
   "license": "MIT",
