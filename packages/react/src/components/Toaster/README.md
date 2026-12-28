@@ -124,6 +124,7 @@ All other props are those of the component in `as` and go to it. Pressed, it sen
 ## How long a toast stays
 
 - A mouse or focus in any of the toasts holds them all, and so does a page that nobody sees. After that the time starts anew.
+- As the words of a toast change, such as a count of the same messages, its time starts anew too. So one that counts down in words does not go by itself.
 - A toast with something to press, or with bad news, takes `Infinity`: not everyone reads it or gets to a button in time.
 - Under a finger it follows a pull to either side. Let go of far enough or with a flick it goes on that way, and otherwise it comes back.
 

@@ -336,6 +336,30 @@ describe('common', () => {
             expect(onHide).not.toHaveBeenCalled()
           })
 
+          it('should start its time anew as its words change', () => {
+            const onHide = watch(DURATION)
+
+            vi.advanceTimersByTime(200)
+            get('sent').firstChild!.nodeValue = 'Sent twice'
+            vi.advanceTimersByTime(DURATION)
+
+            expect(onHide).not.toHaveBeenCalled()
+
+            vi.advanceTimersByTime(100)
+
+            expect(onHide).toHaveBeenCalledOnce()
+          })
+
+          it('should not start it anew as the words of another change', () => {
+            const onHide = watch(DURATION)
+
+            vi.advanceTimersByTime(200)
+            get('saved').firstChild!.nodeValue = 'Saved twice'
+            vi.advanceTimersByTime(100)
+
+            expect(onHide).toHaveBeenCalledOnce()
+          })
+
           it('should start its time anew as a finger begins to pull it', () => {
             const onHide = watch(DURATION)
 

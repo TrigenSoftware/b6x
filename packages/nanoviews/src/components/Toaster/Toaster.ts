@@ -86,9 +86,10 @@ export const Toaster = /* @__PURE__ */ component$(({
 
 export interface ToastProps extends Attributes<'div'> {
   /**
-   * How long it stays, in milliseconds. It waits while a mouse or focus is in any of the toasts, and while
-   * nobody sees the page. Left out, it stays for as long as its `Toaster` says. One with something to
-   * press, or with bad news, takes `Infinity`: it stays until a person sends it away.
+   * How long it stays, in milliseconds. The time waits while a mouse or focus is in any of the toasts, and
+   * while nobody sees the page, and starts anew as the words of the toast change. Left out, it stays for as
+   * long as its `Toaster` says. One with something to press, or with bad news, takes `Infinity`: it stays
+   * until a person sends it away.
    */
   duration?: Signalish<number | undefined>
   /**

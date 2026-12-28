@@ -91,8 +91,8 @@ export function hideToast(toast: HTMLElement, way: ToastWay, onHidden: () => voi
 
 /**
  * Hear when a toast is to leave: once its time is out, or as a finger pulls it aside. The time starts anew
- * after a mouse or focus has been in any of the toasts, after the page has been out of sight, and as a
- * finger begins to pull it.
+ * after a mouse or focus has been in any of the toasts, after the page has been out of sight, as the words
+ * of the toast change, and as a finger begins to pull it.
  * @param toast - The toast.
  * @param onHide - Called with where it goes.
  * @param duration - How long it stays, in milliseconds. Left out, until something else sends it away.
@@ -103,12 +103,21 @@ export function watchToast(toast: HTMLElement, onHide: (way: ToastWay) => void, 
   let timer: ReturnType<typeof setInterval> | undefined
 
   if (duration < Infinity) {
+    let words = toast.textContent
+
     timer = setInterval(() => {
       // Not by the events of a mouse and of focus: they do not come from a toast that has gone from under
       // them. A finger leaves `:hover` where it has pressed
-      left = document.hidden || toast.parentElement!.matches(isTouch() ? ':focus-within' : ':hover, :focus-within')
-        ? duration
-        : left - LOOK_TIME
+      if (
+        toast.textContent !== words
+        || document.hidden
+        || toast.parentElement!.matches(isTouch() ? ':focus-within' : ':hover, :focus-within')
+      ) {
+        words = toast.textContent
+        left = duration
+      } else {
+        left -= LOOK_TIME
+      }
 
       if (left <= 0) {
         onHide('')
