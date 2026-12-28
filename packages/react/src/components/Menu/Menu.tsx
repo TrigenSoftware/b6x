@@ -246,8 +246,6 @@ export function MenuList({
         }
       }}
       role='menu'
-      // A press between its items leaves focus in it
-      tabIndex={-1}
       aria-labelledby={id}
     >
       <MenuContents>

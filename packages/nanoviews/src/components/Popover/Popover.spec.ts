@@ -346,6 +346,36 @@ describe('nanoviews', () => {
         expect(screen.getByText('Filter')).toHaveFocus()
       })
 
+      it('should take focus at a press on its words and give it back on closing', async () => {
+        render(Owner()(
+          p()('Basil')
+        ))
+
+        const popover = await open()
+
+        await userEvent.click(screen.getByText('Basil'))
+
+        expect(popover).toHaveFocus()
+
+        await userEvent.keyboard('{Escape}')
+
+        expect(screen.getByText('Filter')).toHaveFocus()
+      })
+
+      it('should be a stop of Tab when asked', async () => {
+        render(Owner({
+          tabIndex: 0
+        })(
+          p()('Basil')
+        ))
+
+        const popover = await open()
+
+        await userEvent.tab()
+
+        expect(popover).toHaveFocus()
+      })
+
       it('should focus the control with autoFocus', async () => {
         render(Owner()(
           button()('Water'),

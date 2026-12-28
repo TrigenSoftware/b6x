@@ -102,9 +102,12 @@ It stands under its anchor, from the start of it. Where the window has no room, 
 | `block-start` | Over its anchor, in the middle of it. |
 | `inline-end span-block-end` | Beside its anchor, starting at the top of it. |
 
+Safari before 26.6 counts the room down to the end of the page and not of the window, so on a page that scrolls the popover does not turn over, and may open out of sight. Where its anchor always stands at the bottom of the window, as in a bar there, give it `block-start span-inline-end`.
+
 ## Focus
 
 - Focus stays where it is as it opens, unless a control in it has `autoFocus`.
+- A press on its words or its padding gives focus to the popover itself. It is no stop of Tab, so one that scrolls and has no control in it takes `tabIndex: 0`, for the keys to scroll it.
 - As it closes, focus that is in it goes back to what had it, or else to the anchor. Under a finger a field does not get it, as the on-screen keyboard would come with it. Where the person goes on typing, as after an emoji, the application gives focus to the field itself.
 
 ## Motion

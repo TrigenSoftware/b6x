@@ -116,6 +116,8 @@ export function Popover({
   return (
     <div
       className={clsx(styles.root, className)}
+      // A press on its padding or its words leaves focus in it, and on an iPhone presses no link beside it
+      tabIndex={-1}
       {...props}
       ref={popoverRef}
       popover='manual'

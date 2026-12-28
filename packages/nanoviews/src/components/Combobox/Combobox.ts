@@ -186,9 +186,7 @@ export const ComboboxPopover = /* @__PURE__ */ component$(({
       ref: [$popover, ref],
       open: () => Boolean($start()),
       anchor: $input,
-      onCancel: onClose,
-      // What scrolls and holds nothing for Tab would be a stop of it itself
-      tabIndex: -1
+      onCancel: onClose
     })(
       ...children
     )

@@ -217,8 +217,6 @@ export function ComboboxPopover({
       open={Boolean(start)}
       anchor={inputRef}
       onCancel={() => setStart(undefined)}
-      // What scrolls and holds nothing for Tab would be a stop of it itself
-      tabIndex={-1}
     >
       {children}
     </Popover>

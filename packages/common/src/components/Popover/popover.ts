@@ -39,9 +39,9 @@ export function showPopover(popover: HTMLElement, anchor: HTMLElement | null) {
   anchors.set(popover, anchor)
 
   // Focus goes back to what has it now, or else to the anchor: in Safari a press gives a button none,
-  // and takes it to a dialog around
+  // and takes it to a dialog or a popover around
   const opener = [document.activeElement as HTMLElement, anchor].find(
-    element => !(element?.matches('body, dialog') || opensOnFocus(element))
+    element => !(element?.matches('body, dialog, [popover]') || opensOnFocus(element))
   )
 
   rememberFocus(popover, opener)
@@ -153,8 +153,8 @@ export function watchPopover(
   document.addEventListener('focusin', (event) => {
     focused = event.target as Element
 
-    // Not on what the popover stands in, such as a dialog: a press on words in the popover gives focus
-    // there, and in Safari so does one on a button
+    // Not on what the popover stands in, such as a dialog: where the popover takes no focus itself, a press on
+    // words in it gives focus there, and in Safari so does one on a button
     if (isOutside(event) && !focused.contains(popover)) {
       onCancel(event)
     }

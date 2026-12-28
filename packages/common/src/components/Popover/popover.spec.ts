@@ -299,6 +299,30 @@ describe('common', () => {
             closeDialog(get('dialog'))
           })
 
+          // As it does in a popover, which takes focus itself
+          it.each(POINTERS)('should give it to the anchor when a popover around had it, under %s', (_pointer, stub) => {
+            append(`
+              <button id="opener"></button>
+              <div id="outer" popover="manual" tabindex="-1">
+                <button id="anchor"></button>
+                <div id="popover" popover="manual"><button id="item"></button></div>
+              </div>
+            `)
+            stub()
+            showPopover(get('outer'), get('opener'))
+            get('outer').focus()
+            showPopover(get('popover'), get('anchor'))
+            get('item').focus()
+
+            leavePopover(get('popover'))
+
+            expect(get('anchor')).toHaveFocus()
+
+            leavePopover(get('outer'))
+
+            expect(get('opener')).toHaveFocus()
+          })
+
           describe('under a finger', () => {
             beforeEach(stubFinger)
 
