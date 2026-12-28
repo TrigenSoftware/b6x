@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.4.3](https://github.com/TrigenSoftware/b6x/compare/v1.4.2...v1.4.3) (2026-12-28)
+
+### Bug Fixes
+
+* **common,react,nanoviews:** keep the colors of a header and of a tab bar behind the bars of Safari 26 and 27 on an iPhone: a `Toaster` on the page, an empty one too, put the background of the page there ([ced29b5](https://github.com/TrigenSoftware/b6x/commit/ced29b51c5dc06b155a58e36472d6b426ef09455))
+* **common,react,nanoviews:** start the time of a toast anew as its words change, so that new words are not gone before they are read ([793ed67](https://github.com/TrigenSoftware/b6x/commit/793ed67e8876d52aae3a8c44b6bb46581604211f))
+
 ## [1.4.2](https://github.com/TrigenSoftware/b6x/compare/v1.4.1...v1.4.2) (2026-12-28)
 
 ### Bug Fixes
