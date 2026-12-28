@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.4.1](https://github.com/TrigenSoftware/b6x/compare/v1.4.0...v1.4.1) (2026-12-28)
+
+### Bug Fixes
+
+* keep focus in a `Popover` at a press on its words or its padding, so that closing gives it back, and on an iPhone keep a tap at its edge from the link beside it ([2ef2a05](https://github.com/TrigenSoftware/b6x/commit/2ef2a05d5fa963ed47edef749d20f85db1c1856d))
+* open the list of a `Combobox` on the side with the room that the on-screen keyboard leaves, and over a low field in Safari too ([02b8be0](https://github.com/TrigenSoftware/b6x/commit/02b8be06dd2851c4a14964c69f31d04e10044fb8))
+
 ## [1.4.0](https://github.com/TrigenSoftware/b6x/compare/v1.3.0...v1.4.0) (2026-12-27)
 
 ### Features
