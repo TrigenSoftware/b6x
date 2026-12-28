@@ -13,8 +13,12 @@
   position-try-fallbacks: flip-block flip-inline, block-end span-inline-end, block-end span-inline-start, inline-end, inline-start;
 }
 
-/* On its way out it takes no mouse, which would bring it back */
-:where(.root[data-hiding]) {
+/**
+ * On its way out it takes no mouse, which would bring it back. With `html` this holds in a slot of an
+ * `InputGroup` too, whichever stylesheet loads last: a mouse is let on a popover there
+ */
+
+html :where(.root[data-hiding]) {
   pointer-events: none;
 }
 

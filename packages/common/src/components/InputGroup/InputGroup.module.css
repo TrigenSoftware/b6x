@@ -39,7 +39,7 @@
   display: none;
 }
 
-/* A press falls through to the control, unless it is on what takes one itself */
-:where(.root > [data-part] :is(a, button, input, label, select, summary, textarea, [tabindex])) {
+/* A press falls through to the control, unless it is on what takes one itself, or on what opens from there over the page */
+:where(.root > [data-part] :is(a, button, dialog, input, label, select, summary, textarea, [popover], [tabindex])) {
   pointer-events: auto;
 }

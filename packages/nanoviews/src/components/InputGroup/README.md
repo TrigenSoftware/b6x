@@ -136,7 +136,7 @@ It brings the layout: `start` and `end` over the control, centred along its heig
 
 Where `start` or `end` is wider than what it holds, `text-align` places words alone in it, and `justify-content` an element.
 
-A press goes through an icon or words to the control under them. On words that the application lays beside the control, and on a padding round it, focus stays where it is. A button, a link or a field in `start` or `end` takes its own press.
+A press goes through an icon or words to the control under them. On words that the application lays beside the control, and on a padding round it, focus stays where it is. A button, a link or a field in `start` or `end` takes its own press, and so does what opens from there over the page, such as a [`Dialog`](../Dialog/README.md) or a [`Tooltip`](../Tooltip/README.md).
 
 ## Notes
 

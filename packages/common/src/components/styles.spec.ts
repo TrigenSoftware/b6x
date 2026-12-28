@@ -67,6 +67,41 @@ describe('common', () => {
         expect(getComputedStyle(get('element')).display).toBe('flex')
       })
 
+      it('should let a press on what opens over the page from a slot of InputGroup, and through an icon', () => {
+        const { root } = stylesheets['./InputGroup/InputGroup.module.css']
+
+        append(`
+          <div class="${root}">
+            <span data-part="end">
+              <i id="icon">i</i>
+              <dialog><i id="dialog">Dialog</i></dialog>
+              <div popover><i id="popover">Popover</i></div>
+            </span>
+          </div>
+        `)
+
+        expect(['icon', 'dialog', 'popover'].map(id => getComputedStyle(get(id)).pointerEvents))
+          .toEqual(['none', 'auto', 'auto'])
+      })
+
+      it('should let no mouse on a Tooltip on its way out, in a slot of InputGroup too', () => {
+        const { root: group } = stylesheets['./InputGroup/InputGroup.module.css']
+        const { root: tooltip } = stylesheets['./Tooltip/Tooltip.module.css']
+        const styles = [...document.querySelectorAll('style')]
+
+        // Of two rules at the same specificity the one of the group would win
+        document.head.append(styles.find(({ textContent }) => textContent.includes(group))!)
+        append(`
+          <div class="${group}">
+            <span data-part="end">
+              <div id="tooltip" class="${tooltip}" popover="manual" data-hiding>Clear</div>
+            </span>
+          </div>
+        `)
+
+        expect(getComputedStyle(get('tooltip')).pointerEvents).toBe('none')
+      })
+
       it.each(['Button', 'InputGroup'])('should centre what is in a slot of %s when that is lower', (name) => {
         const { root } = stylesheets[`./${name}/${name}.module.css`]
 
