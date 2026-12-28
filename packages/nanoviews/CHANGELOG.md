@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.4.2](https://github.com/TrigenSoftware/b6x/compare/v1.4.1...v1.4.2) (2026-12-28)
+
+### Bug Fixes
+
+* keep a `Tooltip` for 300 ms, and not 100, after the mouse has left its control, so that a slow one gets over the gap to it ([0df6762](https://github.com/TrigenSoftware/b6x/commit/0df6762a2f663fdc6c92dec767bade66fb3ba7e6))
+* let what opens over the page from `start` or `end` of an `InputGroup` take a mouse and a finger: a `Dialog` there did not scroll, and a `Tooltip` went as the mouse came to it ([2313a6d](https://github.com/TrigenSoftware/b6x/commit/2313a6deea08482cc12f0ada413e87968160a19a))
+
 ## [1.4.1](https://github.com/TrigenSoftware/b6x/compare/v1.4.0...v1.4.1) (2026-12-28)
 
 ### Bug Fixes
