@@ -4,8 +4,8 @@ import {
   stopHiding
 } from '../../motion.ts'
 
-// How long a mouse takes over the gap between a control and its tooltip, in milliseconds
-const GAP_TIME = 100
+// How long a mouse takes over the gap between a control and its tooltip, a slow one too, in milliseconds
+const GAP_TIME = 300
 // Hides the last one, and says whether it was shown: there is one at a time
 let hideLast: (() => boolean) | undefined
 // When it went, or `Infinity` while it is shown

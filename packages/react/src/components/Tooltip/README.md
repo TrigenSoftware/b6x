@@ -54,7 +54,7 @@ All other props go to the `<div>`, `className` and `ref` too, but for `popover`,
 
 | What a person does | What the tooltip does |
 |--------------------|-----------------------|
-| Rests a mouse on the control | Shows after `delay`, and stays while the mouse is on the control or on the tooltip itself. |
+| Rests a mouse on the control | Shows after `delay`, and stays while the mouse is on the control or on the tooltip itself. From one to the other it has 300 ms. |
 | Moves focus to the control by the keyboard | Shows at once, and stays until focus leaves. |
 | Presses anything, or any key | Hides. |
 | Presses Escape | Hides, and nothing else hears of the key: a dialog around stays open. |

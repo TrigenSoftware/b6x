@@ -15,8 +15,10 @@ import { watchTooltip } from './tooltip.ts'
 import styles from './Tooltip.module.css'
 
 const DELAY = 100
-// Longer than the delay, and than the time over the gap
+// Longer than the delay
 const MOMENT = 200
+// Longer than a mouse may take over the gap
+const LONG = 400
 let stops: (() => void)[] = []
 
 function wait(time = MOMENT) {
@@ -29,6 +31,13 @@ function isShown(id: string) {
 
 function hover(id: string) {
   return userEvent.hover(get(id))
+}
+
+// By a script, where the time counts: a driver takes one of its own for each move
+function point(id: string, type: 'pointerenter' | 'pointerleave', pointerType = 'mouse') {
+  get(id).dispatchEvent(new PointerEvent(type, {
+    pointerType
+  }))
 }
 
 describe('common', () => {
@@ -65,7 +74,8 @@ describe('common', () => {
           })
 
           it('should show it once a mouse has rested on the control', async () => {
-            await hover('water')
+            point('water', 'pointerenter')
+            await wait(0)
 
             expect(isShown('water')).toBe(false)
 
@@ -75,17 +85,15 @@ describe('common', () => {
           })
 
           it('should show none to a mouse that passes by', async () => {
-            await hover('water')
-            await hover('outside')
+            point('water', 'pointerenter')
+            point('water', 'pointerleave')
             await wait()
 
             expect(isShown('water')).toBe(false)
           })
 
           it('should show none under a finger', async () => {
-            get('water').dispatchEvent(new PointerEvent('pointerenter', {
-              pointerType: 'touch'
-            }))
+            point('water', 'pointerenter', 'touch')
             await wait()
 
             expect(isShown('water')).toBe(false)
@@ -101,17 +109,21 @@ describe('common', () => {
             expect(isShown('water')).toBe(false)
           })
 
-          it('should stay while the mouse goes over the gap to it', async () => {
-            get('water-tooltip').style.insetBlockStart = '20px'
-            await hover('water')
+          it('should stay while a slow mouse goes over the gap to it', async () => {
+            point('water', 'pointerenter')
             await wait()
-            await hover('water-tooltip')
+            point('water', 'pointerleave')
             await wait()
 
             expect(isShown('water')).toBe(true)
 
-            await hover('outside')
-            await wait()
+            point('water-tooltip', 'pointerenter')
+            await wait(LONG)
+
+            expect(isShown('water')).toBe(true)
+
+            point('water-tooltip', 'pointerleave')
+            await wait(LONG)
 
             expect(isShown('water')).toBe(false)
           })
@@ -158,7 +170,7 @@ describe('common', () => {
             await userEvent.keyboard('{Tab}')
             await hover('water')
             await hover('outside')
-            await wait()
+            await wait(LONG)
 
             expect(isShown('water')).toBe(true)
 
