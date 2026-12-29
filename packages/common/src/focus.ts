@@ -9,6 +9,10 @@ interface Opening {
 
 // No on-screen keyboard is as low, in pixels. In a page zoomed in an iPhone tells of up to 8 fewer than are seen
 const LEAST_KEYBOARD = 20
+
+/** What opens something as a finger gives it focus: the on-screen keyboard, a list or a picker */
+export const FIELDS = ':read-write, select, [type=color]'
+
 let openings: WeakMap<Element, Opening> | undefined
 
 /**
@@ -84,7 +88,7 @@ export function isFocusLost(focused: Element | undefined) {
 
 /**
  * Hear when focus goes with the element that has it, to hand it on. Focus that a person takes from there, by a
- * press on nothing too, is not lost.
+ * press on nothing too, is not lost. By a press a control there takes focus in Safari too.
  * @param area - What the element is in.
  * @param onFocus - Called with each element there as it takes focus.
  * @param onLost - Called with the options of `focus()` for what gets it next: the page follows the keyboard,
@@ -117,6 +121,14 @@ export function watchLostFocus(
   observer.observe(area, {
     childList: true,
     subtree: true
+  })
+  // Safari gives focus by a press only to what has a `tabindex` of its own
+  area.addEventListener('mousedown', () => {
+    for (const control of area.querySelectorAll<HTMLElement>('a[href], button, input')) {
+      control.tabIndex ||= 0
+    }
+  }, {
+    signal
   })
   area.addEventListener('focusin', ({ target }) => {
     focused = target as HTMLElement
@@ -273,7 +285,7 @@ export function startFocus(dialog: HTMLDialogElement, options?: FocusOptions) {
  */
 /* @__NO_SIDE_EFFECTS__ */
 export function opensOnFocus(element: Element | null) {
-  return isTouch() && element?.matches(':read-write, select, [type=color]')
+  return isTouch() && element?.matches(FIELDS)
 }
 
 /**

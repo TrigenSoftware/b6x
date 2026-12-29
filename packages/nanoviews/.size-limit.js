@@ -201,7 +201,7 @@ export default [
     name: 'InfiniteScroll',
     path: 'dist/components/InfiniteScroll/index.js',
     import: '*',
-    limit: '800 B',
+    limit: '950 B',
     modifyRolldownConfig
   },
   {

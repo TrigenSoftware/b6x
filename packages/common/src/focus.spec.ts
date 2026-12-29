@@ -50,6 +50,15 @@ describe('common', () => {
         expect(onFocus).toHaveBeenCalledExactlyOnceWith(get('undo'))
       })
 
+      it('should let a press give focus in Safari, which gives it only to what has a `tabindex` of its own', async () => {
+        get('area').insertAdjacentHTML('beforeend', '<a id="none">None</a> <button id="redo" tabindex="-1">Redo</button>')
+        await userEvent.click(get('undo'))
+
+        expect(get('undo')).toHaveAttribute('tabindex', '0')
+        expect(get('redo')).toHaveAttribute('tabindex', '-1')
+        expect(get('none')).not.toHaveAttribute('tabindex')
+      })
+
       it('should hear when what has it goes from the page', async () => {
         get('undo').remove()
         await drawPage()

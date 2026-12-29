@@ -61,13 +61,15 @@ All other props go to the `<div>`, `className` and `ref` too.
 ## When it asks
 
 - It asks as it is half the height of the window under the foot of it. At the pace of reading the page is there before the end is seen. Where the answers are slow, let it ask earlier: with `ahead={1}` it is a whole window before.
-- In a box that scrolls, such as a [dialog](../Dialog/README.md), the foot and the height are those of the box. Safari 18 asks there as the end is seen.
+- In a box that scrolls, such as a [dialog](../Dialog/README.md), the foot and the height are those of the box, wherever on the page it stands.
 - It asks once, and again only after `loading` has come and gone. If the end is still near then, as after a short page, it asks for the next one at once.
 - After a failure the end is still near too, and without `paused` it would ask again and again.
 
 ## Focus
 
-Try again goes with its press. The browser would leave focus to nobody then, and the next Tab would pass over all the rows that come. So focus goes to the last row: to its last link or button, or to the row itself where it has none. From there Tab leads to the first of the new rows. It is the same where the end itself goes, as the last page has come, with focus in it.
+Try again goes with its press. The browser would leave focus to nobody then, and the next Tab would pass over all the rows that come. So focus goes to the last row: to the last control in it, or to the row itself where it has none. A field is passed over, as it would raise the on-screen keyboard. From there Tab leads to the first of the new rows. It is the same where the end itself goes, as the last page has come, with focus in it.
+
+Let a Load more, which a person presses for each page, go with its press too, until the page has come. One that stays keeps focus, and then all the new rows are above it.
 
 The last row is that of the list right before the end, so let nothing stand between the two. The end may be alone in a box of its own.
 

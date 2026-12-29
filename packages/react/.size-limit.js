@@ -173,7 +173,7 @@ export default [
     name: 'Toolbar',
     path: 'dist/components/Toolbar/index.js',
     import: '*',
-    limit: '1 kB',
+    limit: '1.05 kB',
     modifyRolldownConfig
   },
   {
@@ -194,7 +194,7 @@ export default [
     name: 'InfiniteScroll',
     path: 'dist/components/InfiniteScroll/index.js',
     import: '*',
-    limit: '800 B',
+    limit: '950 B',
     modifyRolldownConfig
   },
   {

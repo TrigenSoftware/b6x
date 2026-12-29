@@ -30,10 +30,15 @@ describe('common', () => {
         describe('watchEnd', () => {
           let stop = () => { /* None yet */ }
 
-          beforeEach(() => scrollPage(0))
+          beforeEach(async () => {
+            // A little more than the page in it, as in a browser. Here the page is in a frame that is higher
+            vi.stubGlobal('outerHeight', innerHeight + 100)
+            await scrollPage(0)
+          })
 
           afterEach(() => {
             stop()
+            vi.unstubAllGlobals()
             document.body.replaceChildren()
           })
 
@@ -124,6 +129,138 @@ describe('common', () => {
             expect(getDepth('end', get('box').getBoundingClientRect().bottom)).toBeGreaterThan(0)
           })
 
+          it('should tell from as far where something cuts the box, as a dialog with `overflow: clip` does', async () => {
+            // On a phone a box of `100vh` is higher than the window, and as high as the screen where nothing else is on it
+            for (const height of [200, outerHeight]) {
+              document.body.innerHTML = `
+                <div style="overflow: clip">
+                  <div id="box" style="block-size: ${height}px; overflow: auto">
+                    <div style="block-size: ${2 * height}px"></div>
+                    <div id="end">…</div>
+                  </div>
+                </div>
+              `
+
+              const onNear = watch()
+
+              get('box').scrollTop = height * 0.4
+              await drawPage()
+
+              expect(onNear).not.toHaveBeenCalled()
+
+              get('box').scrollTop = height * 0.6
+              await drawPage()
+
+              expect(onNear).toHaveBeenCalledOnce()
+            }
+          })
+
+          it('should pass over what only cuts its sides, to the window or to the box round it', async () => {
+            const list = `
+              <div style="overflow-x: hidden">
+                <div style="block-size: ${2 * innerHeight}px"></div>
+                <div id="end">…</div>
+              </div>
+            `
+
+            append(`${list}<div style="block-size: ${2 * innerHeight}px"></div>`)
+
+            const onNear = watch()
+
+            await scrollPage(innerHeight * 0.4)
+
+            expect(onNear).not.toHaveBeenCalled()
+
+            await scrollPage(innerHeight * 0.6)
+
+            expect(onNear).toHaveBeenCalledOnce()
+
+            document.body.innerHTML = `
+              <div style="overflow: clip">
+                <div id="box" style="block-size: 200px; overflow: auto">${list}</div>
+              </div>
+            `
+
+            const onNearBox = watch()
+
+            get('box').scrollTop = 2 * innerHeight - 320
+            await drawPage()
+
+            expect(onNearBox).not.toHaveBeenCalled()
+
+            get('box').scrollTop = 2 * innerHeight - 280
+            await drawPage()
+
+            expect(onNearBox).toHaveBeenCalledOnce()
+          })
+
+          it('should go by no box round what is out of its flow, such as a popover that shows all it holds', async () => {
+            document.body.innerHTML = `
+              <div style="block-size: 200px; overflow: auto">
+                <div id="popover" popover="manual" style="overflow: visible">
+                  <div id="end">…</div>
+                </div>
+              </div>
+            `
+            get('popover').showPopover()
+
+            const onNear = watch()
+
+            await drawPage()
+
+            expect(onNear).toHaveBeenCalledOnce()
+          })
+
+          it('should tell of the end in a dialog that opens later', async () => {
+            document.body.innerHTML = `
+              <div style="block-size: 200px; overflow: auto">
+                <dialog id="dialog">
+                  <div id="end">…</div>
+                </dialog>
+              </div>
+            `
+
+            const onNear = watch()
+
+            await drawPage()
+
+            expect(onNear).not.toHaveBeenCalled()
+
+            get<HTMLDialogElement>('dialog').showModal()
+            await drawPage()
+
+            expect(onNear).toHaveBeenCalledOnce()
+          })
+
+          it('should go by the window whatever is told to `body`, and by a `body` that scrolls itself', async () => {
+            show(1)
+            append('<style>html, body { block-size: 100% } body { overflow-y: scroll }</style>')
+
+            const onNear = watch()
+
+            await drawPage()
+
+            expect(onNear).not.toHaveBeenCalled()
+
+            await scrollPage(innerHeight * 0.6)
+
+            expect(onNear).toHaveBeenCalledOnce()
+
+            await scrollPage(0)
+            append('<style>html { overflow: hidden }</style>')
+
+            const onNearBody = watch()
+
+            await drawPage()
+
+            expect(onNearBody).not.toHaveBeenCalled()
+
+            document.body.scrollTop = innerHeight * 0.6
+            await drawPage()
+
+            expect(onNearBody).toHaveBeenCalledOnce()
+          })
+
           it('should tell nothing once stopped', async () => {
             show(1)
 
@@ -209,6 +346,14 @@ describe('common', () => {
                 <button hidden>Remove</button>
               </li>
             `)
+            get('retry').focus()
+            await retry()
+
+            expect(getFocused()).toBe('mint')
+          })
+
+          it('should hand it on to any other control, such as a checkbox', async () => {
+            show('<li><label><input id="mint" type="checkbox"> Mint</label></li>')
             get('retry').focus()
             await retry()
 
