@@ -883,7 +883,7 @@ describe('common', () => {
               append(`
                 <style>
                   dialog {
-                    transition: opacity 500ms;
+                    transition: opacity 10s;
                   }
 
                   dialog[data-hiding] {
