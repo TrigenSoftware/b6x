@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.4.5](https://github.com/TrigenSoftware/b6x/compare/v1.4.4...v1.4.5) (2026-12-29)
+
+### Bug Fixes
+
+* hand focus on from an `InfiniteScroll` and a `Toolbar` after a press in Safari too, and ask for the next page of a list as early in any box that scrolls: in Safari 18, and in a dialog with `overflow: clip` ([2c6a987](https://github.com/TrigenSoftware/b6x/commit/2c6a987dcdc39dd3ddf8ff7f271148ad1c861447))
+* keep the list of a `Combobox` over its field as the page scrolls until there is as much room under it, so that it no longer jumps there for half the room ([d31cdce](https://github.com/TrigenSoftware/b6x/commit/d31cdcea277feee91a32fec93410677766f5438e))
+
 ## [1.4.4](https://github.com/TrigenSoftware/b6x/compare/v1.4.3...v1.4.4) (2026-12-29)
 
 ### Bug Fixes
