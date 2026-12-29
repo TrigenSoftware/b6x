@@ -10,7 +10,8 @@ import { COMPOSING } from '../../events.mock.ts'
 import {
   append,
   drawPage,
-  get
+  get,
+  scrollPage
 } from '../../page.mock.ts'
 import { showPopover } from '../Popover/index.ts'
 import popoverStyles from '../Popover/Popover.module.css'
@@ -640,16 +641,41 @@ describe('common', () => {
               }
             }
 
-            function open(place: string) {
+            function open(place: string, size = 'block-size: 100px') {
               append(`
                 <input id="field" style="position: fixed; ${place}">
                 <div id="popover" class="${popoverStyles.root} ${styles.popover}" popover="manual">
-                  <div style="block-size: 100px"></div>
+                  <div style="${size}"></div>
                 </div>
               `)
               showPopover(get('popover'), get('field'))
 
               return watch()
+            }
+
+            // What a phone tells of the part of the window that is seen, as the on-screen keyboard covers the rest
+            function stubViewport() {
+              const viewport = Object.assign(new EventTarget(), {
+                pageTop: scrollY,
+                height: innerHeight
+              })
+
+              vi.stubGlobal('visualViewport', viewport)
+
+              return (type: 'resize' | 'scroll', seen: Partial<Pick<VisualViewport, 'pageTop' | 'height'>>) => {
+                Object.assign(viewport, seen)
+                viewport.dispatchEvent(new Event(type))
+              }
+            }
+
+            // Where the list starts and ends in the window
+            function getEnds() {
+              const {
+                top,
+                bottom
+              } = get('popover').getBoundingClientRect()
+
+              return [Math.round(top), Math.round(bottom)]
             }
 
             it.each([
@@ -666,58 +692,145 @@ describe('common', () => {
             })
 
             it('should take it to the other side as the on-screen keyboard comes, and back as that goes', () => {
-              const viewport = Object.assign(new EventTarget(), {
-                pageTop: scrollY,
-                height: innerHeight
-              })
-              const setHeight = (height: number) => {
-                viewport.height = height
-                viewport.dispatchEvent(new Event('resize'))
-              }
-
-              vi.stubGlobal('visualViewport', viewport)
-
+              const see = stubViewport()
               const { stop } = open('top: 200px')
 
               expect(getGaps().under).toBe(0)
 
-              setHeight(250)
+              see('resize', {
+                height: 250
+              })
 
               expect(getGaps().over).toBe(0)
 
-              setHeight(innerHeight)
+              see('resize', {
+                height: innerHeight
+              })
 
               expect(getGaps().under).toBe(0)
 
               stop()
-              setHeight(250)
+              see('resize', {
+                height: 250
+              })
 
               expect(getGaps().under).toBe(0)
             })
+
+            it('should keep a long list in what is seen beside the field, as the keyboard comes and what is seen moves', () => {
+              const see = stubViewport()
+              const { stop } = open('top: 200px; height: 20px; box-sizing: border-box', 'block-size: 2000px')
+
+              expect(getEnds()).toEqual([220, innerHeight])
+
+              see('resize', {
+                height: 350
+              })
+
+              expect(getEnds()).toEqual([220, 350])
+
+              see('resize', {
+                height: 250
+              })
+
+              expect(getEnds()).toEqual([0, 200])
+
+              see('scroll', {
+                pageTop: 50
+              })
+
+              expect(getEnds()).toEqual([220, 300])
+
+              stop()
+            })
+
+            it('should keep it there as the page scrolls', async () => {
+              append('<div style="block-size: 3000px"></div>')
+
+              const { stop } = open('position: absolute; top: calc(100vh - 60px); height: 20px; box-sizing: border-box', 'block-size: 2000px')
+
+              expect(getEnds()).toEqual([0, innerHeight - 60])
+
+              await scrollPage(innerHeight - 160)
+
+              expect(getEnds()).toEqual([120, innerHeight])
+
+              await scrollPage(0)
+              stop()
+            })
+
+            it('should leave the height to the application, with the room to count by', () => {
+              const see = stubViewport()
+              const { stop } = open('top: 200px; height: 20px; box-sizing: border-box', 'block-size: 2000px')
+
+              append('<style>.custom { inset-block: 4px; max-block-size: min(300px, var(--comboboxSizeRoom) - 8px) }</style>')
+              get('popover').classList.add('custom')
+
+              expect(getEnds()).toEqual([224, Math.min(524, innerHeight - 4)])
+
+              see('resize', {
+                height: 350
+              })
+
+              expect(getEnds()).toEqual([224, 346])
+
+              stop()
+            })
+
+            it('should keep the room from the options, so that a scroll does not style each of them anew', () => {
+              const { stop } = open('top: 200px')
+              const getRoom = (element: Element) => getComputedStyle(element).getPropertyValue('--comboboxSizeRoom')
+
+              expect(getRoom(get('popover'))).not.toBe('')
+              expect(getRoom(get('popover').firstElementChild!)).toBe('')
+
+              stop()
+            })
+
+            it.each([
+              ['under', 'top: 40.3px'],
+              ['over', 'bottom: 40.3px']
+            ] as const)('should move one that is too wide for its place along the field, and keep it %s that', (side, place) => {
+              const { stop } = open(`${place}; right: 10px; width: 100px`, 'block-size: 2000px; inline-size: 300px')
+              const field = get('field').getBoundingClientRect()
+              const list = get('popover').getBoundingClientRect()
+
+              expect(getGaps()[side]).toBe(0)
+              expect(list.right).toBeCloseTo(field.right)
+
+              stop()
+            })
           })
 
-          it('should place the list under the field where the browser cannot', async () => {
+          it.each([
+            ['under', 'at the top', 'top: 0'],
+            ['over', 'at the bottom', 'bottom: 0']
+          ] as const)('should place it %s a field %s of the window where the browser cannot, at the gap of the application', async (side, _where, place) => {
             vi.spyOn(CSS, 'supports').mockReturnValue(false)
-            append('<div id="box" style="block-size: 100px; overflow: auto"><div id="page" style="block-size: 300px"></div></div>')
-            appendCombobox()
+            append(`<div id="box" style="position: fixed; ${place}; block-size: 100px; overflow: auto"><div id="page" style="block-size: 300px"></div></div>`)
+            appendCombobox('')
             get('page').append(get('field'))
             get('field').style.cssText = 'margin: 50px 0 0 30px'
-            get('popover').showPopover()
+            get('popover').style.insetBlock = '4px'
 
             const { stop } = watch()
             const getPlace = () => {
               const field = get('field').getBoundingClientRect()
               const list = get('popover').getBoundingClientRect()
 
-              return [list.left - field.left, list.top - field.bottom, Math.max(field.width - list.width, 0)]
+              return [
+                list.left - field.left,
+                side === 'over' ? field.top - list.bottom : list.top - field.bottom,
+                Math.max(field.width - list.width, 0)
+              ]
             }
 
-            expect(getPlace()).toEqual([0, 0, 0])
+            expect(getPlace()).toEqual([0, 4, 0])
 
             get('box').scrollTop = 30
             await drawPage()
 
-            expect(getPlace()).toEqual([0, 0, 0])
+            expect(getPlace()).toEqual([0, 4, 0])
 
             stop()
           })

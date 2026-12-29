@@ -19,6 +19,8 @@ import {
 export type ComboboxStart = 'first' | 'last' | 'none'
 
 const OPTION = '[role=option]:not(:disabled)'
+// How high the room for the list is, for the stylesheets
+const ROOM = '--comboboxSizeRoom'
 const NEAREST: ScrollIntoViewOptions = {
   block: 'nearest'
 }
@@ -120,37 +122,57 @@ export function pressComboboxKey(
   }
 }
 
-// By hand, where the browser cannot place it by the field, as in Safari 18: it would leave it in the middle
-// of the window, over the field or under the on-screen keyboard
+// By hand, as the browser takes what the on-screen keyboard covers for room, and Chrome before 159 keeps the room that
+// there was before a scroll. Over the field the first options are the farthest from it, so the list is there only for
+// twice the room
 function watchPlace(popover: HTMLElement, input: HTMLElement, signal: AbortSignal) {
+  const options = {
+    capture: true,
+    signal
+  }
   const place = () => {
     const {
-      left,
+      top,
       bottom,
+      left,
       width
     } = input.getBoundingClientRect()
+    const seenTop = getSeenTop()
+    const over = top - seenTop
+    const under = seenTop + visualViewport!.height - bottom
+    const isOver = over > 2 * under
 
-    Object.assign(popover.style, {
-      position: 'absolute',
-      inset: `${bottom + scrollY}px auto auto ${left + scrollX}px`,
-      minInlineSize: `${width}px`
-    })
+    popover.dataset.side = isOver ? 'top' : 'bottom'
+    popover.style.setProperty(ROOM, `${isOver ? over : under}px`)
+
+    // Safari 18 cannot place it by the field, and would leave it in the middle of the window. In the page, so that
+    // a scroll takes it along, and by a `margin`, as the `inset` is the gap of the application
+    if (!CSS.supports('position-area', 'block-end')) {
+      Object.assign(popover.style, {
+        position: 'absolute',
+        margin: isOver
+          ? `auto auto ${document.documentElement.clientHeight - top - scrollY}px ${left + scrollX}px`
+          : `${bottom + scrollY}px auto auto ${left + scrollX}px`,
+        minInlineSize: `${width}px`
+      })
+    }
   }
 
   place()
-  // It goes with the page by itself, but not with a box that scrolls, such as a dialog
-  addEventListener('scroll', place, {
-    capture: true,
-    signal
-  })
+  // The keyboard comes after the press that opens the list, and the scroll that brings the field into sight after that
+  visualViewport!.addEventListener('resize', place, options)
+  visualViewport!.addEventListener('scroll', place, options)
+  // Of a dialog around it too
+  addEventListener('scroll', place, options)
 }
 
 /**
  * Keep the options of an open combobox: which one is highlighted, as they come and go and as a mouse moves
  * over them, and whether there is any, which is what the field is expanded by. What a person types takes
  * the highlight off, and so do an option that goes and a mouse that leaves the list. While the list is
- * `aria-busy`, its options are those of the former text, and none is highlighted by itself. The side of the
- * field for the list is picked here too, and the stylesheet reads it from `data-side`.
+ * `aria-busy`, its options are those of the former text, and none is highlighted by itself. The place of the
+ * list is picked here too, and the stylesheets read it: the side of the field from `data-side`, and how high
+ * the room there is from `--comboboxSizeRoom`.
  * @param popover - The open popover with the list.
  * @param input - The field.
  * @param start - The option to start on, once there is one.
@@ -193,23 +215,8 @@ export function watchOptions(
     }
   }
   const observer = new MutationObserver(settle)
-  // By hand, as the browser places it with no regard to the on-screen keyboard. Over the field its first options are
-  // the ones that go out of sight, so it is there only for twice the room
-  const turn = () => {
-    const {
-      top,
-      bottom
-    } = input.getBoundingClientRect()
-    const seenTop = getSeenTop()
 
-    popover.dataset.side = top - seenTop > 2 * (seenTop + visualViewport!.height - bottom) ? 'top' : 'bottom'
-  }
-
-  turn()
-  // The keyboard comes after the press that opens the list
-  visualViewport!.addEventListener('resize', turn, {
-    signal
-  })
+  watchPlace(popover, input, signal)
   observer.observe(popover, {
     childList: true,
     subtree: true,
@@ -252,10 +259,6 @@ export function watchOptions(
     signal
   })
   settle()
-
-  if (!CSS.supports('position-area', 'block-end')) {
-    watchPlace(popover, input, signal)
-  }
 
   return () => {
     controller.abort()

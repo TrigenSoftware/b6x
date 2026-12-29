@@ -147,7 +147,8 @@ It brings the options one under another, with their words at the start, and a po
 
 ```css
 .popover {
-  max-block-size: min(300px, 100%);
+  inset-block: 4px;
+  max-block-size: min(300px, var(--comboboxSizeRoom) - 8px);
 }
 
 .popover [role=option] {
@@ -161,11 +162,16 @@ It brings the options one under another, with their words at the start, and a po
 }
 ```
 
+| Property | What it tells |
+|----------|---------------|
+| `--comboboxSizeRoom` | How high the room is on that side of the field, up to the end of what is seen. The popover alone has it, what stands in it does not. The gap comes off it at both ends. A `100%` in its place takes what the keyboard covers for room. |
+
 | Selector | What it finds |
 |----------|---------------|
 | `[aria-selected=true]` | The highlighted option. |
 | `[aria-busy=true]` | The list while its options are those of the former text. |
 | `[aria-expanded=true]` | The field while there are options over the page. |
+| `[data-side=top]` | The popover over the field. A `position-area` of the application's own is said for it too. |
 | `[data-hiding]` | The popover on its way out. |
 
 ## Notes

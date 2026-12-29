@@ -27,7 +27,7 @@ import {
 // The application draws the option that is highlighted, and says how much of a long list is seen
 const STYLES = `
   .options {
-    max-block-size: 160px;
+    max-block-size: min(160px, var(--comboboxSizeRoom));
   }
 
   .options [aria-selected=true] {

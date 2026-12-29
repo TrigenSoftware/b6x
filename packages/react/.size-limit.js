@@ -152,7 +152,7 @@ export default [
     name: 'Combobox',
     path: 'dist/components/Combobox/index.js',
     import: '*',
-    limit: '3.25 kB',
+    limit: '3.3 kB',
     modifyRolldownConfig
   },
   {

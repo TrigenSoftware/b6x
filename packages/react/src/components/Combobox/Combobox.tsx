@@ -172,7 +172,8 @@ export type ComboboxPopoverProps = Omit<PopoverProps, 'open' | 'anchor' | 'tabIn
 /**
  * What a `Combobox` opens at its field, a `Popover`: a `ComboboxList`, and words round it, such as a
  * `Status`. Rendered only while there is something to show. Escape, a press outside and focus that goes
- * elsewhere close it.
+ * elsewhere close it. It stands under the field, or over it for more than twice the room, and
+ * `--comboboxSizeRoom` is how high that room is, for the `max-block-size` of the application.
  */
 export function ComboboxPopover({
   ref,
