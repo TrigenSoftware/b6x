@@ -1,7 +1,7 @@
 {
   "name": "@b6x/react",
   "type": "module",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "description": "Styleless base UI components for React.",
   "author": "dangreen",
   "license": "MIT",
