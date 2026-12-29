@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.4.6](https://github.com/TrigenSoftware/b6x/compare/v1.4.5...v1.4.6) (2026-12-29)
+
+### Bug Fixes
+
+* **common,react,nanoviews:** follow a finger to its end even as what it was put on goes from the page: a pulled page, sheet or toast and a pinched photo no longer stop halfway, and on an iPhone a long press that changes the mark under it no longer opens the link of the card ([1229e9a](https://github.com/TrigenSoftware/b6x/commit/1229e9a857e1254ae549e42a275fc6f260f83001))
+
 ## [1.4.5](https://github.com/TrigenSoftware/b6x/compare/v1.4.4...v1.4.5) (2026-12-29)
 
 ### Bug Fixes
