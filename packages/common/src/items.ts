@@ -77,7 +77,10 @@ export function pressItemKey(event: KeyEvent & FocusingEvent, list: Element, ite
   // Pressed between its items, the list has focus itself, and scrolls by the arrows
   if (item && items.includes(target) && !event.defaultPrevented && !isShortcut(event)) {
     event.preventDefault()
-    item.focus()
+    // With its ring: after a press by a mouse Safari draws none by itself before 27
+    item.focus({
+      focusVisible: true
+    })
 
     return item
   }

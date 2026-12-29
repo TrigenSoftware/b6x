@@ -218,6 +218,18 @@ describe('common', () => {
             expect(get('water')).toHaveFocus()
           })
 
+          it('should draw the ring of the item after a press by a mouse too', async () => {
+            appendOpenMenu(ITEMS)
+            await userEvent.click(get('delete'))
+            // By a script: after a key of a person Chrome draws it by itself, and Safari before 27 does not
+            get('delete').dispatchEvent(new KeyboardEvent('keydown', {
+              key: 'ArrowUp',
+              bubbles: true
+            }))
+
+            expect(get('open').matches(':focus-visible')).toBe(true)
+          })
+
           it('should go in from the menu itself', async () => {
             const menu = appendMenu('Loading…')
 

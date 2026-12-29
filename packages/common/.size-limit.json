@@ -69,7 +69,7 @@
     "name": "Tabs",
     "path": "dist/components/Tabs/index.js",
     "import": "*",
-    "limit": "500 B"
+    "limit": "550 B"
   },
   {
     "name": "InfiniteScroll",

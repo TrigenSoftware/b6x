@@ -86,7 +86,10 @@ export function pressMenuKey(event: KeyEvent & FocusingEvent) {
   } else if (/^(Arrow|Home|End)/.test(key)) {
     // The arrows to the sides too: they are not for what is under the menu
     event.preventDefault()
-    getItemByKey(getItems(target.closest('[role=menu]')!), target, key, ARROWS)?.focus()
+    // With its ring, as in `pressItemKey`
+    getItemByKey(getItems(target.closest('[role=menu]')!), target, key, ARROWS)?.focus({
+      focusVisible: true
+    })
   }
 
   return key === 'Tab'

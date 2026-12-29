@@ -1,12 +1,19 @@
 import {
+  afterEach,
   describe,
   expect,
   it
 } from 'vitest'
+import { userEvent } from 'vitest/browser'
+import {
+  append,
+  get
+} from './page.mock.ts'
 import {
   getItemByKey,
   getNextItem,
-  getPreviousItem
+  getPreviousItem,
+  pressItemKey
 } from './items.ts'
 
 const ITEMS = [
@@ -57,6 +64,25 @@ describe('common', () => {
 
       it('should go nowhere by another key', () => {
         expect(getItemByKey(ITEMS, 'dill', 'Enter', arrows)).toBe(undefined)
+      })
+    })
+
+    describe('pressItemKey', () => {
+      afterEach(() => {
+        document.body.replaceChildren()
+      })
+
+      it('should draw the ring of the item after a press by a mouse too', async () => {
+        append('<div id="list"><button id="basil">Basil</button><button id="dill">Dill</button></div>')
+        get('list').addEventListener('keydown', event => pressItemKey(event, get('list'), [get('basil'), get('dill')]))
+        await userEvent.click(get('basil'))
+        // By a script: after a key of a person Chrome draws it by itself, and Safari before 27 does not
+        get('basil').dispatchEvent(new KeyboardEvent('keydown', {
+          key: 'ArrowRight',
+          bubbles: true
+        }))
+
+        expect(get('dill').matches(':focus-visible')).toBe(true)
       })
     })
   })
