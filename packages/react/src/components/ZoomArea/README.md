@@ -71,6 +71,7 @@ In a dialog the keys are heard wherever focus is. Elsewhere focus has to be in t
 
 - The finger is its own: a dialog with a [`DialogHandle`](../Dialog/README.md#a-sheet) is not pulled by it, and a [`Carousel`](../Carousel/README.md) around turns only once the picture is at its edge. So it is with the arrows.
 - It is whole again at another double press, and once the area is out of sight, as when a carousel turns, or of another size, as when a phone does.
+- Another photo in the same area keeps the zoom and the proportions of the one before. Give the area a `key`, as in `<ZoomArea key={src}>`, and each photo starts whole. A sharper version of the same photo needs none: it stays zoomed in.
 
 ## Styles
 
