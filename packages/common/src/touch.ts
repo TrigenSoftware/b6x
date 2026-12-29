@@ -110,31 +110,12 @@ export function watchPull(
     pull = undefined
     finger = undefined
   }
-
-  area.addEventListener('touchstart', ({ target, touches }) => {
-    // A second finger lets go
-    release()
-
-    if (touches.length === 1) {
-      finger = touches[0]
-      // The end comes to what is under the finger, also when that has gone from the page
-      target!.addEventListener('touchend', release, {
-        signal
-      })
-      target!.addEventListener('touchcancel', release, {
-        signal
-      })
-    }
-  }, {
-    passive: true,
-    signal
-  })
-  area.addEventListener('touchmove', (event) => {
+  const move = (event: Event) => {
     if (!finger) {
       return
     }
 
-    const { clientX, clientY } = event.touches[0]
+    const { clientX, clientY } = (event as TouchEvent).touches[0]
     const x = clientX - finger.clientX
     const y = clientY - finger.clientY
     const [way, across] = aside ? [x, y] : [Math.max(0, y), x]
@@ -157,7 +138,37 @@ export function watchPull(
     // Or the browser scrolls
     event.preventDefault()
     pull.onMove(way, event.timeStamp)
+  }
+  // While what is under the finger is in the page, the area hears it, after the scripts there
+  const moveGone = (event: Event) => {
+    if (!(event.target as Element).isConnected) {
+      move(event)
+    }
+  }
+
+  area.addEventListener('touchstart', ({ target, touches }) => {
+    // A second finger lets go
+    release()
+
+    if (touches.length === 1) {
+      finger = touches[0]
+      // All that follows comes to what is under the finger, also when that has gone from the page
+      target!.addEventListener('touchmove', moveGone, {
+        passive: false,
+        signal
+      })
+      target!.addEventListener('touchend', release, {
+        signal
+      })
+      target!.addEventListener('touchcancel', release, {
+        signal
+      })
+    }
   }, {
+    passive: true,
+    signal
+  })
+  area.addEventListener('touchmove', move, {
     passive: false,
     signal
   })
@@ -259,13 +270,37 @@ export function watchPinch(area: HTMLElement, onStart: (x: number, y: number) =>
     pinch?.onEnd(...last)
     pinch = undefined
   }
+  const move = (event: Event) => {
+    const { touches } = event as TouchEvent
+
+    // Not one that the browser scrolls by already, nor of a finger left alone: the other one may have been
+    // put beside the area, and its end is not heard then
+    if (pinch && event.cancelable && touches[1]) {
+      const [distance, x, y] = measure(touches)
+
+      event.preventDefault()
+      last = [distance / apart, x, y]
+      pinch.onMove(...last)
+    }
+  }
 
   setTouchAction()
   viewport.addEventListener('resize', setTouchAction, {
     signal
   })
-  area.addEventListener('touchstart', ({ touches }) => {
+  area.addEventListener('touchstart', ({ target, touches }) => {
     release()
+    // All that follows comes to what is under the finger, also when that has gone from the page
+    target!.addEventListener('touchmove', move, {
+      passive: false,
+      signal
+    })
+    target!.addEventListener('touchend', release, {
+      signal
+    })
+    target!.addEventListener('touchcancel', release, {
+      signal
+    })
 
     if (touches.length === 2 && viewport.scale === 1) {
       const [distance, x, y] = measure(touches)
@@ -278,23 +313,9 @@ export function watchPinch(area: HTMLElement, onStart: (x: number, y: number) =>
     passive: true,
     signal
   })
-  area.addEventListener('touchmove', (event) => {
-    // Not one that the browser scrolls by already
-    if (pinch && event.cancelable) {
-      const [distance, x, y] = measure(event.touches)
-
-      event.preventDefault()
-      last = [distance / apart, x, y]
-      pinch.onMove(...last)
-    }
-  }, {
+  // So that the browser asks: a listener that comes with the fingers is late for that
+  area.addEventListener('touchmove', () => undefined, {
     passive: false,
-    signal
-  })
-  area.addEventListener('touchend', release, {
-    signal
-  })
-  area.addEventListener('touchcancel', release, {
     signal
   })
 
@@ -366,8 +387,18 @@ export function watchLongPress(area: AnyElement, onPress: () => void) {
   // The inline styles from before it
   const styles = LONG_STYLES.map(name => [name, style.getPropertyValue(name)])
   let timer: ReturnType<typeof setTimeout> | undefined
-  // What is under a finger that has been held long enough and is still there
-  let held: EventTarget | null = null
+  // Whether a finger has been held long enough and is still there
+  let held = false
+  // Whether it is to stop with that finger
+  let stopped = false
+  const stop = () => {
+    clearTimeout(timer)
+    controller.abort()
+
+    for (const [name, value] of styles) {
+      style.setProperty(name, value)
+    }
+  }
   // Not one on a field or a slider in the area, nor on what has opened over it
   const isFree = (target: EventTarget | null) => !area.contains(
     (target as Element).closest('dialog, [popover], [type=range], :read-write')
@@ -400,42 +431,50 @@ export function watchLongPress(area: AnyElement, onPress: () => void) {
 
       if (held) {
         event.preventDefault()
-        held = null
+        held = false
+      }
+
+      if (stopped) {
+        stop()
+      }
+    }
+    const move = (event: Event) => {
+      const { clientX, clientY } = (event as TouchEvent).touches[0]
+
+      if (finger && Math.hypot(clientX - finger.clientX, clientY - finger.clientY) > LONG_WAY) {
+        clearTimeout(timer)
       }
     }
 
     area.addEventListener('touchstart', ({ target, touches }) => {
       // A second finger lets go
       clearTimeout(timer)
-      held = null
+      held = false
       finger = touches.length === 1 && isFree(target) ? touches[0] : undefined
 
       if (finger) {
+        // All that follows comes to what is under the finger, also when that has gone from the page
+        target!.addEventListener('touchmove', move, {
+          passive: true,
+          signal
+        })
+        target!.addEventListener('touchend', release, {
+          signal
+        })
+        target!.addEventListener('touchcancel', release, {
+          signal
+        })
         timer = setTimeout(() => {
-          // The end of one whose place has gone from the page is not heard here
-          if (area.contains(target as Element)) {
-            held = target
-            onPress()
-          }
+          held = true
+          onPress()
         }, LONG_TIME)
       }
     }, {
       passive: true,
       signal
     })
-    area.addEventListener('touchmove', ({ touches: [{ clientX, clientY }] }) => {
-      if (finger && Math.hypot(clientX - finger.clientX, clientY - finger.clientY) > LONG_WAY) {
-        clearTimeout(timer)
-      }
-    }, {
-      passive: true,
-      signal
-    })
-    // There before the finger is: one that comes with it cannot refuse its end in Safari
-    area.addEventListener('touchend', release, {
-      signal
-    })
-    area.addEventListener('touchcancel', release, {
+    // So that Safari asks: a listener that comes with the finger is late for that
+    area.addEventListener('touchend', () => undefined, {
       signal
     })
     // It would take up a link or a picture to drag it
@@ -448,26 +487,10 @@ export function watchLongPress(area: AnyElement, onPress: () => void) {
     })
   }
 
-  const stop = (event?: Event) => {
-    event?.preventDefault()
-    clearTimeout(timer)
-    controller.abort()
-
-    for (const [name, value] of styles) {
-      style.setProperty(name, value)
-    }
-  }
-
   return () => {
+    // The press may be what stops it: its end is still refused
     if (held) {
-      // The press may be what stops it. Its end is still refused, and comes to what is under the finger
-      // also when that has gone from the page
-      held.addEventListener('touchend', stop, {
-        signal
-      })
-      held.addEventListener('touchcancel', stop, {
-        signal
-      })
+      stopped = true
     } else {
       stop()
     }

@@ -222,7 +222,7 @@ export default [
     name: 'ZoomArea',
     path: 'dist/components/ZoomArea/index.js',
     import: '*',
-    limit: '2.2 kB',
+    limit: '2.25 kB',
     modifyRolldownConfig
   },
   {

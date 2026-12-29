@@ -99,7 +99,7 @@
     "name": "ZoomArea",
     "path": "dist/components/ZoomArea/index.js",
     "import": "*",
-    "limit": "1.9 kB"
+    "limit": "1.95 kB"
   },
   {
     "name": "AudioPlayer",

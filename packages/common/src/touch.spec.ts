@@ -310,6 +310,20 @@ describe('common', () => {
         expect(onEnd).toHaveBeenCalledExactlyOnceWith(1500)
       })
 
+      it('should go on when what was under the finger has gone', () => {
+        const {
+          text,
+          onMove
+        } = show()
+
+        touch(text, 'touchstart', 0, [0])
+        touch(text, 'touchmove', 16, [40])
+        text.remove()
+
+        expect(touch(text, 'touchmove', 32, [90]).defaultPrevented).toBe(true)
+        expect(onMove.mock.calls).toEqual([[40, 1016], [90, 1032]])
+      })
+
       it('should tell it when what was under the finger has gone too', () => {
         const {
           text,
@@ -459,6 +473,44 @@ describe('common', () => {
 
         expect(onStart).toHaveBeenCalledTimes(2)
         expect(onEnd).toHaveBeenCalledTimes(2)
+      })
+
+      it('should go on, and end, when what was under the fingers has gone', () => {
+        const {
+          picture,
+          onMove,
+          onEnd
+        } = show()
+
+        touch(picture, 'touchstart', 0, [100, 100], [100, 200])
+        picture.remove()
+
+        expect(touch(picture, 'touchmove', 16, [100, 100], [100, 300]).defaultPrevented).toBe(true)
+        expect(onMove).toHaveBeenCalledExactlyOnceWith(2, 200, 100)
+
+        touch(picture, 'touchend', 32, [100, 100])
+
+        expect(onEnd).toHaveBeenCalledExactlyOnceWith(2, 200, 100)
+      })
+
+      it('should wait for the last finger when the other one was put beside the area', () => {
+        const {
+          picture,
+          onMove,
+          onEnd
+        } = show()
+
+        touch(document.body, 'touchstart', 0, [100, 100])
+        touch(picture, 'touchstart', 16, [100, 100], [100, 200])
+        touch(document.body, 'touchend', 32, [100, 200])
+
+        expect(touch(picture, 'touchmove', 48, [100, 250]).defaultPrevented).toBe(false)
+        expect(onMove).not.toHaveBeenCalled()
+        expect(onEnd).not.toHaveBeenCalled()
+
+        touch(picture, 'touchend', 64)
+
+        expect(onEnd).toHaveBeenCalledOnce()
       })
 
       it('should leave the fingers to a page zoomed in already', () => {
@@ -866,14 +918,35 @@ describe('common', () => {
           expect(onPress).not.toHaveBeenCalled()
         })
 
-        it('should hear none whose place has gone from the page', () => {
+        it('should let no press come after one that has changed what is under the finger', () => {
           const { card, onPress } = show()
+          const link = get('link')
 
-          touch(get('link'), 'touchstart', 0, [100])
-          card.replaceChildren()
+          onPress.mockImplementation(() => card.replaceChildren())
+          touch(link, 'touchstart', 0, [100])
           vi.advanceTimersByTime(500)
 
-          expect(onPress).not.toHaveBeenCalled()
+          expect(touch(link, 'touchend', 600).defaultPrevented).toBe(true)
+        })
+
+        it('should hear one whose place has gone from the page, and none that goes away then', () => {
+          const { card, onPress } = show()
+          const link = get('link')
+
+          touch(link, 'touchstart', 0, [100])
+          card.replaceChildren()
+          touch(link, 'touchmove', 100, [107])
+          vi.advanceTimersByTime(500)
+
+          expect(onPress).toHaveBeenCalledOnce()
+
+          card.append(link)
+          touch(link, 'touchstart', 1000, [100])
+          card.replaceChildren()
+          touch(link, 'touchmove', 1100, [111])
+          vi.advanceTimersByTime(500)
+
+          expect(onPress).toHaveBeenCalledOnce()
         })
 
         it('should hear none on a field', () => {

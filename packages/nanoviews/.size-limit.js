@@ -138,7 +138,7 @@ export default [
     name: 'Dialog with its parts',
     path: 'dist/components/Dialog/index.js',
     import: '*',
-    limit: '2.35 kB',
+    limit: '2.4 kB',
     modifyRolldownConfig
   },
   {
@@ -215,7 +215,7 @@ export default [
     name: 'PullToRefresh',
     path: 'dist/components/PullToRefresh/index.js',
     import: '*',
-    limit: '1 kB',
+    limit: '1.05 kB',
     modifyRolldownConfig
   },
   {
