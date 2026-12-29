@@ -739,9 +739,57 @@ describe('common', () => {
                 pageTop: 50
               })
 
-              expect(getEnds()).toEqual([220, 300])
+              expect(getEnds()).toEqual([50, 200])
+
+              see('scroll', {
+                pageTop: 100
+              })
+
+              expect(getEnds()).toEqual([220, 350])
 
               stop()
+            })
+
+            it('should leave it over the field until there is as much room under it, to a pixel', () => {
+              const see = stubViewport()
+              const { stop } = open('top: 200px; height: 20px; box-sizing: border-box')
+
+              see('resize', {
+                height: 250
+              })
+              see('scroll', {
+                pageTop: 84
+              })
+
+              expect(getGaps().over).toBe(0)
+
+              // Over it 115.3px of room, and under it 114.7px
+              see('scroll', {
+                pageTop: 84.7
+              })
+
+              expect(getGaps().under).toBe(0)
+
+              stop()
+            })
+
+            it('should leave it there as the watch starts anew, which it does at a letter typed after an arrow', () => {
+              const see = stubViewport()
+              const { stop } = open('top: 200px; height: 20px; box-sizing: border-box')
+
+              see('resize', {
+                height: 250
+              })
+              see('scroll', {
+                pageTop: 50
+              })
+              stop()
+
+              const { stop: stopAnew } = watch()
+
+              expect(getGaps().over).toBe(0)
+
+              stopAnew()
             })
 
             it('should keep it there as the page scrolls', async () => {

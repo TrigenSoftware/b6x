@@ -123,8 +123,8 @@ export function pressComboboxKey(
 }
 
 // By hand, as the browser takes what the on-screen keyboard covers for room, and Chrome before 159 keeps the room that
-// there was before a scroll. Over the field the first options are the farthest from it, so the list is there only for
-// twice the room
+// there was before a scroll. Over the field the first options are the farthest from it, so the list goes there only for
+// twice the room. It comes back once there is as much under it, so that no scroll takes it to less room than it has
 function watchPlace(popover: HTMLElement, input: HTMLElement, signal: AbortSignal) {
   const options = {
     capture: true,
@@ -140,7 +140,8 @@ function watchPlace(popover: HTMLElement, input: HTMLElement, signal: AbortSigna
     const seenTop = getSeenTop()
     const over = top - seenTop
     const under = seenTop + visualViewport!.height - bottom
-    const isOver = over > 2 * under
+    // Less a pixel, as a phone puts the field in the very middle of what its keyboard leaves, give or take a part of one
+    const isOver = over - 1 > (popover.dataset.side === 'top' ? under : 2 * under)
 
     popover.dataset.side = isOver ? 'top' : 'bottom'
     popover.style.setProperty(ROOM, `${isOver ? over : under}px`)

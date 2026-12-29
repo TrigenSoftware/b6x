@@ -155,7 +155,7 @@ A mouse highlights the option that it moves over, and takes the highlight along 
 
 ## Styles
 
-It brings the options one under another, with their words at the start, and a popover that is at least as wide as the field and no higher than there is room for. The popover opens under the field, and over it where there is more than twice as much room. What the on-screen keyboard covers is no room. The highlighted option is `aria-selected`, and the application draws it:
+It brings the options one under another, with their words at the start, and a popover that is at least as wide as the field and no higher than there is room for. The popover opens under the field, and over it where there is more than twice as much room. As the page scrolls it may change sides, but never for less room. What the on-screen keyboard covers is no room. The highlighted option is `aria-selected`, and the application draws it:
 
 ```css
 .popover {
