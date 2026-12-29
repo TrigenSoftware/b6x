@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.4.4](https://github.com/TrigenSoftware/b6x/compare/v1.4.3...v1.4.4) (2026-12-29)
+
+### Bug Fixes
+
+* **common,react,nanoviews:** highlight no option in a `Combobox` that a press on its field opens, even after an arrow that has had nothing to show, so that Enter takes none ([fb626f0](https://github.com/TrigenSoftware/b6x/commit/fb626f0b438e012f9d00344573cb00853d9ac255))
+* **common,react,nanoviews:** keep the list of a `Combobox` above the on-screen keyboard, and at the gap of the application in Safari 18: `--comboboxSizeRoom` is how high the room for it is, to cap it by in place of `100%` ([d5636bc](https://github.com/TrigenSoftware/b6x/commit/d5636bc52532a6a39852c7df425f64f8c67d0a15))
+
 ## [1.4.3](https://github.com/TrigenSoftware/b6x/compare/v1.4.2...v1.4.3) (2026-12-28)
 
 ### Bug Fixes
