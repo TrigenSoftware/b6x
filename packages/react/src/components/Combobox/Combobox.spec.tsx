@@ -373,6 +373,22 @@ describe('react', () => {
         expect(isOpen()).toBe(true)
       })
 
+      it('should highlight none by a press after an arrow that has had nothing to show', async () => {
+        const { rerender } = render(
+          <Plants plants={[]}/>
+        )
+
+        await userEvent.tab()
+        await userEvent.keyboard('{ArrowDown}')
+        await userEvent.click(getField())
+        rerender(
+          <Plants/>
+        )
+        await waitFor(() => expect(getField()).toHaveAttribute('aria-expanded', 'true'))
+
+        expect(getHighlighted()).toBeUndefined()
+      })
+
       it('should stay closed as options come after Enter, and once focus has gone', async () => {
         const { rerender } = render(
           <Plants plants={[]}/>

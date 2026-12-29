@@ -164,6 +164,19 @@ describe('common', () => {
             expect(opens).toEqual([false, false])
             expect(document.activeElement).toBe(document.body)
           })
+
+          it('should leave a list that shows its options as it is', () => {
+            appendCombobox()
+
+            const opens = hear()
+            const { stop } = watch()
+
+            get('field').click()
+            stop()
+            get('field').click()
+
+            expect(opens).toEqual([false, true])
+          })
         })
 
         describe('pressComboboxKey', () => {

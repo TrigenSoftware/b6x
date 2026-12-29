@@ -128,7 +128,7 @@ export const ComboboxInput = /* @__PURE__ */ component$(({
         onClick?.(event)
 
         if (pressCombobox(event)) {
-          $start($start() ?? 'none')
+          $start('none')
         }
       },
       onKeyDown(event) {

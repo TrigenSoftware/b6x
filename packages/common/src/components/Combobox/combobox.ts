@@ -53,7 +53,8 @@ function highlight(input: Element, option: HTMLElement | undefined) {
  * as a button of the application does that opens the list. The field takes focus then, as the keys of the list
  * are in it, and leaves the on-screen keyboard down, which would cover the list.
  * @param event - The `click` of the field.
- * @returns Whether the list is to open.
+ * @returns Whether the list is to open, with no option highlighted, whatever an arrow has asked for before. One
+ * that shows its options already stays as it is.
  */
 export function pressCombobox(event: Pick<MouseEvent, 'target' | 'isTrusted' | 'defaultPrevented'>) {
   const input = event.target as HTMLInputElement
@@ -66,7 +67,7 @@ export function pressCombobox(event: Pick<MouseEvent, 'target' | 'isTrusted' | '
     focusWithoutKeyboard(input)
   }
 
-  return true
+  return input.ariaExpanded !== 'true'
 }
 
 /**

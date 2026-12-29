@@ -371,6 +371,21 @@ describe('nanoviews', () => {
         expect(isOpen()).toBe(true)
       })
 
+      it('should highlight none by a press after an arrow that has had nothing to show', async () => {
+        const $plants = signal<string[]>([])
+
+        render(Plants({
+          plants: $plants
+        }))
+        await userEvent.tab()
+        await userEvent.keyboard('{ArrowDown}')
+        await userEvent.click(getField())
+        $plants(PLANTS)
+        await waitFor(() => expect(getField()).toHaveAttribute('aria-expanded', 'true'))
+
+        expect(getHighlighted()).toBeUndefined()
+      })
+
       it('should stay closed as options come after Enter, and once focus has gone', async () => {
         const $plants = signal<string[]>([])
 

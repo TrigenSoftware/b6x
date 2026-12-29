@@ -144,7 +144,7 @@ export function ComboboxInput({
         onClick?.(event)
 
         if (pressCombobox(event)) {
-          setStart(start => start ?? 'none')
+          setStart('none')
         }
       }}
       onKeyDown={(event) => {
