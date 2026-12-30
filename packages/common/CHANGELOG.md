@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0](https://github.com/TrigenSoftware/b6x/compare/v1.4.6...v2.0.0) (2026-12-30)
+
+### ⚠ BREAKING CHANGES
+
+* the rows of a `Dialog`, a `Popover`, a `Tooltip` and a `Toaster` that is a grid
+  stand at its start. A row that filled one with a height of its own takes `1fr` now.
+
+### Features
+
+* add `FileDropZone`, which takes a drop for a field anywhere on it, the hooks `useAudioRecorder` and `useFileDropGuard`, `requestClose` for a press that closes a `Dialog` and is on no button, and `useHydrated` for React ([39d64e8](https://github.com/TrigenSoftware/b6x/commit/39d64e8a8ee8c982e4210649c40a935f5ec737d4))
+
+### Bug Fixes
+
+* pass over hidden items by the arrows of a `Menu`, `Tabs`, a `Toolbar` and a `Combobox`, let a `<form method='dialog'>` close a `Dialog` by its way out, keep one that is a grid from stretching over the window in Safari before 27, and zoom the image of a `<picture>` in a `ZoomArea` ([787d71f](https://github.com/TrigenSoftware/b6x/commit/787d71fc25508ef7e56046377e227cfa09d8b30a))
+
 ## [1.4.6](https://github.com/TrigenSoftware/b6x/compare/v1.4.5...v1.4.6) (2026-12-29)
 
 ### Bug Fixes
