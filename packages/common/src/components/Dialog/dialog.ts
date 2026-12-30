@@ -209,10 +209,10 @@ export function cancelDialog<E extends CancelEvent>(
  */
 export function submitDialog(
   dialog: HTMLDialogElement,
-  event: Pick<Event, 'target' | 'defaultPrevented' | 'preventDefault'> & Partial<Pick<SubmitEvent, 'submitter'>>
+  event: Pick<SubmitEvent, 'target' | 'submitter' | 'defaultPrevented' | 'preventDefault'>
 ) {
   const form = event.target as HTMLFormElement
-  const submitter = event.submitter as HTMLButtonElement | null | undefined
+  const submitter = event.submitter as HTMLButtonElement | null
 
   if (
     !event.defaultPrevented

@@ -103,7 +103,7 @@
     "@vitest/browser": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "nanoviews": "^2.1.5",
+    "nanoviews": "^2.1.6",
     "playwright": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
