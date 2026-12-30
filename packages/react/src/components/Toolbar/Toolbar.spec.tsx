@@ -93,6 +93,28 @@ describe('react', () => {
         expect(getButton('Undo')).toHaveFocus()
       })
 
+      it('should come back to the tool that has taken focus by `autoFocus`', async () => {
+        render(
+          <>
+            <Toolbar aria-label='Formatting'>
+              <Button>Undo</Button>
+              {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- what is under test */}
+              <Button autoFocus>Bold</Button>
+            </Toolbar>
+            <Button>Save</Button>
+          </>
+        )
+        await userEvent.tab()
+
+        expect(getButton('Save')).toHaveFocus()
+
+        await userEvent.tab({
+          shift: true
+        })
+
+        expect(getButton('Bold')).toHaveFocus()
+      })
+
       it('should hand focus on as a tool is disabled by its own press', async () => {
         render(
           <Formatting/>

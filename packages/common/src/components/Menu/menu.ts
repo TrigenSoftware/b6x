@@ -3,7 +3,10 @@ import type {
   KeyEvent
 } from '../../events.types.ts'
 import { isShortcut } from '../../events.ts'
-import { getItemByKey } from '../../items.ts'
+import {
+  focusByKey,
+  focusFirst
+} from '../../items.ts'
 
 /**
  * The item that focus starts on as a menu opens: the first one, or by the arrow up the last.
@@ -18,8 +21,7 @@ const STARTS: Record<string, MenuStart | undefined> = {
 
 /* @__NO_SIDE_EFFECTS__ */
 function getItems(menu: Element) {
-  // A disabled one takes no focus
-  return [...menu.querySelectorAll<HTMLElement>('[role^=menuitem]:not(:disabled)')]
+  return [...menu.querySelectorAll<HTMLElement>('[role^=menuitem]')]
 }
 
 /**
@@ -50,19 +52,22 @@ export function pressMenuTriggerKey(event: KeyEvent & FocusingEvent) {
 
 /**
  * Give focus to the item that a menu starts on. One of choices alone, such as a role or a language,
- * starts on the chosen one, as a select does.
+ * starts on the first that is chosen, as a select does.
  * @param id - The id of its button.
  * @param start - Which one it is.
  */
 export function focusMenu(id: string, start: MenuStart) {
   const menu = document.getElementById(getMenuId(id))!
   const items = getItems(menu)
-  const chosen = items.every(item => item.role === 'menuitemradio')
-    && items.find(item => item.ariaChecked === 'true')
-  const item = start === 'last' ? items.at(-1) : chosen || items[0]
+
+  if (start === 'last') {
+    items.reverse()
+  } else if (items.every(item => item.role !== 'menuitem')) {
+    items.unshift(...items.filter(item => item.ariaChecked === 'true'))
+  }
 
   // With no items yet, as while they load, it hears the keys itself
-  ;(item ?? menu).focus()
+  focusFirst([...items, menu])
 }
 
 /**
@@ -86,10 +91,7 @@ export function pressMenuKey(event: KeyEvent & FocusingEvent) {
   } else if (/^(Arrow|Home|End)/.test(key)) {
     // The arrows to the sides too: they are not for what is under the menu
     event.preventDefault()
-    // With its ring, as in `pressItemKey`
-    getItemByKey(getItems(target.closest('[role=menu]')!), target, key, ARROWS)?.focus({
-      focusVisible: true
-    })
+    focusByKey(getItems(target.closest('[role=menu]')!), target, key, ARROWS)
   }
 
   return key === 'Tab'

@@ -124,28 +124,28 @@ export default [
     name: 'Dialog',
     path: 'dist/components/Dialog/index.js',
     import: '{ Dialog }',
-    limit: '1.7 kB',
+    limit: '1.8 kB',
     modifyRolldownConfig
   },
   {
     name: 'Dialog with its parts',
     path: 'dist/components/Dialog/index.js',
     import: '*',
-    limit: '2.55 kB',
+    limit: '2.65 kB',
     modifyRolldownConfig
   },
   {
     name: 'Popover',
     path: 'dist/components/Popover/index.js',
     import: '*',
-    limit: '1.5 kB',
+    limit: '1.55 kB',
     modifyRolldownConfig
   },
   {
     name: 'Menu',
     path: 'dist/components/Menu/index.js',
     import: '*',
-    limit: '2.5 kB',
+    limit: '2.55 kB',
     modifyRolldownConfig
   },
   {
@@ -159,28 +159,28 @@ export default [
     name: 'Tooltip',
     path: 'dist/components/Tooltip/index.js',
     import: '*',
-    limit: '1.15 kB',
+    limit: '1.1 kB',
     modifyRolldownConfig
   },
   {
     name: 'Toaster',
     path: 'dist/components/Toaster/index.js',
     import: '*',
-    limit: '1.85 kB',
+    limit: '1.9 kB',
     modifyRolldownConfig
   },
   {
     name: 'Toolbar',
     path: 'dist/components/Toolbar/index.js',
     import: '*',
-    limit: '1.05 kB',
+    limit: '1.1 kB',
     modifyRolldownConfig
   },
   {
     name: 'Tabs',
     path: 'dist/components/Tabs/index.js',
     import: '*',
-    limit: '1.2 kB',
+    limit: '1.25 kB',
     modifyRolldownConfig
   },
   {
@@ -194,7 +194,7 @@ export default [
     name: 'InfiniteScroll',
     path: 'dist/components/InfiniteScroll/index.js',
     import: '*',
-    limit: '950 B',
+    limit: '1 kB',
     modifyRolldownConfig
   },
   {

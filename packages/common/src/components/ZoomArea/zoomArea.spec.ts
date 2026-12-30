@@ -18,6 +18,10 @@ import {
 } from './zoomArea.ts'
 import styles from './ZoomArea.module.css'
 
+function drawPhoto(size: string) {
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" ${size}/>`)}`
+}
+
 describe('common', () => {
   describe('components', () => {
     describe('ZoomArea', () => {
@@ -73,7 +77,13 @@ describe('common', () => {
             return event.defaultPrevented
           }
 
-          function point(type: string, clientX: number, clientY: number, options?: PointerEventInit) {
+          function point(
+            type: string,
+            clientX: number,
+            clientY: number,
+            options?: PointerEventInit,
+            target = get('picture')
+          ) {
             const event = new PointerEvent(type, {
               pointerType: 'mouse',
               pointerId: 1,
@@ -85,7 +95,7 @@ describe('common', () => {
               ...options
             })
 
-            get('picture').dispatchEvent(event)
+            target.dispatchEvent(event)
 
             return event
           }
@@ -121,9 +131,7 @@ describe('common', () => {
           it('should show it in its proportions, whatever the attributes of the image say', async () => {
             const { area } = show()
             const showPhoto = async (size: string) => {
-              const photo = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" ${size}/>`)
-
-              area.innerHTML = `<img id="picture" alt="" ${size} src="data:image/svg+xml,${photo}">`
+              area.innerHTML = `<img id="picture" alt="" ${size} src="${drawPhoto(size)}">`
               await get<HTMLImageElement>('picture').decode()
             }
 
@@ -134,6 +142,48 @@ describe('common', () => {
             await showPhoto('width="800" height="200"')
 
             expect(getPicture()).toEqual([0, 100, 400, 100])
+          })
+
+          it('should show and zoom the image of a `<picture>`, in the format that is taken', async () => {
+            const { area } = show({}, '')
+            const showPhoto = async (size: string) => {
+              area.innerHTML = `
+                <picture>
+                  <source type="image/none" srcset="${drawPhoto('width="100" height="100"')}">
+                  <source type="image/svg+xml" srcset="${drawPhoto(size)}">
+                  <img id="picture" alt="" src="${drawPhoto('width="100" height="100"')}">
+                </picture>
+              `
+              await get<HTMLImageElement>('picture').decode()
+            }
+
+            await showPhoto('width="200" height="600"')
+
+            expect(getPicture()).toEqual([150, 0, 100, 300])
+
+            await showPhoto('width="80" height="40"')
+
+            expect(getPicture()).toEqual([160, 130, 80, 40])
+
+            await showPhoto('width="800" height="200"')
+
+            expect(getPicture()).toEqual([0, 100, 400, 100])
+
+            pressTwice(200, 150)
+
+            expect(getPicture()).toEqual([-300, 25, 1000, 250])
+            expect(area.scrollWidth).toBe(1000)
+            expect(area).toHaveAttribute('data-zoomed')
+          })
+
+          it('should leave a `<picture>` hidden', () => {
+            show({}, `
+              <picture hidden>
+                <img id="picture" alt="" src="${drawPhoto('width="800" height="200"')}">
+              </picture>
+            `)
+
+            expect(get('picture').checkVisibility()).toBe(false)
           })
 
           it('should zoom it by two fingers, and lay it out as large once they are gone', () => {
@@ -541,6 +591,75 @@ describe('common', () => {
             point('click', 200, 150)
 
             expect(onClick).toHaveBeenCalledOnce()
+          })
+
+          it('should take no press on itself from a mouse that has gone, though the picture is whole', () => {
+            const { area } = show()
+            const onClick = vi.fn()
+            // From the dark above the picture, and there and back: the browser tells the area of the press
+            const go = (clientX: number, clientY: number, end = clientY) => {
+              point('pointerdown', 200, 20, undefined, area)
+              point('pointermove', clientX, clientY, {
+                buttons: 1
+              })
+              point('pointermove', clientX, end, {
+                buttons: 1
+              })
+              point('pointerup', clientX, end)
+              point('click', clientX, end, undefined, area)
+            }
+
+            area.addEventListener('click', onClick)
+            area.setPointerCapture = vi.fn()
+
+            go(200, 150)
+            go(260, 20)
+            go(200, 150, 20)
+
+            expect(onClick).not.toHaveBeenCalled()
+            // It is not dragged, and a press on what is in it comes to that
+            expect(area.setPointerCapture).not.toHaveBeenCalled()
+
+            // As the hand trembles
+            go(203, 20)
+
+            expect(onClick).toHaveBeenCalledOnce()
+          })
+
+          it('should let a button in it be pressed wherever on it the mouse has gone', () => {
+            const { area } = show({}, `
+              <div id="picture" style="inline-size: 400px; block-size: 200px"></div>
+              <button id="button"></button>
+            `)
+            const button = get('button')
+            const onClick = vi.fn()
+
+            button.addEventListener('click', onClick)
+            area.setPointerCapture = vi.fn()
+
+            point('pointerdown', 200, 280, undefined, button)
+            point('pointermove', 220, 280, {
+              buttons: 1
+            }, button)
+            point('click', 220, 280, undefined, button)
+
+            expect(onClick).toHaveBeenCalledOnce()
+          })
+
+          it('should not drag a picture that a wheel has made larger under a pressed mouse', () => {
+            const { area } = show()
+
+            area.setPointerCapture = vi.fn()
+
+            point('pointerdown', 200, 150)
+            turnWheel(-30, {
+              ctrlKey: true
+            })
+            point('pointermove', 210, 150, {
+              buttons: 1
+            })
+
+            expect(getPicture()).toEqual([-70, 15, 540, 270])
           })
 
           it('should leave it to a finger, and to the other buttons of a mouse', () => {

@@ -8,6 +8,9 @@
 
 :where(.root) {
   pointer-events: none;
+
+  /* The rows of one that is a grid: Safari before 27 would stretch them over the whole window */
+  align-content: start;
   border: 0;
   background: none;
   padding: 0;

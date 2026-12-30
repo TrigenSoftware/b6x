@@ -4,12 +4,14 @@ import {
   it,
   vi
 } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import {
   fireEvent,
   render,
   screen
 } from '@testing-library/react'
 import { pressTwice } from '../../shared/touch.mock.ts'
+import { Button } from '../Button/index.ts'
 import { ZoomArea } from './ZoomArea.tsx'
 
 describe('react', () => {
@@ -96,6 +98,60 @@ describe('react', () => {
 
         expect(screen.getByText('Basil').parentElement).toHaveClass('last')
         expect(screen.getByText('Basil').parentElement).toHaveAttribute('data-zoomed')
+      })
+
+      it('should be no stop of Tab as it scrolls', async () => {
+        render(
+          <>
+            <Button>Previous</Button>
+            <ZoomArea style={style}>
+              <p style={style}>Basil</p>
+            </ZoomArea>
+            <Button>Next</Button>
+          </>
+        )
+        await userEvent.dblClick(screen.getByText('Basil'))
+
+        expect(screen.getByText('Basil').parentElement).toHaveAttribute('data-zoomed')
+
+        screen.getByText('Previous').focus()
+        await userEvent.tab()
+
+        expect(screen.getByText('Next')).toHaveFocus()
+      })
+
+      it('should be a stop of Tab when asked', async () => {
+        render(
+          <ZoomArea
+            style={style}
+            tabIndex={0}
+          >
+            <p>Basil</p>
+          </ZoomArea>
+        )
+        await userEvent.tab()
+
+        expect(screen.getByText('Basil').parentElement).toHaveFocus()
+      })
+
+      it('should take focus by a press, and keep it with its keys as it is whole again', async () => {
+        render(
+          <ZoomArea style={style}>
+            <p>Basil</p>
+          </ZoomArea>
+        )
+
+        const area = screen.getByText('Basil').parentElement
+
+        await userEvent.dblClick(screen.getByText('Basil'))
+        await userEvent.keyboard('--')
+
+        expect(area).not.toHaveAttribute('data-zoomed')
+
+        await userEvent.keyboard('+')
+
+        expect(area).toHaveFocus()
+        expect(area).toHaveAttribute('data-zoomed')
       })
 
       it('should pass its props on', () => {

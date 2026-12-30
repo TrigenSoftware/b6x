@@ -23,6 +23,7 @@ import {
   hideDialog,
   isOnBackdrop,
   showDialog,
+  submitDialog,
   watchHandle
 } from '@b6x/common/components/Dialog'
 import styles from '@b6x/common/components/Dialog/Dialog.module.css'
@@ -68,6 +69,7 @@ export const Dialog = /* @__PURE__ */ component$(({
   onClose,
   onMouseDown,
   onClick,
+  onSubmit,
   ...props
 }: DialogProps, children) => {
   let element: HTMLDialogElement
@@ -134,6 +136,10 @@ export const Dialog = /* @__PURE__ */ component$(({
         if ($get(closedBy) === 'any' && backdrop && isOnBackdrop(element, event) && event.detail < 2) {
           askDialog(element)
         }
+      },
+      onSubmit(event) {
+        onSubmit?.(event)
+        submitDialog(element, event)
       }
     })(
       if_($shown)(() => fragment(...children))

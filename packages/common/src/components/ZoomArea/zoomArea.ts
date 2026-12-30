@@ -79,11 +79,14 @@ function watchDrag(area: HTMLElement) {
   const controller = new AbortController()
   const { signal } = controller
   let held: [x: number, y: number] | undefined
+  // Whether it was larger as the mouse has taken it
+  let zoomed = false
   let dragged = false
 
   area.addEventListener('pointerdown', ({ pointerType, button, clientX, clientY }) => {
     dragged = false
-    held = pointerType === 'mouse' && !button && 'zoomed' in area.dataset
+    zoomed = 'zoomed' in area.dataset
+    held = pointerType === 'mouse' && !button
       ? [area.scrollLeft + clientX, area.scrollTop + clientY]
       : undefined
   }, {
@@ -94,10 +97,11 @@ function watchDrag(area: HTMLElement) {
       const left = held[0] - clientX
       const top = held[1] - clientY
 
-      if (dragged || Math.hypot(left - area.scrollLeft, top - area.scrollTop) > SLOP) {
+      dragged ||= Math.hypot(left - area.scrollLeft, top - area.scrollTop) > SLOP
+
+      if (dragged && zoomed) {
         // Not before: a press would come to the area, and not to what is under it
         area.setPointerCapture(pointerId)
-        dragged = true
         area.scrollTo({
           left,
           top,
@@ -110,18 +114,21 @@ function watchDrag(area: HTMLElement) {
   })
   // The browser's own drag of a picture
   area.addEventListener('dragstart', (event) => {
-    if (held) {
+    if (held && zoomed) {
       event.preventDefault()
     }
   }, {
     signal
   })
-  // The end of a drag is no press
+  // The end of a drag is no press. While the picture is whole nothing moves under the mouse, and the browser tells the
+  // area of a press that has gone from one thing in it to another. A button in it is pressed wherever on it the mouse
+  // has gone
   area.addEventListener('click', (event) => {
-    if (dragged) {
-      dragged = false
+    if (dragged && (zoomed || event.target === area)) {
       refuseEvent(event)
     }
+
+    dragged = false
   }, {
     capture: true,
     signal
@@ -135,7 +142,7 @@ function watchDrag(area: HTMLElement) {
  * is how a trackpad tells of a pinch. Zoomed in it scrolls, by the arrows and under a mouse too, and the
  * area has `data-zoomed`. It is whole again once the area is out of sight or of another size. Its motion
  * is the transition that the application gives `scale` and `translate` of the picture.
- * @param area - The area. Its first child is the picture.
+ * @param area - The area. Its first child is the picture, or a `<picture>` with it.
  * @param getOptions - Asked at each zoom, so the limits may change, and the picture stays as it is then.
  * @returns A function that stops it.
  */
@@ -152,7 +159,9 @@ export function watchZoom(area: HTMLElement, getOptions: () => ZoomOptions) {
   const grab = (fromX?: number, fromY?: number) => {
     land?.()
 
-    const picture = area.firstElementChild as HTMLElement | null
+    // Of a `<picture>` it is the image in it: that draws nothing itself
+    const picture = area.querySelector<HTMLElement>(':scope > picture:first-child > img')
+      ?? area.firstElementChild as HTMLElement | null
 
     // There is none, or it has not loaded. One that has been zoomed has, and is hidden
     if (!picture || (zoom === 1 && !picture.clientWidth)) {

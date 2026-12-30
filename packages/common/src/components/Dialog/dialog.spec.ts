@@ -20,6 +20,7 @@ import {
   hideDialog,
   isOnBackdrop,
   showDialog,
+  submitDialog,
   watchHandle
 } from './dialog.ts'
 import styles from './Dialog.module.css'
@@ -1109,6 +1110,105 @@ describe('common', () => {
             expect(get('dialog').style.translate).toBe('0px -8px')
             expect(get('dialog').style.transition).toBe('translate 1s')
             expect(pull(get('text'))).toBeUndefined()
+          })
+        })
+
+        describe('submitDialog', () => {
+          function listen(id: string) {
+            get(id).addEventListener('submit', event => submitDialog(get(id), event))
+          }
+
+          it('should send the dialog out at a submit of a form that closes it, with what its button says', async () => {
+            append(`
+              <style>
+                #dialog {
+                  transition: opacity 50ms;
+                }
+
+                #dialog[data-hiding] {
+                  opacity: 0;
+                }
+              </style>
+              <dialog id="dialog"><form method="dialog"><button id="yes" value="yes">Yes</button></form></dialog>
+            `)
+            listen('dialog')
+            showDialog(get('dialog'))
+
+            get('yes').click()
+
+            expect(get('dialog').open).toBe(true)
+            expect(get('dialog')).toHaveAttribute('data-hiding')
+
+            await closed(get('dialog'))
+
+            expect(get('dialog').returnValue).toBe('yes')
+          })
+
+          it('should keep what the dialog has said before when the button says nothing', () => {
+            append('<dialog id="dialog"><form method="dialog"><button id="close">Close</button></form></dialog>')
+            listen('dialog')
+            showDialog(get('dialog'))
+            get('dialog').returnValue = 'draft'
+
+            get('close').click()
+
+            expect(get('dialog').open).toBe(false)
+            expect(get('dialog').returnValue).toBe('draft')
+          })
+
+          it('should go by the method of the button first', () => {
+            const onSubmit = vi.fn((event: Event) => event.preventDefault())
+
+            append(`
+              <dialog id="dialog">
+                <form method="dialog"><button id="send" formmethod="post">Send</button></form>
+                <form method="post"><button id="cancel" formmethod="dialog" value="cancel">Cancel</button></form>
+              </dialog>
+            `)
+            listen('dialog')
+            // Or the browser would send the first form
+            document.body.addEventListener('submit', onSubmit, {
+              once: true
+            })
+            showDialog(get('dialog'))
+
+            get('send').click()
+
+            expect(onSubmit.mock.lastCall![0].defaultPrevented).toBe(true)
+            expect(get('dialog').open).toBe(true)
+
+            get('cancel').click()
+
+            expect(get('dialog').open).toBe(false)
+            expect(get('dialog').returnValue).toBe('cancel')
+          })
+
+          it('should stay when the submit is prevented', () => {
+            append('<dialog id="dialog"><form id="form" method="dialog"><button id="yes">Yes</button></form></dialog>')
+            get('form').addEventListener('submit', event => event.preventDefault())
+            listen('dialog')
+            showDialog(get('dialog'))
+
+            get('yes').click()
+
+            expect(get('dialog').open).toBe(true)
+          })
+
+          it('should leave the form of a dialog inside to that', () => {
+            append(`
+              <dialog id="outer">
+                <dialog id="dialog"><form method="dialog"><button id="yes">Yes</button></form></dialog>
+              </dialog>
+            `)
+            listen('outer')
+            listen('dialog')
+            showDialog(get('outer'))
+            showDialog(get('dialog'))
+
+            get('yes').click()
+
+            expect(get('dialog').open).toBe(false)
+            expect(get('outer').open).toBe(true)
           })
         })
 

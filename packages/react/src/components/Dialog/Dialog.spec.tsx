@@ -441,6 +441,47 @@ describe('react', () => {
         style.remove()
       })
 
+      it('should leave by its way out at a submit of a form that closes it', async () => {
+        const style = document.createElement('style')
+        const onSubmit = vi.fn()
+        const onClose = vi.fn()
+
+        style.textContent = TRANSITION
+        document.head.append(style)
+        render(
+          <Owner
+            className='fading'
+            onSubmit={onSubmit}
+            onClose={event => onClose(event.currentTarget.returnValue)}
+          >
+            <form method='dialog'>
+              <Button
+                type='submit'
+                value='yes'
+              >
+                Yes
+              </Button>
+            </form>
+          </Owner>
+        )
+
+        const dialog = await open()
+
+        fireEvent.click(screen.getByText('Yes'))
+
+        expect(onSubmit).toHaveBeenCalledOnce()
+        expect(dialog.open).toBe(true)
+        expect(dialog).toHaveAttribute('data-hiding')
+        expect(onClose).not.toHaveBeenCalled()
+
+        await waitFor(() => expect(onClose).toHaveBeenCalledExactlyOnceWith('yes'))
+
+        expect(dialog.open).toBe(false)
+        expect(screen.getByText('Open')).toHaveFocus()
+
+        style.remove()
+      })
+
       it('should give focus back when it is taken out of the page open', async () => {
         const onClose = vi.fn()
         const { rerender } = render(

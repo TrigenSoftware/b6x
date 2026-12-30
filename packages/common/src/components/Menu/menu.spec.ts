@@ -90,6 +90,33 @@ describe('common', () => {
             expect(get('water')).toHaveFocus()
           })
 
+          it('should start on the first chosen item of a menu where a few may be chosen', () => {
+            appendMenu(`
+              <button role="menuitemcheckbox" aria-checked="false">Herbs</button>
+              <button id="flowers" role="menuitemcheckbox" aria-checked="true">Flowers</button>
+              <button role="menuitemcheckbox" aria-checked="true">Trees</button>
+            `)
+            focusMenu('basil', 'first')
+
+            expect(get('flowers')).toHaveFocus()
+          })
+
+          it('should pass over a hidden item', () => {
+            appendMenu(`
+              <button role="menuitem" hidden>Water</button>
+              <button id="move" role="menuitem">Move</button>
+              <button id="delete" role="menuitem">Delete</button>
+              <div style="display: none"><button role="menuitem">Theme</button></div>
+            `)
+            focusMenu('basil', 'first')
+
+            expect(get('move')).toHaveFocus()
+
+            focusMenu('basil', 'last')
+
+            expect(get('delete')).toHaveFocus()
+          })
+
           it('should start on the first item when the choices stand among actions', () => {
             appendMenu(`
               <button id="edit" role="menuitem">Edit</button>
@@ -205,6 +232,14 @@ describe('common', () => {
             await userEvent.keyboard('{ArrowDown}')
 
             expect(get('water')).toHaveFocus()
+          })
+
+          it('should pass over a hidden item', async () => {
+            appendOpenMenu(ITEMS)
+            get('open').parentElement!.style.display = 'none'
+            await userEvent.keyboard('{ArrowDown}')
+
+            expect(get('delete')).toHaveFocus()
           })
 
           it('should go to the last item and to the first by End and Home', async () => {

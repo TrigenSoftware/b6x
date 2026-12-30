@@ -27,23 +27,42 @@ export function getPreviousItem<T>(items: T[], item: T | null) {
 }
 
 /**
- * The item that a key goes to: an arrow to the one before or after, Home to the first and End to the last.
+ * Give focus to the first of items that takes it: one that is disabled or hidden does not.
  * @param items - The items.
- * @param item - The one to go from.
+ * @param options - Those of `focus()`.
+ * @returns The item, unless none takes it.
+ */
+export function focusFirst(items: HTMLElement[], options?: FocusOptions) {
+  return items.find((item) => {
+    item.focus(options)
+
+    return document.activeElement === item
+  })
+}
+
+/**
+ * Give focus to the item that a key goes to: an arrow to the one before or after and round, Home to the first and
+ * End to the last. One that does not take it is passed over.
+ * @param items - The items.
+ * @param item - The one to go from. From none of them it is the first or the last.
  * @param key - The key.
  * @param arrows - The arrows that go back and on.
- * @returns The item, unless the key goes to none.
+ * @returns The item that has focus now, unless the key gives it to none.
  */
-/* @__NO_SIDE_EFFECTS__ */
-export function getItemByKey<T>(items: T[], item: T | null, key: string, [back, on]: string[]) {
-  const moves: Record<string, T | undefined> = {
-    [back]: getPreviousItem(items, item),
-    [on]: getNextItem(items, item),
-    Home: items[0],
-    End: items.at(-1)
+export function focusByKey(items: HTMLElement[], item: HTMLElement, key: string, [back, on]: string[]) {
+  const index = items.indexOf(item)
+  const others = [...items.slice(index + 1), ...items.slice(0, Math.max(index, 0))]
+  const moves: Record<string, HTMLElement[] | undefined> = {
+    [back]: others.toReversed(),
+    [on]: others,
+    Home: items,
+    End: items.toReversed()
   }
 
-  return moves[key]
+  // With its ring: after a press by a mouse Safari draws none by itself before 27
+  return focusFirst(moves[key] ?? [], {
+    focusVisible: true
+  })
 }
 
 /**
@@ -72,15 +91,14 @@ export function getArrows(element: Element) {
  */
 export function pressItemKey(event: KeyEvent & FocusingEvent, list: Element, items: HTMLElement[]) {
   const target = event.target as HTMLElement
-  const item = getItemByKey(items, target, event.key, getArrows(list))
 
   // Pressed between its items, the list has focus itself, and scrolls by the arrows
-  if (item && items.includes(target) && !event.defaultPrevented && !isShortcut(event)) {
-    event.preventDefault()
-    // With its ring: after a press by a mouse Safari draws none by itself before 27
-    item.focus({
-      focusVisible: true
-    })
+  if (items.includes(target) && !event.defaultPrevented && !isShortcut(event)) {
+    const item = focusByKey(items, target, event.key, getArrows(list))
+
+    if (item) {
+      event.preventDefault()
+    }
 
     return item
   }

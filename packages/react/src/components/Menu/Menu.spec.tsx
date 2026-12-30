@@ -650,6 +650,59 @@ describe('react', () => {
         expect(itemRef.current).toBe(getItem('Water'))
       })
 
+      it('should keep the list at its button when that becomes another element, and give focus back to it', async () => {
+        const triggerRef = createRef<never>()
+
+        function Plant() {
+          const [shared, setShared] = useState(false)
+
+          return (
+            <Menu>
+              <MenuTrigger
+                ref={triggerRef}
+                as={shared ? 'summary' : Button as never}
+                style={{
+                  position: 'fixed',
+                  insetBlockStart: 100,
+                  insetInlineStart: shared ? 300 : 100
+                }}
+                tabIndex={0}
+              >
+                Basil
+              </MenuTrigger>
+              <MenuList>
+                <MenuItem
+                  onClick={(event) => {
+                    event.preventDefault()
+                    setShared(true)
+                  }}
+                >
+                  Share
+                </MenuItem>
+              </MenuList>
+            </Menu>
+          )
+        }
+
+        render(
+          <Plant/>
+        )
+
+        const former = getButton()
+
+        await userEvent.click(former)
+        await userEvent.keyboard('{Enter}')
+
+        expect(getButton()).not.toBe(former)
+        expect(triggerRef.current).toBe(getButton())
+        expect(getMenu().getBoundingClientRect().left).toBe(300)
+        expect(getItem('Share')).toHaveFocus()
+
+        await userEvent.keyboard('{Escape}')
+
+        expect(getButton()).toHaveFocus()
+      })
+
       it('should take only what works', () => {
         expectTypeOf<MenuTriggerProps<typeof Button>['busy']>().toEqualTypeOf<ButtonProps['busy']>()
         expectTypeOf<MenuTriggerProps<typeof Button>['id']>().toEqualTypeOf<undefined>()

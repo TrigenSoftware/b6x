@@ -6,6 +6,8 @@
  */
 
 :where(.root) {
+  /* The rows of one that is a grid: Safari before 27 would stretch them over the whole window */
+  align-content: start;
   outline: none;
 }
 

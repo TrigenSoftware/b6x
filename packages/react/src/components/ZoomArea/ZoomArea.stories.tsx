@@ -22,13 +22,13 @@ const PHOTO = `
     background: black;
   }
 
-  .photo > img {
+  .photo img {
     transition: 200ms ease-out;
     transition-property: scale, translate;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .photo > img {
+    .photo img {
       transition: none;
     }
   }
@@ -75,8 +75,11 @@ const VIEWER = `
     }
   }
 `
-// The area hears of its size as it is first drawn, and at another one than before the photo is whole
-const waitDrawn = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+// The area is told of its size as it is first drawn, and at another one than before the photo is whole. It hears its keys
+// once it is told that it is in sight. The browser tells all observers at one time, in any order
+const waitSeen = (photo: Element) => new Promise((resolve) => {
+  new IntersectionObserver(() => setTimeout(resolve)).observe(photo)
+})
 const meta = {
   title: 'Components/ZoomArea',
   component: ZoomArea,
@@ -143,10 +146,9 @@ export const Default: Story = {}
 /** Zoomed in: a finger, a mouse and the arrows move it, and it is whole again at another double press */
 export const Zoomed: Story = {
   play: async ({ canvas }) => {
-    await waitDrawn()
-
     const photo = canvas.getByRole('img')
 
+    await waitSeen(photo)
     await fireEvent.pointerUp(photo, pointAt(photo))
     await fireEvent.pointerUp(photo, pointAt(photo))
   }
@@ -158,8 +160,10 @@ export const ZoomedOut: Story = {
     minZoom: 0.5
   },
   play: async ({ canvas }) => {
-    await waitDrawn()
-    await fireEvent.keyDown(canvas.getByRole('img'), {
+    const photo = canvas.getByRole('img')
+
+    await waitSeen(photo)
+    await fireEvent.keyDown(photo, {
       key: '-'
     })
   }
@@ -177,6 +181,29 @@ export const Small: Story = {
           src={drawPhoto(160, 120, 45)}
           alt='A seedling'
         />
+      </ZoomArea>
+    </>
+  )
+}
+
+/** In the first format that the browser knows: of a `<picture>` it is the image in it that stands whole and is zoomed */
+export const Formats: Story = {
+  render: props => (
+    <>
+      <style>
+        {PHOTO}
+      </style>
+      <ZoomArea {...props}>
+        <picture>
+          <source
+            type='image/svg+xml'
+            srcSet={drawPhoto(900, 1200, 320)}
+          />
+          <img
+            src={drawPhoto(160, 120, 320)}
+            alt='Thyme after a week'
+          />
+        </picture>
       </ZoomArea>
     </>
   )

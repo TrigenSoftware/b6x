@@ -92,6 +92,19 @@ describe('common', () => {
             expect(get('notes')).toHaveFocus()
           })
 
+          it('should pass over a hidden tab, and not press it', async () => {
+            const onClick = appendTabs()
+
+            get('history').hidden = true
+            get('photos').focus()
+            await userEvent.keyboard('{ArrowRight}')
+
+            expect(get('notes')).toHaveFocus()
+            expect(onClick).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+              target: get('notes')
+            }))
+          })
+
           it('should go to the first tab and the last', async () => {
             appendTabs()
 

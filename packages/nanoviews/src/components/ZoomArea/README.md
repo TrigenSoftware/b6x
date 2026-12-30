@@ -64,7 +64,7 @@ All other props go to the `<div>`, `class` and `ref` too.
 | - | Half as large, with a stop at the whole size. |
 | ← → ↑ ↓ | Move it once it is zoomed in. |
 
-In a dialog the keys are heard wherever focus is. Elsewhere focus has to be in the area, so it takes `tabIndex: 0`, and then it needs a name: `role='group'` and `aria-label`. In a field, a select or a player the keys are its own.
+In a dialog the keys are heard wherever focus is. Elsewhere focus has to be in the area: a press on the picture brings it there, and with `tabIndex: 0` the Tab key does too. Then the area needs a name, `role='group'` and `aria-label`. In a field, a select or a player the keys are its own.
 
 ## Zoomed in
 
@@ -78,6 +78,8 @@ It brings the place of the picture: whole in the middle, as large as fits, in it
 
 The motion is the application's, a transition of `scale` and `translate` of the picture, as above. Under two fingers there is none.
 
+A press on the picture gives focus to its area, and at the next key Chrome and Safari draw the focus ring round it. In a viewer, where the area is no stop of Tab, `outline: none` takes it off.
+
 | Selector | What it finds |
 |----------|---------------|
 | `[data-zoomed]` | An area whose picture is zoomed in. |
@@ -86,4 +88,7 @@ The motion is the application's, a transition of `scale` and `translate` of the 
 
 - Give it a height that does not come from its picture. An area that grows with the picture cannot zoom it.
 - What stands there beside the picture, such as a sign that it loads, goes after it.
+- It may be a `<picture>`, for a photo in several formats. What stands whole and is zoomed is the `<img>` in it, so the transition goes to that: `.plan > picture > img`.
+- `onClick` of the area comes of a press alone. The end of a drag is none: neither of a photo zoomed in, nor of a mouse that has gone from a whole one to the place round it.
+- While the photo is whole, a mouse drags it as any picture of a page, to be saved or dropped elsewhere. `draggable: 'false'` of the image stops that.
 - A trackpad tells of a pinch as of a wheel with Ctrl, so two fingers on it zoom the picture as well.

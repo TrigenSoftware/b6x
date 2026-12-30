@@ -31,10 +31,11 @@ export function rememberFocus(overlay: HTMLElement, opener: HTMLElement | null |
 
 /**
  * Give focus back to what had it before a dialog or a popover. That may have gone with a dialog or
- * a popover of its own: focus goes to what opened that one.
+ * a popover of its own: focus goes to what opened that one, or else to what the closed one stood by.
  * @param overlay - The dialog or the popover that closes.
+ * @param anchor - What it stood by, if that may have focus.
  */
-export function returnFocus(overlay: HTMLElement) {
+export function returnFocus(overlay: HTMLElement, anchor?: HTMLElement | null) {
   for (let opening = openings?.get(overlay); opening; opening = opening.parent) {
     const { opener } = opening
 
@@ -47,6 +48,10 @@ export function returnFocus(overlay: HTMLElement) {
       return
     }
   }
+
+  anchor?.focus({
+    preventScroll: true
+  })
 }
 
 /**
@@ -90,7 +95,7 @@ export function isFocusLost(focused: Element | undefined) {
  * Hear when focus goes with the element that has it, to hand it on. Focus that a person takes from there, by a
  * press on nothing too, is not lost. By a press a control there takes focus in Safari too.
  * @param area - What the element is in.
- * @param onFocus - Called with each element there as it takes focus.
+ * @param onFocus - Called with each element there as it takes focus, and at once with one that has it already.
  * @param onLost - Called with the options of `focus()` for what gets it next: the page follows the keyboard,
  * and a pointer keeps the place of the reader.
  * @returns A function that stops it. As the area goes from the page, focus that goes with it is heard of too.
@@ -104,19 +109,27 @@ export function watchLostFocus(
   const { signal } = controller
   let focused: HTMLElement | undefined
   let options: FocusOptions
-  const check = () => {
-    if (document.activeElement !== focused) {
-      const isLost = isFocusLost(focused)
+  const look = () => {
+    const { activeElement } = document
+
+    if (activeElement !== focused) {
+      const last = focused
 
       focused = undefined
 
-      if (isLost) {
+      if (area.contains(activeElement)) {
+        focused = activeElement as HTMLElement
+        options = {
+          preventScroll: !focused.matches(':focus-visible')
+        }
+        onFocus(focused)
+      } else if (isFocusLost(last)) {
         onLost(options)
       }
     }
   }
   // Safari and Firefox tell of no `focusout` as an element goes from the page
-  const observer = new MutationObserver(check)
+  const observer = new MutationObserver(look)
 
   observer.observe(area, {
     childList: true,
@@ -130,24 +143,20 @@ export function watchLostFocus(
   }, {
     signal
   })
-  area.addEventListener('focusin', ({ target }) => {
-    focused = target as HTMLElement
-    options = {
-      preventScroll: !focused.matches(':focus-visible')
-    }
-    onFocus(focused)
-  }, {
+  // It may be there already: in React `autoFocus` and the start of a dialog come before the effect that calls this
+  look()
+  area.addEventListener('focusin', look, {
     signal
   })
   // Once the element has gone: Chrome tells of it before
-  area.addEventListener('focusout', () => queueMicrotask(check), {
+  area.addEventListener('focusout', () => queueMicrotask(look), {
     signal
   })
 
   return () => {
     controller.abort()
     observer.disconnect()
-    queueMicrotask(check)
+    queueMicrotask(look)
   }
 }
 
@@ -284,7 +293,7 @@ export function startFocus(dialog: HTMLDialogElement, options?: FocusOptions) {
  * @returns Whether it does, so that only a press may give it focus.
  */
 /* @__NO_SIDE_EFFECTS__ */
-export function opensOnFocus(element: Element | null) {
+export function opensOnFocus(element: Element | null | undefined) {
   return isTouch() && element?.matches(FIELDS)
 }
 

@@ -96,6 +96,33 @@ describe('nanoviews', () => {
         expect(getButton('Undo')).toHaveFocus()
       })
 
+      it('should come back to the tool that has taken focus by `autoFocus`', async () => {
+        render(
+          fragment(
+            Toolbar({
+              'aria-label': 'Formatting'
+            })(
+              Button()('Undo'),
+              Button({
+                autoFocus: true
+              })(
+                'Bold'
+              )
+            ),
+            Button()('Save')
+          )
+        )
+        await userEvent.tab()
+
+        expect(getButton('Save')).toHaveFocus()
+
+        await userEvent.tab({
+          shift: true
+        })
+
+        expect(getButton('Bold')).toHaveFocus()
+      })
+
       it('should hand focus on as a tool is disabled by its own press', async () => {
         render(Formatting())
         getButton('Undo').focus()

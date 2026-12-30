@@ -167,6 +167,15 @@ describe('common', () => {
             expect(get('before')).toHaveFocus()
           })
 
+          it('should start with the tool that has focus already', async () => {
+            appendToolbar()
+            stop()
+            get('help').focus()
+            stop = watchToolbar(get('toolbar'))
+
+            expect(await getStops()).toEqual(['help'])
+          })
+
           it('should leave a stop of its own to what takes the arrows itself', async () => {
             appendToolbar(`
               <select id="style"><option>Heading</option></select>
@@ -238,6 +247,32 @@ describe('common', () => {
               await drawPage()
 
               expect(get('quote')).toHaveFocus()
+            })
+
+            it('should give focus to the one in its place as others come before it', async () => {
+              get('bold').insertAdjacentHTML('beforebegin', '<button>Undo</button><button>Redo</button>')
+              get('italic').outerHTML = '<button id="quote">Quote</button>'
+              await drawPage()
+
+              expect(get('quote')).toHaveFocus()
+            })
+
+            it('should give focus to the one after it as those before it go too', async () => {
+              get('grid').insertAdjacentHTML('afterend', '<button id="split">Split</button><button>Crop</button>')
+              get('grid').focus()
+              get('italic').remove()
+              get('help').remove()
+              get('grid').remove()
+              await drawPage()
+
+              expect(get('split')).toHaveFocus()
+            })
+
+            it('should give focus to the one of the same number as all of them are made anew', async () => {
+              get('toolbar').innerHTML = TOOLS
+              await drawPage()
+
+              expect(get('italic')).toHaveFocus()
             })
 
             it('should give focus to the one before it when it was the last', async () => {

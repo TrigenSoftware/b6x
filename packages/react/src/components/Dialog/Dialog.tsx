@@ -19,6 +19,7 @@ import {
   hideDialog,
   isOnBackdrop,
   showDialog,
+  submitDialog,
   watchHandle
 } from '@b6x/common/components/Dialog'
 import styles from '@b6x/common/components/Dialog/Dialog.module.css'
@@ -72,6 +73,7 @@ export function Dialog({
   onClose,
   onMouseDown,
   onClick,
+  onSubmit,
   children,
   ...props
 }: DialogProps) {
@@ -143,6 +145,10 @@ export function Dialog({
       onClose={onCloseCallback}
       onMouseDown={onMouseDownCallback}
       onClick={onClickCallback}
+      onSubmit={(event) => {
+        onSubmit?.(event)
+        submitDialog(event.currentTarget, event)
+      }}
     >
       {shown && children}
     </dialog>

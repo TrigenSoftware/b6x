@@ -97,13 +97,13 @@ export function Popover({
     setShown(popover.matches(':popover-open'))
   }, [open, anchor])
 
-  // An anchor that comes after it in the page, or is around it, had no element in the layout effect
-  // of their first render
+  // After each render, as a ref tells of no change. An anchor that comes after it in the page, or is around it, had
+  // no element in the layout effect of their first render, and one may become another element, such as a link
   useEffect(() => {
     if (open) {
       showPopover(popoverRef.current!, anchor.current)
     }
-  }, [open, anchor])
+  })
 
   // Taken out of the page open, it would take focus along. It is watched no more by then, as focus
   // that goes back is not one that leaves it

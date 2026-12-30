@@ -132,12 +132,14 @@ It has no props of its own. It takes those of a `<div>`, `class` and `ref` too.
 
 A `DialogCloseButton`, such as Close or Cancel, asks the same as Escape: `onCancel` hears of its press, and while `closedBy` is `none` nothing comes of it.
 
+A `<form method='dialog'>` in it closes it once it is sent, by its way out too, and the `value` of the pressed button is its `returnValue`. That is no question: neither `onCancel` nor `closedBy` hears of it, and `event.preventDefault()` in the `onSubmit` of the form keeps it open.
+
 `onClose` comes after its owner has closed it as well. So a button that calls the same handler itself, and is no `DialogCloseButton`, runs it twice. Setting `open` to `false` again changes nothing, but a step back in the history would be made twice.
 
 ## Focus
 
 - With a mouse and a keyboard focus starts on the first control below the `DialogHeader`, and in it only where there is none below. In a group of radios that is the checked one. `autoFocus: true` on another control starts it there, and on the dialog itself starts it on the dialog.
-- Under a finger focus starts on the dialog, so that a field does not raise the on-screen keyboard over half of it. So a field in a dialog takes no `autoFocus`: the keyboard would come with it.
+- Under a finger focus starts on the dialog, so that a field does not raise the on-screen keyboard over half of it. So a field in a dialog takes no `autoFocus`: the keyboard would come with it. A button brings none: with `autoFocus: true` on its Cancel a question starts there under a finger too.
 - While a part of the dialog is loading, mark it `aria-busy`: focus waits on the dialog for what it starts with, and does not go to a control below that part. Take the mark off once the part has come, as focus waits for as long as it is there. A [`SwapPlaceholder`](../Swap/README.md) stays in the page, so the mark goes on the `Swap`: `Swap({ 'aria-busy': () => !$rooms() })`.
 - As it closes, focus goes back to what opened it. Under a finger a field does not get it back, as the keyboard would come again: the dialog around takes it, if there is one.
 - To send focus elsewhere after that, such as to the plant that has just been added, call its `focus()` in `onClose`: focus is back by then, and the page in reach. A dialog taken out of the page while it is open has no `onClose`, as when a plant is deleted on its own page: what takes the place of that page takes focus itself.
@@ -332,6 +334,8 @@ export const CareSheet = component$(({ $open, onClose }: CareSheetProps) => (
 ## Styles
 
 It brings the lock of the page while it is open, and takes off the ring round the dialog itself, which is a place to start from and not a control. The look, the size and the place are those of the browser until the application draws its own.
+
+In one that is a grid the rows stand at its start, as Safari before 27 would stretch them over the whole window. A row that is to fill a dialog with a height of its own is `1fr`.
 
 | Selector | What it finds |
 |----------|---------------|

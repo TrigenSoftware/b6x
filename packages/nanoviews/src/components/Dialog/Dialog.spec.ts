@@ -16,6 +16,7 @@ import { signal } from 'nanoviews/store'
 import {
   button,
   component$,
+  form,
   fragment,
   input,
   p,
@@ -418,6 +419,47 @@ describe('nanoviews', () => {
         expect(dialog).toHaveTextContent('Basil')
 
         await waitFor(() => expect(dialog).toHaveTextContent(''))
+
+        expect(dialog.open).toBe(false)
+        expect(screen.getByText('Open')).toHaveFocus()
+
+        style.remove()
+      })
+
+      it('should leave by its way out at a submit of a form that closes it', async () => {
+        const style = document.createElement('style')
+        const onSubmit = vi.fn()
+        const onClose = vi.fn()
+
+        style.textContent = TRANSITION
+        document.head.append(style)
+        render(Owner({
+          class: 'fading',
+          onSubmit,
+          onClose: event => onClose(event.currentTarget.returnValue)
+        })(
+          form({
+            method: 'dialog'
+          })(
+            Button({
+              type: 'submit',
+              value: 'yes'
+            })(
+              'Yes'
+            )
+          )
+        ))
+
+        const dialog = await open()
+
+        fireEvent.click(screen.getByText('Yes'))
+
+        expect(onSubmit).toHaveBeenCalledOnce()
+        expect(dialog.open).toBe(true)
+        expect(dialog).toHaveAttribute('data-hiding')
+        expect(onClose).not.toHaveBeenCalled()
+
+        await waitFor(() => expect(onClose).toHaveBeenCalledExactlyOnceWith('yes'))
 
         expect(dialog.open).toBe(false)
         expect(screen.getByText('Open')).toHaveFocus()

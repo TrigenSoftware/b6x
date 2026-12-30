@@ -25,7 +25,8 @@ import {
   hr,
   p,
   style,
-  if_
+  if_,
+  swap_
 } from 'nanoviews'
 // Before the button, so that its styles load after those of an item, which are to win all the same
 import {
@@ -667,6 +668,50 @@ describe('nanoviews', () => {
         expect($trigger()).toBe(getButton())
         expect($list()).toBe(getMenu())
         expect($item()).toBe(getItem('Water'))
+      })
+
+      it('should keep the list at its button when that becomes another element, and give focus back to it', async () => {
+        const $shared = signal(false)
+
+        render(() => (
+          Menu()(
+            swap_($shared, shared => (
+              MenuTrigger({
+                as: Button,
+                style: {
+                  position: 'fixed',
+                  insetBlockStart: '100px',
+                  insetInlineStart: shared ? '300px' : '100px'
+                }
+              })(
+                'Basil'
+              )
+            )),
+            MenuList()(
+              MenuItem({
+                onClick(event) {
+                  event.preventDefault()
+                  $shared(true)
+                }
+              })(
+                'Share'
+              )
+            )
+          )
+        ))
+
+        const former = getButton()
+
+        await userEvent.click(former)
+        await userEvent.keyboard('{Enter}')
+
+        expect(getButton()).not.toBe(former)
+        expect(getMenu().getBoundingClientRect().left).toBe(300)
+        expect(getItem('Share')).toHaveFocus()
+
+        await userEvent.keyboard('{Escape}')
+
+        expect(getButton()).toHaveFocus()
       })
 
       it('should take only what works', () => {

@@ -4,14 +4,19 @@ import {
   it,
   vi
 } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import {
   fireEvent,
   render,
   screen
 } from '@nanoviews/testing-library'
 import { signal } from 'nanoviews/store'
-import { p } from 'nanoviews'
+import {
+  fragment,
+  p
+} from 'nanoviews'
 import { pressTwice } from '../../shared/touch.mock.ts'
+import { Button } from '../Button/index.ts'
 import { ZoomArea } from './ZoomArea.ts'
 
 describe('nanoviews', () => {
@@ -71,6 +76,64 @@ describe('nanoviews', () => {
         pressTwice(picture)
 
         expect(picture.getBoundingClientRect().width).toBeCloseTo(width / 2, 1)
+      })
+
+      it('should be no stop of Tab as it scrolls', async () => {
+        render(
+          fragment(
+            Button()('Previous'),
+            ZoomArea({
+              style
+            })(
+              p({
+                style
+              })(
+                'Basil'
+              )
+            ),
+            Button()('Next')
+          )
+        )
+        await userEvent.dblClick(screen.getByText('Basil'))
+
+        expect(screen.getByText('Basil').parentElement).toHaveAttribute('data-zoomed')
+
+        screen.getByText('Previous').focus()
+        await userEvent.tab()
+
+        expect(screen.getByText('Next')).toHaveFocus()
+      })
+
+      it('should be a stop of Tab when asked', async () => {
+        render(ZoomArea({
+          style,
+          tabIndex: 0
+        })(
+          p()('Basil')
+        ))
+        await userEvent.tab()
+
+        expect(screen.getByText('Basil').parentElement).toHaveFocus()
+      })
+
+      it('should take focus by a press, and keep it with its keys as it is whole again', async () => {
+        render(ZoomArea({
+          style
+        })(
+          p()('Basil')
+        ))
+
+        const area = screen.getByText('Basil').parentElement
+
+        await userEvent.dblClick(screen.getByText('Basil'))
+        await userEvent.keyboard('--')
+
+        expect(area).not.toHaveAttribute('data-zoomed')
+
+        await userEvent.keyboard('+')
+
+        expect(area).toHaveFocus()
+        expect(area).toHaveAttribute('data-zoomed')
       })
 
       it('should pass its props on', () => {

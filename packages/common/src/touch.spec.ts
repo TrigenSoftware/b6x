@@ -680,6 +680,20 @@ describe('common', () => {
         expect(onPress).toHaveBeenCalledOnce()
       })
 
+      it('should take the word of the browser for a finger that it has not heard twice', () => {
+        const { onPress } = show()
+
+        press(0)
+        pressTwice()
+
+        expect(onPress).toHaveBeenCalledOnce()
+
+        // And the press is no first one of the next two
+        press(200)
+
+        expect(onPress).toHaveBeenCalledOnce()
+      })
+
       it('should hear that of a mouse from the system', () => {
         const { onPress } = show()
 

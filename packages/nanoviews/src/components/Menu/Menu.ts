@@ -65,8 +65,8 @@ export interface MenuProps {
 /**
  * The actions of a button: a `MenuTrigger`, and a `MenuList` of `MenuItem`s that it opens. It renders
  * nothing of its own. A press, Enter, Space or the arrow down opens it with focus on its first item,
- * or in a menu of choices alone on the chosen one, and the arrow up with focus on the last. As it
- * closes, focus is back on the button, unless the person has taken it elsewhere.
+ * or in a menu of choices alone on the first that is chosen, and the arrow up with focus on the last.
+ * As it closes, focus is back on the button, unless the person has taken it elsewhere.
  */
 export const Menu = /* @__PURE__ */ component$((props: MenuProps, children) => (
   context$(

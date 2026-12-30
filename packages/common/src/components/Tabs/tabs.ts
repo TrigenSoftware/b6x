@@ -47,5 +47,5 @@ export function scrollToTab(tab: Element) {
 export function pressTabKey(event: KeyEvent & FocusingEvent) {
   const list = (event.target as Element).closest('[role=tablist]')!
 
-  pressItemKey(event, list, [...list.querySelectorAll<HTMLElement>('[role=tab]:not(:disabled)')])?.click()
+  pressItemKey(event, list, [...list.querySelectorAll<HTMLElement>('[role=tab]')])?.click()
 }

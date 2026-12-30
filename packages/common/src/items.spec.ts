@@ -1,5 +1,6 @@
 import {
   afterEach,
+  beforeEach,
   describe,
   expect,
   it
@@ -10,7 +11,8 @@ import {
   get
 } from './page.mock.ts'
 import {
-  getItemByKey,
+  focusByKey,
+  focusFirst,
   getNextItem,
   getPreviousItem,
   pressItemKey
@@ -24,6 +26,10 @@ const ITEMS = [
 
 describe('common', () => {
   describe('items', () => {
+    afterEach(() => {
+      document.body.replaceChildren()
+    })
+
     describe('getNextItem', () => {
       it('should go to the one after it, and from the last to the first', () => {
         expect(getNextItem(ITEMS, 'basil')).toBe('dill')
@@ -48,30 +54,79 @@ describe('common', () => {
       })
     })
 
-    describe('getItemByKey', () => {
-      const arrows = ['ArrowUp', 'ArrowDown']
+    describe('focusFirst', () => {
+      it('should pass over what takes no focus', () => {
+        append(`
+          <button id="basil" disabled></button>
+          <button id="dill" hidden></button>
+          <div style="display: none"><button id="mint"></button></div>
+          <button id="sage"></button>
+          <button id="thyme"></button>
+        `)
 
-      it('should go by the arrows it is told', () => {
-        expect(getItemByKey(ITEMS, 'dill', 'ArrowUp', arrows)).toBe('basil')
-        expect(getItemByKey(ITEMS, 'dill', 'ArrowDown', arrows)).toBe('mint')
-        expect(getItemByKey(ITEMS, 'dill', 'ArrowLeft', arrows)).toBe(undefined)
+        expect(focusFirst(['basil', 'dill', 'mint', 'sage', 'thyme'].map(get))).toBe(get('sage'))
+        expect(get('sage')).toHaveFocus()
+      })
+
+      it('should tell when none takes it', () => {
+        append('<button id="basil" disabled></button>')
+
+        expect(focusFirst([get('basil')])).toBe(undefined)
+        expect(focusFirst([])).toBe(undefined)
+      })
+    })
+
+    describe('focusByKey', () => {
+      const press = (item: string, key: string) => focusByKey(
+        ITEMS.map(get),
+        get(item),
+        key,
+        ['ArrowUp', 'ArrowDown']
+      )?.id
+
+      beforeEach(() => {
+        append('<div id="list"><button id="basil"></button><button id="dill"></button><button id="mint"></button></div>')
+      })
+
+      it('should go by the arrows it is told, and round', () => {
+        expect(press('dill', 'ArrowUp')).toBe('basil')
+        expect(press('dill', 'ArrowDown')).toBe('mint')
+        expect(press('mint', 'ArrowDown')).toBe('basil')
+        expect(press('basil', 'ArrowUp')).toBe('mint')
+        expect(get('mint')).toHaveFocus()
       })
 
       it('should go to the first and the last', () => {
-        expect(getItemByKey(ITEMS, 'dill', 'Home', arrows)).toBe('basil')
-        expect(getItemByKey(ITEMS, 'dill', 'End', arrows)).toBe('mint')
+        expect(press('dill', 'Home')).toBe('basil')
+        expect(press('dill', 'End')).toBe('mint')
+      })
+
+      it('should go to the first or the last from none of them', () => {
+        expect(press('list', 'ArrowDown')).toBe('basil')
+        expect(press('list', 'ArrowUp')).toBe('mint')
       })
 
       it('should go nowhere by another key', () => {
-        expect(getItemByKey(ITEMS, 'dill', 'Enter', arrows)).toBe(undefined)
+        expect(press('dill', 'ArrowLeft')).toBe(undefined)
+        expect(press('dill', 'Enter')).toBe(undefined)
+        expect(document.body).toHaveFocus()
+      })
+
+      it('should pass over one that takes no focus, by any of them', () => {
+        get('basil').hidden = true
+
+        expect(press('mint', 'ArrowDown')).toBe('dill')
+        expect(press('dill', 'ArrowUp')).toBe('mint')
+        expect(press('mint', 'Home')).toBe('dill')
+
+        get('basil').hidden = false
+        get('mint').hidden = true
+
+        expect(press('basil', 'End')).toBe('dill')
       })
     })
 
     describe('pressItemKey', () => {
-      afterEach(() => {
-        document.body.replaceChildren()
-      })
-
       it('should draw the ring of the item after a press by a mouse too', async () => {
         append('<div id="list"><button id="basil">Basil</button><button id="dill">Dill</button></div>')
         get('list').addEventListener('keydown', event => pressItemKey(event, get('list'), [get('basil'), get('dill')]))

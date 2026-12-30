@@ -131,14 +131,14 @@ export default [
     name: 'Dialog',
     path: 'dist/components/Dialog/index.js',
     import: '{ Dialog }',
-    limit: '1.5 kB',
+    limit: '1.6 kB',
     modifyRolldownConfig
   },
   {
     name: 'Dialog with its parts',
     path: 'dist/components/Dialog/index.js',
     import: '*',
-    limit: '2.4 kB',
+    limit: '2.45 kB',
     modifyRolldownConfig
   },
   {
@@ -152,7 +152,7 @@ export default [
     name: 'Menu',
     path: 'dist/components/Menu/index.js',
     import: '*',
-    limit: '2.25 kB',
+    limit: '2.3 kB',
     modifyRolldownConfig
   },
   {
@@ -180,14 +180,14 @@ export default [
     name: 'Toolbar',
     path: 'dist/components/Toolbar/index.js',
     import: '*',
-    limit: '1 kB',
+    limit: '1.05 kB',
     modifyRolldownConfig
   },
   {
     name: 'Tabs',
     path: 'dist/components/Tabs/index.js',
     import: '*',
-    limit: '1.15 kB',
+    limit: '1.2 kB',
     modifyRolldownConfig
   },
   {
@@ -229,7 +229,7 @@ export default [
     name: 'ZoomArea',
     path: 'dist/components/ZoomArea/index.js',
     import: '*',
-    limit: '2.05 kB',
+    limit: '2.1 kB',
     modifyRolldownConfig
   },
   {

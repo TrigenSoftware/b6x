@@ -327,7 +327,8 @@ export function watchPinch(area: HTMLElement, onStart: (x: number, y: number) =>
 
 /**
  * Hear a double press in an area. Of a mouse it is what the system takes for one. Of a finger the area
- * tells itself: Chrome does not always say `dblclick` then, and Safari hardly ever.
+ * tells itself, as Chrome does not always say `dblclick` then, and Safari hardly ever. Where one does, and
+ * the area has told of none, that counts too.
  * @param area - Where the presses are.
  * @param onPress - Called with the event of the second one.
  * @returns A function that stops it.
@@ -360,7 +361,9 @@ export function watchDoublePress(area: HTMLElement, onPress: (event: MouseEvent)
     signal
   })
   area.addEventListener('dblclick', (event) => {
-    if (last?.pointerType === 'mouse') {
+    // Nothing is left of the two that the area has told of
+    if (last) {
+      last = undefined
       onPress(event)
     }
   }, {

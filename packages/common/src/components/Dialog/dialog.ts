@@ -208,6 +208,31 @@ export function cancelDialog<E extends CancelEvent>(
 }
 
 /**
+ * Answer a `submit` in a dialog. One of a `<form method='dialog'>` closes it, and the browser would do that at once:
+ * here it goes by its way out. What the button says is the `returnValue` of the dialog, as it is without this.
+ * @param dialog - The dialog.
+ * @param event - The event, once the consumer's own handlers have heard it. One that a script has made may know of no
+ * button.
+ */
+export function submitDialog(
+  dialog: HTMLDialogElement,
+  event: Pick<Event, 'target' | 'defaultPrevented' | 'preventDefault'> & Partial<Pick<SubmitEvent, 'submitter'>>
+) {
+  const form = event.target as HTMLFormElement
+  const submitter = event.submitter as HTMLButtonElement | null | undefined
+
+  if (
+    !event.defaultPrevented
+    && (submitter?.formMethod || form.method) === 'dialog'
+    && form.closest('dialog') === dialog
+  ) {
+    event.preventDefault()
+    dialog.returnValue = submitter?.getAttribute('value') ?? dialog.returnValue
+    hideDialog(dialog)
+  }
+}
+
+/**
  * Whether a press lands on the backdrop: the browser gives it to the dialog itself, outside its box.
  * @param dialog - The dialog.
  * @param event - The event of the press.

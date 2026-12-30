@@ -217,6 +217,45 @@ describe('react', () => {
         second.current.remove()
       })
 
+      it('should move to an anchor that has become another element', () => {
+        function Page({ as: Anchor }: { as: 'button' | 'summary' }) {
+          const anchorRef = useRef<HTMLElement>(null)
+
+          return (
+            <>
+              <Anchor
+                ref={anchorRef as never}
+                style={{
+                  position: 'fixed',
+                  top: 100,
+                  left: Anchor === 'button' ? 100 : 300
+                }}
+              >
+                Filter
+              </Anchor>
+              <Popover
+                data-testid='popover'
+                open
+                anchor={anchorRef}
+              />
+            </>
+          )
+        }
+
+        const { rerender } = render(
+          <Page as='button'/>
+        )
+        const popover = screen.getByTestId('popover')
+
+        expect(popover.getBoundingClientRect().left).toBe(100)
+
+        rerender(
+          <Page as='summary'/>
+        )
+
+        expect(popover.getBoundingClientRect().left).toBe(300)
+      })
+
       it('should ask its owner to close by Escape', async () => {
         const onCancel = vi.fn()
 

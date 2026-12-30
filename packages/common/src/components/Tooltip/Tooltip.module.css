@@ -8,6 +8,8 @@
  */
 
 :where(.root) {
+  /* The rows of one that is a grid: Safari before 27 would stretch them over the whole window */
+  align-content: start;
   margin: 0;
   position-area: block-end;
   position-try-fallbacks: flip-block flip-inline, block-end span-inline-end, block-end span-inline-start, inline-end, inline-start;

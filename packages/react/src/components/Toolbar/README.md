@@ -62,7 +62,7 @@ It has no props of its own. It takes those of a `<div>`, but for `role` and `tab
 | Key | What it does |
 |-----|--------------|
 | Tab | Goes to the tool that had focus last, the first one to begin with, and from there out of the toolbar. |
-| ← → | The tool before and the next one, and round. In a column those are ↑ and ↓. A disabled one is passed over. |
+| ← → | The tool before and the next one, and round. In a column those are ↑ and ↓. One that is disabled or hidden is passed over. |
 | Home, End | The first tool and the last. |
 
 Its tools are the links, buttons, checkboxes and file inputs in it. A text field, a select, a range and a group of radios take the arrows themselves: each has a stop of the Tab key of its own there, and the arrows pass over it.

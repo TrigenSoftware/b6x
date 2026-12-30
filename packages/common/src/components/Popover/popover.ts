@@ -66,7 +66,9 @@ export function leavePopover(popover: HTMLElement) {
     focused = undefined
 
     if (isLost || popover.contains(document.activeElement)) {
-      returnFocus(popover)
+      const anchor = anchors!.get(popover)
+
+      returnFocus(popover, opensOnFocus(anchor) ? null : anchor)
     }
   }
 }

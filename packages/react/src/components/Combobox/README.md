@@ -132,7 +132,7 @@ Focus stays in the field all the time.
 
 | Key | What it does |
 |-----|--------------|
-| ↓ | Opens the list on its first option, and then goes to the next one, and round. A disabled one is passed over. |
+| ↓ | Opens the list on its first option, and then goes to the next one, and round. One that is `disabled` or `hidden` is passed over. |
 | ↑ | Opens the list on its last option, and then goes to the one before, and round. |
 | Enter | Takes the highlighted option. With none it closes the list and sends the form. |
 | Escape | Closes the list alone. A dialog around it stays open. |

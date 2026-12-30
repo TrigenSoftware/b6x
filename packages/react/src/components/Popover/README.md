@@ -129,7 +129,9 @@ A way in by `@starting-style` plays twice in Safari 27, which starts it again at
 
 ## Styles
 
-It brings its place and nothing else. The look is that of the browser until the application draws its own.
+It brings its place. The look is that of the browser until the application draws its own.
+
+In one that is a grid the rows stand at its start, as Safari before 27 would stretch them over the whole window. A row that is to fill a popover with a height of its own is `1fr`.
 
 | Selector | What it finds |
 |----------|---------------|

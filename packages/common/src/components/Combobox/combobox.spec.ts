@@ -223,6 +223,26 @@ describe('common', () => {
             stop()
           })
 
+          it('should pass over an option that is hidden, itself or with its group', () => {
+            appendCombobox(`
+              <button id="basil" role="option" aria-selected="false">Basil</button>
+              <button id="cactus" role="option" aria-selected="false" hidden>Cactus</button>
+              <div role="group" hidden><button id="dill" role="option" aria-selected="false">Dill</button></div>
+              <button id="mint" role="option" aria-selected="false">Mint</button>
+            `)
+
+            const { stop } = watch()
+            const visited = ['ArrowDown', 'ArrowDown', 'ArrowDown'].map((key) => {
+              press(key)
+
+              return getHighlighted()
+            })
+
+            expect(visited).toEqual(['basil', 'mint', 'basil'])
+
+            stop()
+          })
+
           it('should bring the option into sight', () => {
             appendCombobox()
             get('popover').style.cssText = 'block-size: 60px; overflow: auto'
@@ -569,17 +589,30 @@ describe('common', () => {
             stop()
           })
 
-          it('should take the highlight off an option that comes to be disabled', async () => {
+          it.each(['disabled', 'hidden'] as const)('should take the highlight off an option that comes to be %s', async (state) => {
             appendCombobox()
 
             const { stop } = watch({
               start: 'first'
             })
 
-            get<HTMLButtonElement>('basil').disabled = true
+            get<HTMLButtonElement>('basil')[state] = true
             await drawPage()
 
             expect(getHighlighted()).toBe(undefined)
+
+            stop()
+          })
+
+          it('should say that the field is not expanded once every option is hidden', async () => {
+            appendCombobox()
+
+            const { stop } = watch()
+
+            get('list').hidden = true
+            await drawPage()
+
+            expect(get('field').ariaExpanded).toBe('false')
 
             stop()
           })

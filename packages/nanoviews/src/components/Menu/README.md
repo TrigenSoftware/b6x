@@ -91,7 +91,7 @@ export const AccessMenu = component$(() => {
 })
 ```
 
-Where a few may be chosen, an item is a `menuitemcheckbox`, and its `onClick` prevents the default, which leaves the menu open.
+Where a few may be chosen, an item is a `menuitemcheckbox`. The menu opens on the first of the chosen, and an `onClick` that prevents the default leaves it open.
 
 An item whose work takes a while leaves it open in the same way. The owner of the menu, which gives it the signal in `$open`, closes it once that is over:
 
@@ -193,12 +193,12 @@ All other props are those of a [`Button`](../Button/README.md), `start`, `end`, 
 
 | Key | On the button |
 |-----|---------------|
-| Enter, Space, ↓ | Opens the menu on its first item, or in a menu of choices alone on the chosen one. |
+| Enter, Space, ↓ | Opens the menu on its first item, or in a menu of choices alone on the first that is chosen. |
 | ↑ | Opens it on the last item. |
 
 | Key | In the menu |
 |-----|-------------|
-| ↓ ↑ | The next item and the one before, and round from the last to the first. A disabled one is passed over. |
+| ↓ ↑ | The next item and the one before, and round from the last to the first. One that is disabled or hidden is passed over. |
 | Home, End | The first item and the last. |
 | Enter, Space | Chooses the item. Space presses a link too. |
 | Escape | Closes the menu, with focus back on the button. |
@@ -260,5 +260,6 @@ With a `max-block-size` a long menu scrolls.
 
 - A tap outside closes the menu and does nothing else, as in the menus of a phone: a link or a button under the finger is not pressed. With a mouse the same click presses it too.
 - Items that belong together stand in an element with `role='group'` and an `aria-label`, and a line between items is an `<hr>`.
+- The arrows go through the items one by one in a menu that the application lays out as a grid too. An `onKeyDown` of the list that prevents the default puts its own keys in place of these.
 - While the items are on their way, the list is `aria-busy` with "Loading…" in it, and a [`Status`](../Status/README.md) says so. Focus waits on the list, and the arrow down goes to the items as they come.
 - An item that takes the button away too, such as Delete in a row of a list, gives focus to what stays.

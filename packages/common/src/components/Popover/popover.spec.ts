@@ -222,6 +222,20 @@ describe('common', () => {
             expect(get('anchor')).toHaveFocus()
           })
 
+          it('should give it to the anchor when what had it has gone from the page', () => {
+            append('<button id="opener"></button><div id="popover" popover="manual"><button id="item"></button></div>')
+            get('opener').focus()
+            showPopover(get('popover'), get('opener'))
+            get('item').focus()
+            get('opener').remove()
+            append('<button id="anchor"></button>')
+            showPopover(get('popover'), get('anchor'))
+
+            leavePopover(get('popover'))
+
+            expect(get('anchor')).toHaveFocus()
+          })
+
           it('should give it back when what had it in the popover has gone from the page', () => {
             append('<button id="opener"></button><div id="popover" popover="manual"><button id="item"></button></div>')
             get('opener').focus()
@@ -368,6 +382,21 @@ describe('common', () => {
               get('anchor').addEventListener('focus', onFocus)
               showPopover(get('popover'), get('anchor'))
               get('item').focus()
+
+              leavePopover(get('popover'))
+
+              expect(onFocus).not.toHaveBeenCalled()
+            })
+
+            it('should not give it to a field that is the anchor when what had it has gone from the page', () => {
+              const onFocus = vi.fn()
+
+              append('<button id="opener"></button><input id="anchor"><div id="popover" popover="manual"><button id="item"></button></div>')
+              get('anchor').addEventListener('focus', onFocus)
+              get('opener').focus()
+              showPopover(get('popover'), get('anchor'))
+              get('item').focus()
+              get('opener').remove()
 
               leavePopover(get('popover'))
 

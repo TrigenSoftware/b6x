@@ -31,6 +31,19 @@ describe('common', () => {
         }
       })
 
+      it.each(['Dialog', 'Popover', 'Toaster', 'Tooltip'])('should leave the rows of a %s that is a grid as high as they are', (name) => {
+        const { root } = stylesheets[`./${name}/${name}.module.css`]
+
+        // As in Safari before 27, for which that is as high as the window whatever stands in it
+        append(`
+          <div class="${root}" style="display: grid; height: 300px">
+            <div id="row"><div style="height: 20px"></div></div>
+          </div>
+        `)
+
+        expect(get('row').offsetHeight).toBe(20)
+      })
+
       it.each(['Combobox', 'Menu'])('should let `hidden` hide a group in the list of a %s', (name) => {
         const { list } = stylesheets[`./${name}/${name}.module.css`]
 

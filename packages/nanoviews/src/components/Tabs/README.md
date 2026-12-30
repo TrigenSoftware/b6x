@@ -106,7 +106,7 @@ All other props go to the `<div>`, but for `id`, `role`, `hidden` and its name, 
 | Key | What it does |
 |-----|--------------|
 | Tab | Goes to the selected tab, and from there to its panel. |
-| ← → | The tab before and the next one, and round. In a column those are ↑ and ↓. A disabled one is passed over. |
+| ← → | The tab before and the next one, and round. In a column those are ↑ and ↓. One that is disabled or hidden is passed over. |
 | Home, End | The first tab and the last. |
 
 The panel itself takes focus, as there may be nothing in it that does. With `tabIndex: -1` the Tab key goes on to what there is, as in the example.

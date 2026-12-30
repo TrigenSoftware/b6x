@@ -39,18 +39,23 @@ export function pressToolbarKey(event: KeyEvent & FocusingEvent) {
  */
 export function watchToolbar(toolbar: HTMLElement) {
   const controller = new AbortController()
-  // The tool that had focus last, and its place among the others
+  // The tool that had focus last, and those that stood before it
   let last: HTMLElement | undefined
-  let place = 0
+  let before: HTMLElement[] = []
+  // In place of it is the one after those that are left of them. Its number would tell of another one as the
+  // same press brings a tool before it, such as "Undo"
   const getStop = (tools: HTMLElement[]) => (
-    tools.includes(last!) ? last : tools[place] ?? tools.at(-1)
+    tools.includes(last!)
+      ? last
+      : tools[tools.findLastIndex(tool => before.includes(tool)) + 1 || before.length] ?? tools.at(-1)
   )
   const unwatch = watchLostFocus(toolbar, (focused) => {
-    const index = getTools(toolbar).indexOf(focused)
+    const tools = getTools(toolbar)
+    const index = tools.indexOf(focused)
 
     if (index >= 0) {
       last = focused
-      place = index
+      before = tools.slice(0, index)
     }
   }, options => getStop(getTools(toolbar))?.focus(options))
 

@@ -18,7 +18,7 @@ import {
  */
 export type ComboboxStart = 'first' | 'last' | 'none'
 
-const OPTION = '[role=option]:not(:disabled)'
+const OPTION = '[role=option]:not(:disabled, [hidden], [hidden] *)'
 // How high the room for the list is, for the stylesheets
 const ROOM = '--comboboxSizeRoom'
 const NEAREST: ScrollIntoViewOptions = {
@@ -221,7 +221,7 @@ export function watchOptions(
   observer.observe(popover, {
     childList: true,
     subtree: true,
-    attributeFilter: ['aria-busy', 'disabled']
+    attributeFilter: ['aria-busy', 'disabled', 'hidden']
   })
   observer.observe(input, {
     attributeFilter: ['readonly', 'disabled']

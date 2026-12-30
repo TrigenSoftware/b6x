@@ -50,6 +50,20 @@ describe('common', () => {
         expect(onFocus).toHaveBeenCalledExactlyOnceWith(get('undo'))
       })
 
+      it('should hear of focus that is there already', async () => {
+        stop()
+        await drawPage()
+        stop = watchLostFocus(get('area'), onFocus, onLost)
+
+        expect(onFocus).toHaveBeenCalledTimes(2)
+        expect(onFocus).toHaveBeenLastCalledWith(get('undo'))
+
+        get('undo').remove()
+        await drawPage()
+
+        expect(onLost).toHaveBeenCalledOnce()
+      })
+
       it('should let a press give focus in Safari, which gives it only to what has a `tabindex` of its own', async () => {
         get('area').insertAdjacentHTML('beforeend', '<a id="none">None</a> <button id="redo" tabindex="-1">Redo</button>')
         await userEvent.click(get('undo'))
