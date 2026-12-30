@@ -59,6 +59,14 @@ interface AudioPlayerState {
 
 const AudioPlayerContext = /* @__PURE__ */ createContext<AudioPlayerState | null>(null)
 
+/**
+ * What the recording of an `AudioPlayer` does, for a part of the application's own that stands in it.
+ * @returns The state of the recording.
+ */
+export function useAudioPlayerContext() {
+  return use(AudioPlayerContext)!.state
+}
+
 export interface AudioPlayerProps extends Omit<ComponentPropsWithRef<'audio'>, 'controls'> {
   /**
    * That of `useAudioPlayer`, which tells its owner what the recording does.
@@ -72,11 +80,14 @@ export interface AudioPlayerProps extends Omit<ComponentPropsWithRef<'audio'>, '
 
 /**
  * A recording to listen to, with the application's own controls: an `AudioPlayerButton` and an
- * `AudioPlayerPosition` among its children. It renders the `<audio>`, which nobody sees, and nothing round
- * them.
+ * `AudioPlayerPosition` among its children. The `<audio>` is beside them, and nobody sees it. The class,
+ * `style` and `hidden` go to the whole, and everything else, `ref` too, to the `<audio>`.
  */
 export function AudioPlayer({
   ref,
+  className,
+  style,
+  hidden,
   player: [state, setState],
   id,
   children,
@@ -103,13 +114,19 @@ export function AudioPlayer({
         }
       }}
     >
-      {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- what is said in it is for the application to write */}
-      <audio
-        {...props}
-        ref={audioRef}
-        id={playerId}
-      />
-      {children}
+      <div
+        className={className}
+        style={style}
+        hidden={hidden}
+      >
+        {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- what is said in it is for the application to write */}
+        <audio
+          {...props}
+          ref={audioRef}
+          id={playerId}
+        />
+        {children}
+      </div>
     </AudioPlayerContext>
   )
 }

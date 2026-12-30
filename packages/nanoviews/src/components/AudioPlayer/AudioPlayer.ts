@@ -12,8 +12,8 @@ import {
   audio,
   component$,
   context$,
+  div,
   effect$,
-  fragment,
   useId
 } from 'nanoviews'
 import {
@@ -37,12 +37,32 @@ import {
 } from '../RangeInput/index.ts'
 
 /**
+ * What a player tells of its recording, a signal for each thing.
+ */
+export interface AudioSignals {
+  /**
+   * It plays, or will as soon as enough of it has come.
+   */
+  $playing: Accessor<boolean>
+  /**
+   * It could not be loaded. A press of the button loads it again.
+   */
+  $failed: Accessor<boolean>
+  /**
+   * The place it is at, in seconds.
+   */
+  $time: Accessor<number>
+  /**
+   * How long it is, in seconds, once that is known.
+   */
+  $duration: Accessor<number | undefined>
+}
+
+/**
  * What ties an `AudioPlayer` to its owner, who keeps the state of the recording.
  */
-export interface AudioPlayerStore {
+export interface AudioPlayerStore extends AudioSignals {
   $state: WritableSignal<AudioState>
-  $time: Accessor<number>
-  $duration: Accessor<number | undefined>
 }
 
 /**
@@ -52,24 +72,20 @@ export interface AudioPlayerStore {
  */
 export function useAudioPlayer() {
   const $state = signal(UNKNOWN_AUDIO)
-  const $time = computed(() => $state().time)
-  const $duration = computed(() => $state().duration)
+  const signals: AudioSignals = {
+    $playing: computed(() => $state().playing),
+    $failed: computed(() => $state().failed),
+    $time: computed(() => $state().time),
+    $duration: computed(() => $state().duration)
+  }
   const player: AudioPlayerStore = {
     $state,
-    $time,
-    $duration
+    ...signals
   }
 
   return {
     player,
-    /** It plays, or will as soon as enough of it has come. */
-    $playing: computed(() => $state().playing),
-    /** It could not be loaded. A press of the button loads it again. */
-    $failed: computed(() => $state().failed),
-    /** The place it is at, in seconds. */
-    $time,
-    /** How long it is, in seconds, once that is known. */
-    $duration
+    ...signals
   }
 }
 
@@ -82,6 +98,14 @@ interface AudioPlayerState {
 
 function AudioPlayer$(): AudioPlayerState {
   throw new DependencyNotFound('AudioPlayer$')
+}
+
+/**
+ * What the recording of an `AudioPlayer` does, for a part of the application's own that stands in it.
+ * @returns The state of the recording, a signal for each thing.
+ */
+export function useAudioPlayerContext(): AudioSignals {
+  return inject(AudioPlayer$).player
 }
 
 export interface AudioPlayerProps extends Omit<Attributes<'audio'>, 'id' | 'controls'> {
@@ -97,11 +121,14 @@ export interface AudioPlayerProps extends Omit<Attributes<'audio'>, 'id' | 'cont
 
 /**
  * A recording to listen to, with the application's own controls: an `AudioPlayerButton` and an
- * `AudioPlayerPosition` among its children. It renders the `<audio>`, which nobody sees, and nothing round
- * them.
+ * `AudioPlayerPosition` among its children. The `<audio>` is beside them, and nobody sees it. The class,
+ * `style` and `hidden` go to the whole, and everything else, `ref` too, to the `<audio>`.
  */
 export const AudioPlayer = /* @__PURE__ */ component$(({
+  class: className,
   ref,
+  style,
+  hidden,
   player,
   id,
   ...props
@@ -125,7 +152,11 @@ export const AudioPlayer = /* @__PURE__ */ component$(({
         }
       })
     )(
-      fragment(
+      div({
+        class: className,
+        style,
+        hidden
+      })(
         audio({
           ...props,
           ref: [

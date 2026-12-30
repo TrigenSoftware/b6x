@@ -69,14 +69,15 @@ const meta = {
     }
 
     return (
-      <AudioPlayer
-        player={player}
-        src={src}
-      >
+      <>
         <style>
           {STYLES}
         </style>
-        <div className='note'>
+        <AudioPlayer
+          className='note'
+          player={player}
+          src={src}
+        >
           <AudioPlayerButton
             busy={busy}
             aria-label={label}
@@ -97,8 +98,8 @@ const meta = {
                 </span>
               </>
             )}
-        </div>
-      </AudioPlayer>
+        </AudioPlayer>
+      </>
     )
   }
 } satisfies Meta<{

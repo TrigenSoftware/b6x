@@ -3,7 +3,6 @@ import type {
   StoryObj
 } from '@nanoviews/storybook-vite'
 import {
-  div,
   fragment,
   span,
   style,
@@ -69,13 +68,12 @@ const meta: Meta<{
     } = useAudioPlayer()
 
     return (
-      AudioPlayer({
-        player,
-        src
-      })(
+      fragment(
         style()(STYLES),
-        div({
-          class: 'note'
+        AudioPlayer({
+          class: 'note',
+          player,
+          src
         })(
           AudioPlayerButton({
             busy,

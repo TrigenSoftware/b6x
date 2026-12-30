@@ -19,10 +19,12 @@ import {
   type AudioPlayerPositionProps,
   type AudioPlayerProps,
   type AudioPlayerStore,
+  type AudioState,
   AudioPlayer,
   AudioPlayerButton,
   AudioPlayerPosition,
-  useAudioPlayer
+  useAudioPlayer,
+  useAudioPlayerContext
 } from './AudioPlayer.tsx'
 
 const LENGTH = 20
@@ -36,6 +38,7 @@ interface NoteProps extends Omit<AudioPlayerProps, 'player'> {
 function Note({
   button,
   position,
+  children,
   ...props
 }: NoteProps) {
   const {
@@ -69,8 +72,22 @@ function Note({
           aria-valuetext={`${Math.floor(time)} of ${duration ?? 'some'} seconds`}
         />
       )}
+      {children}
     </AudioPlayer>
   )
+}
+
+// A part of a kit, with nothing of the recording in its props
+function KitPart() {
+  return (
+    <output>
+      {JSON.stringify(useAudioPlayerContext())}
+    </output>
+  )
+}
+
+function getTold() {
+  return JSON.parse(screen.getByRole('status').textContent) as AudioState
 }
 
 interface DraftProps {
@@ -277,6 +294,43 @@ describe('react', () => {
         expect(screen.queryByRole('slider')).not.toBeInTheDocument()
       })
 
+      it('should tell a part in it what the recording does', async () => {
+        const { rerender } = render(
+          <Note>
+            <KitPart/>
+          </Note>
+        )
+
+        await waitForLength()
+
+        expect(getTold()).toEqual({
+          playing: false,
+          failed: false,
+          time: 0,
+          duration: LENGTH
+        })
+
+        await userEvent.click(screen.getByRole('button'))
+        await waitFor(() => expect(getTold().playing).toBe(true))
+        getAudio().pause()
+        getAudio().currentTime = 7.5
+
+        await waitFor(() => expect(getTold()).toEqual({
+          playing: false,
+          failed: false,
+          time: 7.5,
+          duration: LENGTH
+        }))
+
+        rerender(
+          <Note src='/none.wav'>
+            <KitPart/>
+          </Note>
+        )
+
+        await waitFor(() => expect(getTold().failed).toBe(true))
+      })
+
       it('should do nothing by a press that is prevented', async () => {
         render(
           <Note
@@ -328,6 +382,32 @@ describe('react', () => {
         expect(getAudio()).toHaveAttribute('preload', 'none')
         expect(screen.getByRole('button')).toHaveAttribute('id', 'note-button')
         expect(getPosition()).toHaveAttribute('id', 'note-position')
+      })
+
+      it('should be one element round its controls, with the class and `style`', () => {
+        const { container } = render(
+          <Note
+            className='note'
+            style={{
+              columnGap: 12
+            }}
+          />
+        )
+        const root = screen.getByRole('button').parentElement!
+
+        expect(container.children).toHaveLength(1)
+        expect(container.firstElementChild).toBe(root)
+        expect(root).toHaveClass('note')
+        expect(getComputedStyle(root).columnGap).toBe('12px')
+        expect(root).toContainElement(getAudio())
+      })
+
+      it('should hide its controls when it is hidden', () => {
+        render(
+          <Note hidden/>
+        )
+
+        expect(screen.getByText('Play')).not.toBeVisible()
       })
 
       it('should not take what the recording decides, nor do without a `player`', () => {

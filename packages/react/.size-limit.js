@@ -236,7 +236,7 @@ export default [
     name: 'AudioPlayer',
     path: 'dist/components/AudioPlayer/index.js',
     import: '*',
-    limit: '1.75 kB',
+    limit: '1.8 kB',
     modifyRolldownConfig
   },
   {

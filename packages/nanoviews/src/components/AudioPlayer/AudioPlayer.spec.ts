@@ -24,6 +24,7 @@ import {
   output,
   if_
 } from 'nanoviews'
+import type { AudioState } from '@b6x/common/components/AudioPlayer'
 import { createRecording } from '../../shared/recording.mock.ts'
 import {
   type AudioPlayerButtonProps,
@@ -33,7 +34,8 @@ import {
   AudioPlayer,
   AudioPlayerButton,
   AudioPlayerPosition,
-  useAudioPlayer
+  useAudioPlayer,
+  useAudioPlayerContext
 } from './AudioPlayer.ts'
 
 const LENGTH = 20
@@ -48,7 +50,7 @@ const Note = component$(({
   button,
   position,
   ...props
-}: NoteProps) => {
+}: NoteProps, children) => {
   const {
     player,
     $playing,
@@ -78,10 +80,35 @@ const Note = component$(({
           'aria-label': 'Position',
           'aria-valuetext': () => `${Math.floor($time())} of ${$duration() ?? 'some'} seconds`
         })
-      )
+      ),
+      ...children
     )
   )
 })
+// A part of a kit, with nothing of the recording in its props
+const KitPart = component$(() => {
+  const {
+    $playing,
+    $failed,
+    $time,
+    $duration
+  } = useAudioPlayerContext()
+
+  return (
+    output()(
+      () => JSON.stringify({
+        playing: $playing(),
+        failed: $failed(),
+        time: $time(),
+        duration: $duration()
+      })
+    )
+  )
+})
+
+function getTold() {
+  return JSON.parse(screen.getByRole('status').textContent) as AudioState
+}
 
 interface DraftProps {
   $src: Accessor<string | undefined>
@@ -276,6 +303,40 @@ describe('nanoviews', () => {
         expect(screen.queryByRole('slider')).not.toBeInTheDocument()
       })
 
+      it('should tell a part in it what the recording does', async () => {
+        const $src = signal(recording)
+
+        render(Note({
+          src: $src
+        })(
+          KitPart()
+        ))
+        await waitForLength()
+
+        expect(getTold()).toEqual({
+          playing: false,
+          failed: false,
+          time: 0,
+          duration: LENGTH
+        })
+
+        await userEvent.click(screen.getByRole('button'))
+        await waitFor(() => expect(getTold().playing).toBe(true))
+        getAudio().pause()
+        getAudio().currentTime = 7.5
+
+        await waitFor(() => expect(getTold()).toEqual({
+          playing: false,
+          failed: false,
+          time: 7.5,
+          duration: LENGTH
+        }))
+
+        $src('/none.wav')
+
+        await waitFor(() => expect(getTold().failed).toBe(true))
+      })
+
       it('should do nothing by a press that is prevented', async () => {
         render(Note({
           button: {
@@ -321,6 +382,30 @@ describe('nanoviews', () => {
         expect(getAudio()).toHaveAttribute('preload', 'none')
         expect(screen.getByRole('button')).toHaveAttribute('id', 'note-button')
         expect(getPosition()).toHaveAttribute('id', 'note-position')
+      })
+
+      it('should be one element round its controls, with the class and `style`', () => {
+        const { container } = render(Note({
+          class: 'note',
+          style: {
+            columnGap: '12px'
+          }
+        }))
+        const root = screen.getByRole('button').parentElement!
+
+        expect(container.children).toHaveLength(1)
+        expect(container.firstElementChild).toBe(root)
+        expect(root).toHaveClass('note')
+        expect(getComputedStyle(root).columnGap).toBe('12px')
+        expect(root).toContainElement(getAudio())
+      })
+
+      it('should hide its controls when it is hidden', () => {
+        render(Note({
+          hidden: true
+        }))
+
+        expect(screen.getByText('Play')).not.toBeVisible()
       })
 
       it('should not take what the recording decides, nor do without a `player`', () => {
