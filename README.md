@@ -76,7 +76,7 @@ Each has a README in both packages, with examples, its props, its keys and what 
 | `Swap` | Contents, and what keeps their room while they load. | [React](packages/react/src/components/Swap/README.md) · [Nanoviews](packages/nanoviews/src/components/Swap/README.md) |
 | `InfiniteScroll` | The end of a list, which asks for the next page as it comes near. | [React](packages/react/src/components/InfiniteScroll/README.md) · [Nanoviews](packages/nanoviews/src/components/InfiniteScroll/README.md) |
 | `PullToRefresh` | A pull of the page from its very top, which refreshes it. | [React](packages/react/src/components/PullToRefresh/README.md) · [Nanoviews](packages/nanoviews/src/components/PullToRefresh/README.md) |
-| `Carousel` | Pages in a row, one in view, such as those of a photo viewer. | [React](packages/react/src/components/Carousel/README.md) · [Nanoviews](packages/nanoviews/src/components/Carousel/README.md) |
+| `Carousel` | Pages in a row, one in view, such as those of a photo viewer, or in a loop. | [React](packages/react/src/components/Carousel/README.md) · [Nanoviews](packages/nanoviews/src/components/Carousel/README.md) |
 | `ZoomArea` | A picture that a person zooms and moves. | [React](packages/react/src/components/ZoomArea/README.md) · [Nanoviews](packages/nanoviews/src/components/ZoomArea/README.md) |
 | `AudioPlayer` | A recording, such as a voice note, with the application's own controls. | [React](packages/react/src/components/AudioPlayer/README.md) · [Nanoviews](packages/nanoviews/src/components/AudioPlayer/README.md) |
 

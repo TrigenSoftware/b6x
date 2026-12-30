@@ -19,16 +19,46 @@ const ANSWER_TIME = 1000
 const FOCUS_TIME = 100
 
 /**
+ * Where the pages of a carousel stand, when that is not one after another.
+ */
+export interface CarouselOrder {
+  /**
+   * The place of a page in the row.
+   */
+  getPlace(page: number): number
+  /**
+   * The page that is beside another one, on, 1, or back, -1.
+   */
+  getBeside(page: number, way: number): number
+  /**
+   * Put the pages round the one in view.
+   */
+  arrange(): void
+  /**
+   * Put the pages on the way from one to another.
+   * @returns Whether it goes there at once, as the row begins anew.
+   */
+  turn(from: number, to: number): boolean
+}
+
+/**
  * Keep a carousel at the page that its owner says, and hear when a person turns it.
  * @param root - The carousel: what scrolls. Its children are the pages.
  * @param onTurn - Called with the page that a person turns it to, by a finger, a wheel or a key. It goes
  * back from a page that its owner does not say then.
+ * @param createOrder - What puts the pages in another order, such as `loopPages`.
  * @returns A function that tells it the page its owner says, and one that stops it.
  */
-export function watchCarousel(root: HTMLElement, onTurn: (index: number) => void) {
+export function watchCarousel(
+  root: HTMLElement,
+  onTurn: (index: number) => void,
+  createOrder?: (root: HTMLElement, signal: AbortSignal) => CarouselOrder
+) {
   const { children } = root
   const controller = new AbortController()
   const { signal } = controller
+  // It hears of a scroll before the rest here does
+  const order = createOrder?.(root, signal)
   // The page that its owner says, and the one it is at
   let wanted = 0
   let current = 0
@@ -36,14 +66,17 @@ export function watchCarousel(root: HTMLElement, onTurn: (index: number) => void
   // On its way to where its owner has said: the pages that it passes are not turned to
   let turning = false
   let answer: ReturnType<typeof setTimeout> | undefined
+  const getPlace = order?.getPlace ?? ((page: number) => page)
   // Where it may stop: at any page, or at the one that a finger has taken it at and those beside it.
   // Chrome passes over a page at a long swift swipe, whatever `scroll-snap-stop` says
   const setStops = (taken = NaN) => {
     for (let index = 0; index < children.length; index++) {
-      (children[index] as HTMLElement).style.scrollSnapAlign = Math.abs(index - taken) > 1 ? 'none' : ''
+      (children[index] as HTMLElement).style.scrollSnapAlign = Math.abs(getPlace(index) - taken) > 1 ? 'none' : ''
     }
   }
   const turn = (behavior?: ScrollBehavior) => {
+    const isAnew = order?.turn(current, wanted)
+
     current = wanted
 
     // It may come later
@@ -54,7 +87,7 @@ export function watchCarousel(root: HTMLElement, onTurn: (index: number) => void
       setStops()
       root.scrollTo({
         left: root.scrollLeft + asides[wanted],
-        behavior
+        behavior: isAnew ? 'instant' : behavior
       })
     }
   }
@@ -73,6 +106,8 @@ export function watchCarousel(root: HTMLElement, onTurn: (index: number) => void
   })
   // They may come once its owner has said the page, and before the one it is at
   const pages = new MutationObserver(() => {
+    order?.arrange()
+
     if (getNearest(getAsides(root)) !== current) {
       turn('instant')
     }
@@ -101,7 +136,7 @@ export function watchCarousel(root: HTMLElement, onTurn: (index: number) => void
 
     // Safari of a phone keeps to the stops, and would jump: it knows its own by the number among them
     if (!isIOS()) {
-      setStops(getNearest(getAsides(root)))
+      setStops(getPlace(getNearest(getAsides(root))))
     }
   }, {
     passive: true,
@@ -137,7 +172,8 @@ export function watchCarousel(root: HTMLElement, onTurn: (index: number) => void
     const step = STEPS[event.key]
 
     if (step && !isKeyTaken(root, event)) {
-      const next = current + step * getWay(root)
+      const way = step * getWay(root)
+      const next = order?.getBeside(current, way) ?? current + way
 
       event.preventDefault()
 

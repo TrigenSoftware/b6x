@@ -9,7 +9,10 @@ import {
   render,
   screen
 } from '@testing-library/react'
-import { Carousel } from './Carousel.tsx'
+import {
+  Carousel,
+  LoopCarousel
+} from './Carousel.tsx'
 
 describe('react', () => {
   describe('components', () => {
@@ -133,6 +136,72 @@ describe('react', () => {
         element.remove()
 
         expect(onTurn).not.toHaveBeenCalled()
+      })
+
+      describe('LoopCarousel', () => {
+        it('should have the first page after the last one, and the last before the first', () => {
+          const onTurn = vi.fn()
+          const { rerender } = render(
+            <LoopCarousel
+              style={style}
+              index={2}
+              onTurn={onTurn}
+            >
+              {pages}
+            </LoopCarousel>
+          )
+          const getLeft = (element: Element) => element.getBoundingClientRect().left
+          const getAside = (plant: string) => getLeft(screen.getByText(plant)) - getLeft(screen.getByRole('group'))
+
+          expect(getAside('Thyme')).toBe(0)
+          expect(getAside('Basil')).toBe(300)
+
+          fireEvent.keyDown(screen.getByRole('group'), {
+            key: 'ArrowRight'
+          })
+
+          expect(onTurn).toHaveBeenLastCalledWith(0)
+
+          rerender(
+            <LoopCarousel
+              style={style}
+              index={0}
+              onTurn={onTurn}
+            >
+              {pages}
+            </LoopCarousel>
+          )
+
+          expect(getAside('Basil')).toBe(0)
+          expect(getAside('Thyme')).toBe(-300)
+
+          fireEvent.keyDown(screen.getByRole('group'), {
+            key: 'ArrowLeft'
+          })
+
+          expect(onTurn).toHaveBeenLastCalledWith(2)
+        })
+
+        it('should pass its props on', () => {
+          const ref = vi.fn()
+
+          render(
+            <LoopCarousel
+              ref={ref}
+              className='custom'
+              aria-label='Herbs'
+              index={0}
+              onTurn={() => {}}
+            >
+              {pages}
+            </LoopCarousel>
+          )
+
+          expect(ref).toHaveBeenCalledExactlyOnceWith(screen.getByRole('group', {
+            name: 'Herbs'
+          }))
+          expect(screen.getByRole('group')).toHaveClass('custom')
+        })
       })
     })
   })

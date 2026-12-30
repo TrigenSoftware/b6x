@@ -20,7 +20,10 @@ import {
 } from '../Dialog/index.ts'
 import { Status } from '../Status/index.ts'
 import { ZoomArea } from '../ZoomArea/index.ts'
-import { Carousel } from './Carousel.ts'
+import {
+  Carousel,
+  LoopCarousel
+} from './Carousel.ts'
 
 const LAST = PHOTOS.length - 1
 // The look is the application's: its size, its motion, and no scrollbar under the pages
@@ -200,6 +203,49 @@ export const RightToLeft: Story = {
   args: {
     dir: 'rtl'
   }
+}
+
+/** After the last photo comes the first one, and before the first the last, whatever turns it */
+export const Loop: Story = {
+  args: {
+    class: 'row peeking'
+  },
+  render: ({
+    index: $index,
+    onTurn,
+    ...props
+  }) => (
+    fragment(
+      style()(PHOTOS_ROW + PEEKING),
+      LoopCarousel({
+        ...props,
+        index: $index,
+        onTurn(next) {
+          onTurn(next)
+          $index(next)
+        }
+      })(
+        ...PHOTOS.map(photo => img(photo))
+      ),
+      Status()(() => `${$index() + 1} of ${PHOTOS.length}`),
+      ' ',
+      Button({
+        onClick() {
+          $index(($index() + LAST) % PHOTOS.length)
+        }
+      })(
+        'Previous'
+      ),
+      ' ',
+      Button({
+        onClick() {
+          $index(($index() + 1) % PHOTOS.length)
+        }
+      })(
+        'Next'
+      )
+    )
+  )
 }
 
 /** Photos over the page. A finger turns them, zooms in, and pulls the viewer away. So do the keys, and Escape */

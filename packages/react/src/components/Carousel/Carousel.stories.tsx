@@ -17,7 +17,10 @@ import {
 } from '../Dialog/index.ts'
 import { Status } from '../Status/index.ts'
 import { ZoomArea } from '../ZoomArea/index.ts'
-import { Carousel } from './Carousel.tsx'
+import {
+  Carousel,
+  LoopCarousel
+} from './Carousel.tsx'
 
 const LAST = PHOTOS.length - 1
 // The look is the application's: its size, its motion, and no scrollbar under the pages
@@ -212,6 +215,55 @@ export const Peeking: Story = {
 export const RightToLeft: Story = {
   args: {
     dir: 'rtl'
+  }
+}
+
+/** After the last photo comes the first one, and before the first the last, whatever turns it */
+export const Loop: Story = {
+  args: {
+    className: 'row peeking'
+  },
+  render: function Render({
+    index: initialIndex,
+    onTurn,
+    ...props
+  }) {
+    const [index, setIndex] = useState(initialIndex)
+
+    return (
+      <>
+        <style>
+          {PHOTOS_ROW + PEEKING}
+        </style>
+        <LoopCarousel
+          {...props}
+          index={index}
+          onTurn={(next) => {
+            onTurn(next)
+            setIndex(next)
+          }}
+        >
+          {PHOTOS.map(({ src, alt }) => (
+            <img
+              key={src}
+              src={src}
+              alt={alt}
+            />
+          ))}
+        </LoopCarousel>
+        <Status>
+          {`${index + 1} of ${PHOTOS.length}`}
+        </Status>
+        {' '}
+        <Button onClick={() => setIndex((index + LAST) % PHOTOS.length)}>
+          Previous
+        </Button>
+        {' '}
+        <Button onClick={() => setIndex((index + 1) % PHOTOS.length)}>
+          Next
+        </Button>
+      </>
+    )
   }
 }
 

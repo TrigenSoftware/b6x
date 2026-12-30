@@ -72,7 +72,7 @@ export const VoiceRecorder = component$(({ onRecord }: VoiceRecorderProps) => {
 | `createMediaRecorder` | `(openMicrophone: () => Promise<MediaStream>) => MediaRecorderLike \| Promise<MediaRecorderLike>` | a `MediaRecorder` with the settings of the browser | What records the microphone: see [The file of a recording](#the-file-of-a-recording). |
 | `onRecord` | `(recording: Blob) => void` | required | A recording is made. |
 
-It returns:
+It returns an `AudioRecorderStore`, which a component of your own may take whole in a prop:
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -82,10 +82,10 @@ It returns:
 | `$error` | `Accessor<Error \| undefined>` | Why it could not record, until the next press: see [A failure](#a-failure). |
 | `toggle` | `() => void` | Starts a recording, or ends the one that goes on. For half a second after the start it does nothing: such a press is the second one of a double press. |
 | `stop` | `() => Promise<Blob \| undefined>` | Ends the recording that goes on, and gives it, once `onRecord` has it too. Where there is none, it gives nothing. |
-| `cancel` | `() => void` | Drops the recording that goes on. |
+| `cancel` | `() => void` | Drops the recording that goes on, but not one that has been stopped. |
 
 - The button is one in every state, and what is on it changes: it keeps focus from one press to the next. A screen reader may say nothing of its new words, so a `Status` says that it records. The time stands in none: it would be read out every second, and the microphone would hear it.
-- The microphone is on only while it records. As the component leaves the page, the recording that goes on is dropped. One that has been stopped comes to `onRecord` all the same.
+- The microphone is on only while it records. As the component leaves the page, the recording that goes on is dropped. One that has been stopped comes to `onRecord` all the same, or it would be lost. By then its dialog may have been closed and what was entered thrown away, so where the form outlives the component, as one in a store does, `onRecord` looks first whether the field is still in the page.
 - A recording has no address yet: the signal [`fileUrl`](https://nano-kit.js.org/platform/web/#files) of `@nano_kit/platform-web` gives it one, for an [`AudioPlayer`](../components/AudioPlayer/README.md) to play it before it is sent. Where the player takes the place of the button, the application moves focus from the button first, such as to the group round both.
 - While its form is `$saving`, the button starts no recording, and can still end one: `busy: () => $waiting() || ($saving() && !$recording())`. A form that is sent while it records takes the recording along: `const note = await stop()`.
 - Out of view and still in the page, as in a step of a form, it records on: `stop()` ends that.
@@ -103,7 +103,7 @@ export async function createVoiceRecorder(openMicrophone: () => Promise<MediaStr
 }
 ```
 
-With `mimeType: 'audio/webm;codecs=opus'` among them it is one format in every browser, in Safari since 18.4. But Firefox leaves the length out of such a file, and does not know its `duration` as it plays.
+With `mimeType: 'audio/webm;codecs=opus'` among them it is one format in every browser, in Safari since 18.4. But only Chrome writes the length into a WebM, since version 140. Without it a recording has no `duration` as it plays in Chrome, and one of Firefox has none in Firefox either, while an MP4 of Safari and an Ogg of Firefox have theirs everywhere. An application that takes WebM from all of them has a library write the file anew, with its length.
 
 An encoder of the application's own goes there too: an `EventTarget` with `start()` and `stop()` that does as a `MediaRecorder`. Once stopped, or as the microphone goes, it fires `dataavailable` with the whole file in `data`, and where it fails, `error` with an `error`. Its code may come with the first press. Only `openMicrophone()` asks a person for the microphone and turns it on, so that comes last:
 

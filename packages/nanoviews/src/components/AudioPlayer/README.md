@@ -176,5 +176,5 @@ The browser paints the part that has been played in `accent-color`. [`RangeInput
 - It goes on while nobody sees its controls, as it is `hidden` or in a [`TabPanel`](../Tabs/README.md) that is not selected: `pause()` of the `<audio>` in `ref` stops it. One that leaves the page stops by itself.
 - As it plays, the recording follows a drag of its position a few times a second, and comes to where the drag ends.
 - Each player plays by itself. One that is to stop the others pauses them in its `onPlay`.
-- What has no end, such as a live stream, has no `$duration`, and its position goes nowhere.
+- What has no end, such as a live stream, has no `$duration`, and its position goes nowhere. It is the same with a file that does not say how long it is: see [The file of a recording](../../hooks/README.md#the-file-of-a-recording).
 - A note that is recorded in the page itself comes from [`useAudioRecorder`](../../hooks/README.md#useaudiorecorder).

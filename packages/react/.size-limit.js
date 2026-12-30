@@ -221,8 +221,15 @@ export default [
   {
     name: 'Carousel',
     path: 'dist/components/Carousel/index.js',
-    import: '*',
+    import: '{ Carousel }',
     limit: '1.35 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'Carousel with its loop',
+    path: 'dist/components/Carousel/index.js',
+    import: '*',
+    limit: '1.9 kB',
     modifyRolldownConfig
   },
   {

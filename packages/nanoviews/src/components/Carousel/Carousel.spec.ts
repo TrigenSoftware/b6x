@@ -11,7 +11,10 @@ import {
 } from '@nanoviews/testing-library'
 import { signal } from 'nanoviews/store'
 import { p } from 'nanoviews'
-import { Carousel } from './Carousel.ts'
+import {
+  Carousel,
+  LoopCarousel
+} from './Carousel.ts'
 
 describe('nanoviews', () => {
   describe('components', () => {
@@ -106,6 +109,65 @@ describe('nanoviews', () => {
         element.remove()
 
         expect(onTurn).not.toHaveBeenCalled()
+      })
+
+      describe('LoopCarousel', () => {
+        it('should have the first page after the last one, and the last before the first', () => {
+          const onTurn = vi.fn()
+          const $index = signal(2)
+
+          render(LoopCarousel({
+            style: {
+              inlineSize: '300px'
+            },
+            index: $index,
+            onTurn
+          })(
+            ...plants.map(plant => p()(plant))
+          ))
+
+          const getLeft = (element: Element) => element.getBoundingClientRect().left
+          const getAside = (plant: string) => getLeft(screen.getByText(plant)) - getLeft(screen.getByRole('group'))
+
+          expect(getAside('Thyme')).toBe(0)
+          expect(getAside('Basil')).toBe(300)
+
+          fireEvent.keyDown(screen.getByRole('group'), {
+            key: 'ArrowRight'
+          })
+
+          expect(onTurn).toHaveBeenLastCalledWith(0)
+
+          $index(0)
+
+          expect(getAside('Basil')).toBe(0)
+          expect(getAside('Thyme')).toBe(-300)
+
+          fireEvent.keyDown(screen.getByRole('group'), {
+            key: 'ArrowLeft'
+          })
+
+          expect(onTurn).toHaveBeenLastCalledWith(2)
+        })
+
+        it('should pass its props on', () => {
+          const $carousel = signal<HTMLDivElement | null>(null)
+
+          render(LoopCarousel({
+            class: 'custom',
+            ref: $carousel,
+            'aria-label': 'Herbs',
+            index: 0,
+            onTurn() {}
+          })(
+            ...plants.map(plant => p()(plant))
+          ))
+
+          expect($carousel()).toBe(screen.getByRole('group', {
+            name: 'Herbs'
+          }))
+          expect($carousel()).toHaveClass('custom')
+        })
       })
     })
   })

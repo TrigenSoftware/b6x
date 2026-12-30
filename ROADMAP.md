@@ -33,7 +33,7 @@ The components that b6x has, and those that may come, the most needed first. One
 - [x] `SkipLink`
 - [x] `Swap`
 - [x] `PullToRefresh`
-- [x] `Carousel`
+- [x] `Carousel`, and `LoopCarousel`, whose last page is followed by the first one
 - [x] `ZoomArea`
 - [x] `AudioPlayer`
 - [ ] `Form` of Nanoviews, `inert` until its page hydrates as that of React is: once Nanoviews renders on a server

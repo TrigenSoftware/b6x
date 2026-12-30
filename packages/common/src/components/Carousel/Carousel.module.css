@@ -18,3 +18,25 @@
   scroll-snap-align: center;
   scroll-snap-stop: always;
 }
+
+/**
+ * The pages of a loop stand round the one in view: a script gives each its column, from the middle of the row.
+ * There is room on both sides, and a scrollbar would tell nothing. One page alone has nowhere to go
+ */
+
+:where(.root[data-loop]:has(> :nth-child(2)):not([hidden])) {
+  display: grid;
+  grid: 100% / repeat(2000, 100%);
+  grid-auto-flow: column;
+  scrollbar-width: none;
+}
+
+:where(.root[data-loop] > *) {
+  inline-size: 100%;
+}
+
+/* The end of the row: from right to left Safari 18 counts no empty columns, and loses its place as pages move */
+:where(.root[data-loop]:has(> :nth-child(2)))::after {
+  grid-column: -2;
+  content: '';
+}

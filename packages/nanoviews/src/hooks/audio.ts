@@ -1,4 +1,5 @@
 import {
+  type Accessor,
   type Signalish,
   $get,
   computed,
@@ -6,6 +7,7 @@ import {
 } from 'nanoviews/store'
 import { effect$ } from 'nanoviews'
 import {
+  type AudioRecorder,
   type AudioRecorderOptions as PlainOptions,
   type MediaRecorderLike,
   IDLE_RECORDER,
@@ -25,6 +27,28 @@ export interface AudioRecorderOptions extends Omit<PlainOptions, 'maxDuration'> 
 }
 
 /**
+ * What `useAudioRecorder` returns, for a component that takes it from its owner.
+ */
+export interface AudioRecorderStore extends AudioRecorder {
+  /**
+   * It records, or makes the file of what it has recorded.
+   */
+  $recording: Accessor<boolean>
+  /**
+   * It waits: for what records, for the microphone, which the browser may ask a person about, or for the file.
+   */
+  $waiting: Accessor<boolean>
+  /**
+   * How long it has been recording, in whole seconds, and after that how long the last recording is.
+   */
+  $time: Accessor<number>
+  /**
+   * Why it could not record. The next press forgets it.
+   */
+  $error: Accessor<Error | undefined>
+}
+
+/**
  * Record the microphone, such as for a voice note. Its button is one of the application's, with `toggle` in its
  * `onClick`. The microphone is on only while it records, and as the component leaves the page, the recording that
  * goes on is dropped.
@@ -34,7 +58,7 @@ export interface AudioRecorderOptions extends Omit<PlainOptions, 'maxDuration'> 
 export function useAudioRecorder({
   maxDuration,
   ...options
-}: AudioRecorderOptions) {
+}: AudioRecorderOptions): AudioRecorderStore {
   const $state = signal(IDLE_RECORDER)
   const recorder = createAudioRecorder(() => ({
     ...options,
@@ -45,13 +69,9 @@ export function useAudioRecorder({
 
   return {
     ...recorder,
-    /** It records, or makes the file of what it has recorded. */
     $recording: computed(() => $state().recording),
-    /** It waits: for what records, for the microphone, which the browser may ask a person about, or for the file. */
     $waiting: computed(() => $state().waiting),
-    /** How long it has been recording, in whole seconds, and after that how long the last recording is. */
     $time: computed(() => $state().time),
-    /** Why it could not record. The next press forgets it. */
     $error: computed(() => $state().error)
   }
 }

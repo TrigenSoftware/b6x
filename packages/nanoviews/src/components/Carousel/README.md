@@ -104,6 +104,74 @@ The arrows turn it while focus is in it, and in a dialog wherever focus is. In a
 - On its way to an `index` that is far off, it tells of none of the pages that it passes.
 - As its width changes, as when a phone is turned, it stays at its page.
 
+## In a loop
+
+In a `LoopCarousel` the first page comes after the last one, whatever turns it. It takes the same props, and its buttons go round too, so there is no end at which they are disabled:
+
+```ts
+import { signal } from 'nanoviews/store'
+import { component$, fragment, img } from 'nanoviews'
+import { Button } from '@b6x/nanoviews/components/Button'
+import { LoopCarousel } from '@b6x/nanoviews/components/Carousel'
+import { Status } from '@b6x/nanoviews/components/Status'
+import styles from './PlantPhotos.module.css'
+
+interface Photo {
+  src: string
+  alt: string
+}
+
+interface PhotoLoopProps {
+  photos: Photo[]
+}
+
+export const PhotoLoop = component$(({ photos }: PhotoLoopProps) => {
+  const count = photos.length
+  const $index = signal(0)
+
+  return (
+    fragment(
+      LoopCarousel({
+        class: styles.photos,
+        index: $index,
+        onTurn: $index,
+        'aria-label': 'Photos'
+      })(
+        ...photos.map(({ src, alt }) => (
+          img({
+            src,
+            alt
+          })
+        ))
+      ),
+      Status()(() => `${$index() + 1} of ${count}`),
+      Button({
+        onClick() {
+          $index(($index() - 1 + count) % count)
+        }
+      })(
+        'Previous'
+      ),
+      Button({
+        onClick() {
+          $index(($index() + 1) % count)
+        }
+      })(
+        'Next'
+      )
+    )
+  )
+})
+```
+
+- `index` and `onTurn` count the pages as they come: on from the last one `onTurn` says 0.
+- No page is copied. Each goes from one side to the other while nobody sees it, so it keeps its state and its `id`, and Tab and a screen reader go through the pages in their order.
+- It goes to a new `index` by the short way round.
+- Of two pages a swipe, a wheel or an arrow brings the other one from the side that it points to, and a new `index` from the next side. One page turns nowhere.
+- The row is a grid, and it gives each page its column: `display` and the columns are its own, while `gap` and `padding-inline` are the application's here too. It shows no scrollbar, which would tell nothing.
+
+It is a component of its own, so that a page with a plain `Carousel` does not load the code of the loop.
+
 ## Styles
 
 It brings the row, the scroll that stops at each page, and the width of a page. That is the width of the carousel less its padding, so with a padding its neighbours are seen at the edges, as here.
