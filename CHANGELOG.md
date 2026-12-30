@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.1.0](https://github.com/TrigenSoftware/b6x/compare/v2.0.0...v2.1.0) (2026-12-30)
+
+### Features
+
+* **common,react,nanoviews:** add `LoopCarousel`, a `Carousel` whose last page is followed by the first one, and `AudioRecorderStore`, the type of what `useAudioRecorder` returns ([8f0050e](https://github.com/TrigenSoftware/b6x/commit/8f0050e0489ce3a46859884a17ecd55546d1a34a))
+
+### Bug Fixes
+
+* **common,react,nanoviews:** play and pause a WebM in an `AudioPlayer` in Safari 18, where it was told to have failed, turn a `Carousel` to the page that focus goes to, and show the right page of one in a dialog that grows from nothing ([4eeb2dc](https://github.com/TrigenSoftware/b6x/commit/4eeb2dc5e0b432beb2ecacf8636fcee6b5387161))
+
 ## [2.0.0](https://github.com/TrigenSoftware/b6x/compare/v1.4.6...v2.0.0) (2026-12-30)
 
 ### ⚠ BREAKING CHANGES
