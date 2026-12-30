@@ -1,5 +1,10 @@
 import { isKeyTaken } from '../../focus.ts'
 import { isIOS } from '../../touch.ts'
+import {
+  getAsides,
+  getNearest,
+  getWay
+} from './pages.ts'
 
 // How many pages on an arrow goes, where the pages go from left to right
 const STEPS: Record<string, number | undefined> = {
@@ -9,12 +14,9 @@ const STEPS: Record<string, number | undefined> = {
 // How long its owner has to take a turn, in milliseconds. The browser has brought the page by then: Chrome
 // would go on with that over any other scroll
 const ANSWER_TIME = 1000
-
-function getMiddle(element: Element) {
-  const { left, right } = element.getBoundingClientRect()
-
-  return (left + right) / 2
-}
+// How long the browser has to bring into view what takes focus, in milliseconds. Safari takes its time with a field, and
+// that scroll would end any other one
+const FOCUS_TIME = 100
 
 /**
  * Keep a carousel at the page that its owner says, and hear when a person turns it.
@@ -34,12 +36,6 @@ export function watchCarousel(root: HTMLElement, onTurn: (index: number) => void
   // On its way to where its owner has said: the pages that it passes are not turned to
   let turning = false
   let answer: ReturnType<typeof setTimeout> | undefined
-  const getNearest = () => {
-    const middle = getMiddle(root)
-    const distances = Array.from(children, page => Math.abs(getMiddle(page) - middle))
-
-    return distances.indexOf(Math.min(...distances))
-  }
   // Where it may stop: at any page, or at the one that a finger has taken it at and those beside it.
   // Chrome passes over a page at a long swift swipe, whatever `scroll-snap-stop` says
   const setStops = (taken = NaN) => {
@@ -52,10 +48,12 @@ export function watchCarousel(root: HTMLElement, onTurn: (index: number) => void
 
     // It may come later
     if (children[wanted]) {
-      turning = getNearest() !== wanted
+      const asides = getAsides(root)
+
+      turning = getNearest(asides) !== wanted
       setStops()
       root.scrollTo({
-        left: root.scrollLeft + getMiddle(children[wanted]) - getMiddle(root),
+        left: root.scrollLeft + asides[wanted],
         behavior
       })
     }
@@ -75,7 +73,7 @@ export function watchCarousel(root: HTMLElement, onTurn: (index: number) => void
   })
   // They may come once its owner has said the page, and before the one it is at
   const pages = new MutationObserver(() => {
-    if (getNearest() !== current) {
+    if (getNearest(getAsides(root)) !== current) {
       turn('instant')
     }
   })
@@ -85,7 +83,7 @@ export function watchCarousel(root: HTMLElement, onTurn: (index: number) => void
     childList: true
   })
   root.addEventListener('scroll', () => {
-    const nearest = getNearest()
+    const nearest = getNearest(getAsides(root))
 
     if (nearest === current) {
       turning = false
@@ -103,7 +101,7 @@ export function watchCarousel(root: HTMLElement, onTurn: (index: number) => void
 
     // Safari of a phone keeps to the stops, and would jump: it knows its own by the number among them
     if (!isIOS()) {
-      setStops(getNearest())
+      setStops(getNearest(getAsides(root)))
     }
   }, {
     passive: true,
@@ -119,12 +117,27 @@ export function watchCarousel(root: HTMLElement, onTurn: (index: number) => void
   root.addEventListener('scrollend', () => setStops(), {
     signal
   })
+  // The browser brings what takes focus into view, and not its page: when a part of it is seen, it may stay where it is
+  root.addEventListener('focusin', ({ target, relatedTarget }) => {
+    // From nowhere it comes back with the window, and under a pointer that presses nothing moves
+    if (relatedTarget && (target as Element).matches(':focus-visible')) {
+      setTimeout(() => {
+        const page = Array.from(children, page => page.contains(target as Element)).indexOf(true)
+
+        if (page >= 0 && page !== current && !signal.aborted) {
+          onTurn(page)
+        }
+      }, FOCUS_TIME)
+    }
+  }, {
+    signal
+  })
   // On the window, after a picture zoomed in: that hears the arrows on the document
   window.addEventListener('keydown', (event) => {
     const step = STEPS[event.key]
 
     if (step && !isKeyTaken(root, event)) {
-      const next = current + (root.matches(':dir(rtl)') ? -step : step)
+      const next = current + step * getWay(root)
 
       event.preventDefault()
 

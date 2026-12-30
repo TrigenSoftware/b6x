@@ -8,8 +8,13 @@ import { getArrows } from '../../items.ts'
 const MILLISECONDS = 1000
 // As a recording plays, Safari 18 loses a place that is asked for less than 200 milliseconds after another
 const SEEK_GAP = 300
+// How long a recording may still come after an error, in milliseconds. Safari 18 tells of one as it first plays a WebM
+// that has come whole, or goes to a place of it, and then loads that anew. The error stays on the element
+const RECOVERY_TIME = 300
 // Recordings that have just gone to a place, and the one asked for since then
 let seeks: WeakMap<HTMLMediaElement, number | undefined> | undefined
+// Recordings that have come after an error, or still may
+let recovered: WeakSet<HTMLMediaElement> | undefined
 
 /**
  * What a player tells of its recording.
@@ -44,18 +49,23 @@ export const UNKNOWN_AUDIO: AudioState = {
 }
 
 /* @__NO_SIDE_EFFECTS__ */
+function hasFailed(audio: HTMLMediaElement) {
+  return Boolean(audio.error) && !recovered?.has(audio)
+}
+
+/* @__NO_SIDE_EFFECTS__ */
 function readAudio(audio: HTMLMediaElement): AudioState {
   const {
     paused,
-    error,
     currentTime,
     duration
   } = audio
+  const failed = hasFailed(audio)
 
   return {
     // One that was to play as it failed is not paused
-    playing: !paused && !error,
-    failed: Boolean(error),
+    playing: !paused && !failed,
+    failed,
     time: seeks?.get(audio) ?? currentTime,
     // `NaN` until it is known, and `Infinity` of what has no end
     duration: Number.isFinite(duration) ? duration : undefined
@@ -104,10 +114,22 @@ export function getPositionValue(seconds = 0) {
  */
 export function watchAudio(audio: HTMLMediaElement, onChange: (state: AudioState) => void) {
   const controller = new AbortController()
+  let failure: ReturnType<typeof setTimeout> | undefined
   const update = (event?: Event) => {
-    if (event?.type === 'loadstart') {
+    const type = event?.type
+
+    if (type === 'loadstart') {
       // A place of the recording before this one
       seeks?.delete(audio)
+    } else if (type === 'loadedmetadata') {
+      clearTimeout(failure)
+    } else if (type === 'error') {
+      recovered ??= new WeakSet()
+      recovered.add(audio)
+      failure = setTimeout(() => {
+        recovered!.delete(audio)
+        update()
+      }, RECOVERY_TIME)
     }
 
     const state = readAudio(audio)
@@ -119,7 +141,16 @@ export function watchAudio(audio: HTMLMediaElement, onChange: (state: AudioState
     onChange(state)
   }
 
-  for (const type of ['play', 'pause', 'seeking', 'timeupdate', 'durationchange', 'loadstart', 'error']) {
+  for (const type of [
+    'play',
+    'pause',
+    'seeking',
+    'timeupdate',
+    'durationchange',
+    'loadstart',
+    'loadedmetadata',
+    'error'
+  ]) {
     audio.addEventListener(type, update, {
       signal: controller.signal
     })
@@ -129,6 +160,7 @@ export function watchAudio(audio: HTMLMediaElement, onChange: (state: AudioState
   update()
 
   return () => {
+    clearTimeout(failure)
     controller.abort()
     // Whoever keeps the state may stay, with no recording or with the next one
     onChange(UNKNOWN_AUDIO)
@@ -141,7 +173,7 @@ export function watchAudio(audio: HTMLMediaElement, onChange: (state: AudioState
  * @param audio - What plays it.
  */
 export async function pressAudioButton(audio: HTMLMediaElement) {
-  if (audio.error) {
+  if (hasFailed(audio)) {
     const { currentTime } = audio
 
     audio.load()

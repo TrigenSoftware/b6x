@@ -6,6 +6,7 @@ import {
   onTestFinished,
   vi
 } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import {
   append,
   drawPage,
@@ -158,6 +159,43 @@ describe('common', () => {
             expect(carousel.children[3]).toBe(page)
             expect(carousel.scrollLeft).toBe(900)
             expect(onTurn).not.toHaveBeenCalled()
+          })
+
+          it('should know its pages while it is drawn smaller, as in a dialog that grows as it opens', async () => {
+            const {
+              carousel,
+              onTurn,
+              turn
+            } = show()
+
+            carousel.style.scale = '0'
+            turn(2)
+            await drawPage()
+
+            expect(carousel.scrollLeft).toBe(600)
+
+            carousel.style.scale = ''
+            await scroll(carousel, 900)
+
+            expect(onTurn).toHaveBeenCalledExactlyOnceWith(3)
+          })
+
+          it('should know a page that is an `<svg>` too', async () => {
+            const {
+              carousel,
+              onTurn,
+              turn
+            } = show()
+
+            carousel.innerHTML = '<svg viewBox="0 0 10 10"></svg>'.repeat(4)
+            turn(2)
+            await drawPage()
+
+            expect(carousel.scrollLeft).toBe(600)
+
+            await scroll(carousel, 900)
+
+            expect(onTurn).toHaveBeenCalledExactlyOnceWith(3)
           })
 
           it('should tell of a page that a person turns it to, once', async () => {
@@ -436,6 +474,121 @@ describe('common', () => {
             expect(press(carousel, 'ArrowDown')).toBe(false)
             expect(press(document.body, 'ArrowRight')).toBe(false)
             expect(onTurn).not.toHaveBeenCalled()
+          })
+
+          describe('with a button in each page, and the neighbours seen at the edges', () => {
+            // The browser has that long to bring it into view
+            async function settle() {
+              await new Promise(resolve => setTimeout(resolve, 150))
+              await drawPage()
+            }
+
+            // Half of the button of the next page is seen
+            async function showPeeking() {
+              const result = show(4, 'data-peeking')
+              const { carousel } = result
+
+              append('<style>[data-peeking] { box-sizing: border-box; padding-inline: 32px }</style>')
+              carousel.insertAdjacentHTML('beforebegin', '<button id="before">Before</button>')
+
+              for (const page of carousel.children) {
+                page.innerHTML = '<button style="inline-size: 64px">Water</button>'
+              }
+
+              await drawPage()
+
+              return {
+                ...result,
+                getButton: (page: number) => carousel.children[page].firstElementChild as HTMLElement
+              }
+            }
+
+            it('should turn to the page that Tab goes to', async () => {
+              const {
+                carousel,
+                onTurn,
+                getButton
+              } = await showPeeking()
+
+              await userEvent.click(get('before'))
+              await userEvent.tab()
+              await settle()
+
+              expect(carousel).toHaveFocus()
+
+              await userEvent.tab()
+              await settle()
+
+              expect(getButton(0)).toHaveFocus()
+              expect(onTurn).not.toHaveBeenCalled()
+
+              await userEvent.tab()
+              await settle()
+
+              expect(getButton(1)).toHaveFocus()
+              expect(onTurn).toHaveBeenCalledExactlyOnceWith(1)
+            })
+
+            it('should not move under a mouse that presses one', async () => {
+              const {
+                onTurn,
+                getButton
+              } = await showPeeking()
+
+              await userEvent.click(getButton(0))
+              await userEvent.click(getButton(1), {
+                position: {
+                  x: 10,
+                  y: 5
+                }
+              })
+              await settle()
+
+              expect(getButton(1)).toHaveFocus()
+              expect(onTurn).not.toHaveBeenCalled()
+            })
+
+            it('should stay where it is as focus comes back with the window', async () => {
+              const {
+                onTurn,
+                turn,
+                getButton
+              } = await showPeeking()
+
+              await userEvent.tab()
+              getButton(2).focus({
+                preventScroll: true
+              })
+              await settle()
+              turn(0)
+              await settle()
+              onTurn.mockClear()
+              // As the browser tells of it then
+              getButton(2).dispatchEvent(new FocusEvent('focusin', {
+                bubbles: true
+              }))
+              await settle()
+
+              expect(getButton(2).matches(':focus-visible')).toBe(true)
+              expect(onTurn).not.toHaveBeenCalled()
+            })
+
+            it('should not hear of focus once stopped', async () => {
+              const {
+                onTurn,
+                stop,
+                getButton
+              } = await showPeeking()
+
+              await userEvent.click(get('before'))
+              await userEvent.tab()
+              getButton(1).focus()
+              stop()
+              await settle()
+
+              expect(getButton(1).matches(':focus-visible')).toBe(true)
+              expect(onTurn).not.toHaveBeenCalled()
+            })
           })
 
           it('should go from right to left where the words do', async () => {

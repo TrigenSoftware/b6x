@@ -222,7 +222,7 @@ export default [
     name: 'Carousel',
     path: 'dist/components/Carousel/index.js',
     import: '*',
-    limit: '1.2 kB',
+    limit: '1.35 kB',
     modifyRolldownConfig
   },
   {
@@ -236,7 +236,7 @@ export default [
     name: 'AudioPlayer',
     path: 'dist/components/AudioPlayer/index.js',
     import: '*',
-    limit: '1.8 kB',
+    limit: '1.9 kB',
     modifyRolldownConfig
   },
   {

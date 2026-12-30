@@ -39,6 +39,15 @@ function appendPlayer(src = createRecording(LENGTH)) {
   return audio
 }
 
+// The browser tells of an error, and leaves it on the element
+function breakPlayer(audio: HTMLMediaElement) {
+  Object.defineProperty(audio, 'error', {
+    configurable: true,
+    value: {}
+  })
+  audio.dispatchEvent(new Event('error'))
+}
+
 function getRange() {
   return get<HTMLInputElement>('note-position')
 }
@@ -49,6 +58,7 @@ describe('common', () => {
       describe('audioPlayer', () => {
         afterEach(() => {
           document.body.replaceChildren()
+          vi.useRealTimers()
         })
 
         describe('getAudioButtonId', () => {
@@ -127,6 +137,49 @@ describe('common', () => {
             }))
           })
 
+          it('should tell of no failure when the recording comes after an error, as in Safari 18', async () => {
+            const onChange = vi.fn()
+            const audio = appendPlayer()
+
+            watchAudio(audio, onChange)
+            await pressAudioButton(audio)
+            vi.useFakeTimers()
+            getRange().focus()
+            breakPlayer(audio)
+            audio.dispatchEvent(new Event('loadedmetadata'))
+            vi.advanceTimersByTime(1000)
+            audio.dispatchEvent(new Event('timeupdate'))
+
+            expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
+              playing: true
+            }))
+            expect(onChange).not.toHaveBeenCalledWith(expect.objectContaining({
+              failed: true
+            }))
+            expect(getRange()).toHaveFocus()
+
+            // Now it does not come
+            breakPlayer(audio)
+            vi.advanceTimersByTime(300)
+
+            expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
+              playing: false,
+              failed: true
+            }))
+          })
+
+          it('should tell of a failure at once when it has failed before', () => {
+            const onChange = vi.fn()
+            const audio = appendPlayer()
+
+            breakPlayer(audio)
+            watchAudio(audio, onChange)
+
+            expect(onChange).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+              failed: true
+            }))
+          })
+
           it('should give focus from the position to the button as it fails', async () => {
             const audio = appendPlayer()
 
@@ -162,9 +215,12 @@ describe('common', () => {
               time: 7.5
             }))
 
+            vi.useFakeTimers()
+            breakPlayer(audio)
             onChange.mockClear()
             stop()
             audio.dispatchEvent(new Event('timeupdate'))
+            vi.advanceTimersByTime(1000)
 
             expect(onChange).toHaveBeenCalledExactlyOnceWith({
               playing: false,
@@ -195,6 +251,19 @@ describe('common', () => {
             audio.pause()
 
             await expect(pressed).resolves.toBeUndefined()
+          })
+
+          it('should pause one that has come after an error, as in Safari 18', async () => {
+            const audio = appendPlayer()
+            const onLoad = vi.spyOn(audio, 'load')
+
+            watchAudio(audio, vi.fn())
+            await pressAudioButton(audio)
+            breakPlayer(audio)
+            await pressAudioButton(audio)
+
+            expect(audio.paused).toBe(true)
+            expect(onLoad).not.toHaveBeenCalled()
           })
 
           it('should load it again after a failure, to go on from the same place', async () => {
