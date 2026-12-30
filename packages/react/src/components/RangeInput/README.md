@@ -88,6 +88,48 @@ It brings the cursor of its state. The look is that of the browser until the app
 }
 ```
 
+That line is as high as its thumb. A thinner one is an image that the thumb has for its border, one half of it on each side:
+
+```css
+.volume {
+  appearance: none;
+  background: none;
+  block-size: 16px;
+  overflow: hidden;
+}
+
+/* `calc(50% - 2px)` of the thumb stands over a line of 4px, and as much under it */
+.volume::-webkit-slider-thumb {
+  appearance: none;
+  border-image: linear-gradient(90deg, #2e7d32 50%, #ddd 0) 0 1 / calc(50% - 2px) 100vi / 0 100vi;
+  border-radius: 50%;
+  background: #2e7d32;
+  block-size: 16px;
+  inline-size: 16px;
+}
+
+/* Firefox has both parts of a line itself */
+.volume::-moz-range-progress {
+  background: #2e7d32;
+  block-size: 4px;
+}
+
+.volume::-moz-range-track {
+  background: #ddd;
+  block-size: 4px;
+}
+
+.volume::-moz-range-thumb {
+  border: 0;
+  border-radius: 50%;
+  background: #2e7d32;
+  block-size: 16px;
+  inline-size: 16px;
+}
+```
+
+Where the text runs from right to left, the shadow goes to the other side, `100vi`, and so does the gradient, `270deg`.
+
 | Selector | What it finds |
 |----------|---------------|
 | `:disabled` | The range while it is `disabled`. |
