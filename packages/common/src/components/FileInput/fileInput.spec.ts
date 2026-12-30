@@ -7,6 +7,10 @@ import {
   vi
 } from 'vitest'
 import {
+  createDrag,
+  transferFiles
+} from '../../files.mock.ts'
+import {
   append,
   get
 } from '../../page.mock.ts'
@@ -39,27 +43,9 @@ function getFiles() {
   return [...getInput().files!]
 }
 
-function transfer(...files: File[]) {
-  const dataTransfer = new DataTransfer()
-
-  for (const file of files) {
-    dataTransfer.items.add(file)
-  }
-
-  return dataTransfer
-}
-
-function createDrag(type: string, dataTransfer = transfer(basil)) {
-  return new DragEvent(type, {
-    bubbles: true,
-    cancelable: true,
-    dataTransfer
-  })
-}
-
 // As the browser does once a person has chosen
 function choose(...files: File[]) {
-  getInput().files = transfer(...files).files
+  getInput().files = transferFiles(...files).files
   getInput().dispatchEvent(new Event('change', {
     bubbles: true
   }))
@@ -179,7 +165,7 @@ describe('common', () => {
             expect(getFiles()).toEqual([basil])
             expect(onChange).toHaveBeenCalledOnce()
             expect(onFormChange).not.toHaveBeenCalled()
-            expect(onRefuse).toHaveBeenCalledExactlyOnceWith([forest])
+            expect(onRefuse).toHaveBeenCalledExactlyOnceWith([forest], [])
           })
 
           it('should keep the one before when the chooser is opened by no press', () => {
@@ -195,10 +181,10 @@ describe('common', () => {
             choose(forest)
 
             expect(getFiles()).toEqual([])
-            expect(onRefuse).toHaveBeenCalledExactlyOnceWith([forest])
+            expect(onRefuse).toHaveBeenCalledExactlyOnceWith([forest], [])
           })
 
-          it('should take the others of several, and tell of them first', () => {
+          it('should take the others of several, and tell of them first and with the refused ones', () => {
             appendInput('multiple')
             onChange.mockImplementationOnce(() => {
               expect(getFiles()).toEqual([basil, mint])
@@ -208,7 +194,7 @@ describe('common', () => {
 
             expect(getFiles()).toEqual([basil, mint])
             expect(onChange).toHaveBeenCalledOnce()
-            expect(onRefuse).toHaveBeenCalledExactlyOnceWith([forest])
+            expect(onRefuse).toHaveBeenCalledExactlyOnceWith([forest], [basil, mint])
           })
 
           it('should not hold what is chosen to `accept`, as the chooser has', () => {
@@ -233,22 +219,24 @@ describe('common', () => {
 
         describe('dragFiles', () => {
           it('should take files from the browser, and mark the input while they are over it', () => {
-            const event = createDrag('dragover')
+            const event = createDrag('dragover', transferFiles(basil))
 
             appendInput()
             dragFiles(getInput(), event, false)
 
             expect(event.defaultPrevented).toBe(true)
+            expect(event.dataTransfer!.dropEffect).toBe('copy')
             expect(getInput()).toHaveAttribute('data-dragover')
 
-            getInput().dispatchEvent(createDrag('dragleave'))
+            getInput().dispatchEvent(createDrag('dragleave', transferFiles(basil)))
 
             expect(getInput()).not.toHaveAttribute('data-dragover')
           })
 
           it('should keep them from the browser where it takes none', () => {
-            const event = createDrag('dragover')
+            const event = createDrag('dragover', transferFiles(basil))
 
+            event.dataTransfer!.dropEffect = 'copy'
             appendInput()
             dragFiles(getInput(), event, true)
 
@@ -259,7 +247,7 @@ describe('common', () => {
 
           it('should take none while disabled, by its fieldset too', () => {
             append('<fieldset disabled><input id="photo" type="file"></fieldset>')
-            dragFiles(getInput(), createDrag('dragover'), false)
+            dragFiles(getInput(), createDrag('dragover', transferFiles(basil)), false)
 
             expect(getInput()).not.toHaveAttribute('data-dragover')
           })
@@ -279,7 +267,7 @@ describe('common', () => {
           })
 
           it('should do nothing when the event is prevented', () => {
-            const event = createDrag('dragover')
+            const event = createDrag('dragover', transferFiles(basil))
 
             appendInput()
             event.preventDefault()
@@ -291,7 +279,7 @@ describe('common', () => {
 
         describe('dropFiles', () => {
           function drop(...files: File[]) {
-            const event = createDrag('drop', transfer(...files))
+            const event = createDrag('drop', transferFiles(...files))
 
             dropFiles(getInput(), event)
 
@@ -308,7 +296,7 @@ describe('common', () => {
 
           it('should take the mark of files over the input off it', () => {
             appendInput()
-            dragFiles(getInput(), createDrag('dragover'), false)
+            dragFiles(getInput(), createDrag('dragover', transferFiles(basil)), false)
             drop(basil)
 
             expect(getInput()).not.toHaveAttribute('data-dragover')
@@ -328,7 +316,7 @@ describe('common', () => {
             drop(notes)
 
             expect(getFiles()).toEqual([basil])
-            expect(onRefuse).toHaveBeenCalledExactlyOnceWith([notes])
+            expect(onRefuse).toHaveBeenCalledExactlyOnceWith([notes], [])
           })
 
           it('should tell what is in `accept` by a type and by the end of a name', () => {
@@ -336,7 +324,7 @@ describe('common', () => {
             drop(basil, notes, mint)
 
             expect(getFiles()).toEqual([basil, mint])
-            expect(onRefuse).toHaveBeenCalledExactlyOnceWith([notes])
+            expect(onRefuse).toHaveBeenCalledExactlyOnceWith([notes], [basil, mint])
           })
 
           it('should take any file by `*/*`', () => {
@@ -356,7 +344,7 @@ describe('common', () => {
           })
 
           it('should do nothing when the drop is prevented', () => {
-            const event = createDrag('drop')
+            const event = createDrag('drop', transferFiles(basil))
 
             appendInput()
             event.preventDefault()

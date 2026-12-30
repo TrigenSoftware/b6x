@@ -80,18 +80,24 @@ There is no entry with everything in it, so an import names what it takes:
 | Entry | What it holds |
 |-------|---------------|
 | `@b6x/nanoviews/components/<Name>` | A [component](https://github.com/TrigenSoftware/b6x#components). Each has a README with examples and its props. |
-| `@b6x/nanoviews/hooks` | The [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews/src/hooks#readme): a guard of [second presses](#second-presses). |
+| `@b6x/nanoviews/hooks` | The [hooks](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews/src/hooks#readme): a recording of the microphone, the guards of [a whole application](#a-whole-application). |
 | `@b6x/nanoviews/custom-events/<name>` | A [custom event](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews/src/custom-events#readme), a prop of any element, such as `onLongPress`. |
-| `@b6x/nanoviews` | What the components are built of, such as `onBusy` and `focusWithoutKeyboard`, for the controls you write yourself, [`startFocus`](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews/src/components/Dialog#focus) for a `Dialog` whose contents have changed, and `guardSecondPress` for an application outside of its components. |
+| `@b6x/nanoviews` | What the components are built of, such as `onBusy` and `focusWithoutKeyboard`, for the controls you write yourself, [`startFocus`](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews/src/components/Dialog#focus) for a `Dialog` whose contents have changed, [`requestClose`](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews/src/components/Dialog#closing) for a press that closes one and is on no button, and `guardSecondPress` and `guardFileDrop` for an application outside of its components. |
 
-## Second presses
+## A whole application
 
-The second press of a double one may fall on what the first has brought under the pointer, such as the page under a dialog that closed. The hook [`useSecondPressGuard`](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews/src/hooks#usesecondpressguard) in the root component of an application refuses it. Outside of components `guardSecondPress` does the same, and returns what stops it:
+Two hooks are for the root component of an application, each called once:
+
+- [`useSecondPressGuard`](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews/src/hooks#usesecondpressguard) refuses the second press of a double one that falls on what the first has brought under the pointer, such as the page under a dialog that closed.
+- [`useFileDropGuard`](https://github.com/TrigenSoftware/b6x/tree/main/packages/nanoviews/src/hooks#usefiledropguard) refuses a file that is let go of beside its field, which the browser would open.
+
+Outside of components `guardSecondPress` and `guardFileDrop` do the same, and each returns what stops it:
 
 ```ts
-import { guardSecondPress } from '@b6x/nanoviews'
+import { guardFileDrop, guardSecondPress } from '@b6x/nanoviews'
 
 guardSecondPress()
+guardFileDrop()
 ```
 
 ## Styles

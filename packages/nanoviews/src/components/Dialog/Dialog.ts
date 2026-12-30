@@ -15,8 +15,8 @@ import {
   polymorphic$,
   if_
 } from 'nanoviews'
+import { requestClose } from '@b6x/common'
 import {
-  askDialog,
   cancelDialog,
   closeDialog,
   focusDialog,
@@ -134,7 +134,7 @@ export const Dialog = /* @__PURE__ */ component$(({
         // Not the end of a selection dragged out of the dialog, nor the second press of a double one
         // on what opened it. The browser's own `any` takes the latter, and Safari has none
         if ($get(closedBy) === 'any' && backdrop && isOnBackdrop(element, event) && event.detail < 2) {
-          askDialog(element)
+          requestClose(element)
         }
       },
       onSubmit(event) {
@@ -186,7 +186,7 @@ export const DialogCloseButton = /* @__PURE__ */ polymorphic$(({
       onClick?.(event)
 
       if (!event.defaultPrevented) {
-        askDialog(event.currentTarget)
+        requestClose(event.currentTarget)
       }
     }
   })(

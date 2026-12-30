@@ -11,8 +11,8 @@ import {
   useState
 } from 'react'
 import clsx from 'clsx'
+import { requestClose } from '@b6x/common'
 import {
-  askDialog,
   cancelDialog,
   closeDialog,
   focusDialog,
@@ -101,7 +101,7 @@ export function Dialog({
     // Not the end of a selection dragged out of the dialog, nor the second press of a double one on
     // what opened it. The browser's own `any` takes the latter, and Safari has none
     if (closedby === 'any' && backdropRef.current && isOnBackdrop(event.currentTarget, event) && event.detail < 2) {
-      askDialog(event.currentTarget)
+      requestClose(event.currentTarget)
     }
   }
 
@@ -207,7 +207,7 @@ export function DialogCloseButton({
         onClick?.(event)
 
         if (!event.defaultPrevented) {
-          askDialog(event.currentTarget)
+          requestClose(event.currentTarget)
         }
       }}
     >

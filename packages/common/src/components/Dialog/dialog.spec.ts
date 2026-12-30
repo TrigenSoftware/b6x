@@ -14,7 +14,6 @@ import {
 } from '../../page.mock.ts'
 import { touch } from '../../touch.mock.ts'
 import {
-  askDialog,
   cancelDialog,
   closeDialog,
   hideDialog,
@@ -707,28 +706,6 @@ describe('common', () => {
 
               expect(scrollY).toBe(1400)
             })
-          })
-        })
-
-        describe('askDialog', () => {
-          it('should ask the dialog that a button stands in, and not the one around it', () => {
-            const onCancel = vi.fn()
-            const onOuterCancel = vi.fn()
-
-            append(`
-              <dialog id="outer">
-                <dialog id="dialog">
-                  <button id="button"></button>
-                </dialog>
-              </dialog>
-            `)
-            get('dialog').addEventListener('cancel', onCancel)
-            get('outer').addEventListener('cancel', onOuterCancel)
-
-            askDialog(get('button'))
-
-            expect(onCancel).toHaveBeenCalledOnce()
-            expect(onOuterCancel).not.toHaveBeenCalled()
           })
         })
 

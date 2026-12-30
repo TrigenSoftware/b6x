@@ -78,7 +78,8 @@
     "test:size": "size-limit",
     "test:types": "tsc -b",
     "test": "run -p lint test:unit test:types",
-    "storybook": "storybook dev -p 6006 --no-open"
+    "storybook": "storybook dev -p 6006 --no-open",
+    "storybook:https": "storybook dev -p 6006 --no-open --https --ssl-cert .storybook/certs/cert.pem --ssl-key .storybook/certs/key.pem"
   },
   "peerDependencies": {
     "react": "^19.3.0"

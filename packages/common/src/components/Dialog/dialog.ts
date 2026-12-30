@@ -2,7 +2,10 @@ import type {
   CancelEvent,
   PressEvent
 } from '../../events.types.ts'
-import { refuseEvent } from '../../events.ts'
+import {
+  refuseEvent,
+  requestClose
+} from '../../events.ts'
 import {
   isKeyboardUp,
   isTouch,
@@ -151,16 +154,6 @@ export function hideDialog(dialog: HTMLDialogElement) {
 }
 
 /**
- * Ask a dialog to close, in the browser's own word for it, `cancel`.
- * @param target - The dialog, or a button in it, as it is pressed.
- */
-export function askDialog(target: Element) {
-  target.closest('dialog')!.dispatchEvent(new Event('cancel', {
-    cancelable: true
-  }))
-}
-
-/**
  * Answer a `cancel`, the browser's word that the dialog is asked to close: by Escape, by the back
  * gesture, by a press on its backdrop or by a pull. It leaves, unless its owner prevents that.
  * @param dialog - The dialog.
@@ -188,7 +181,7 @@ export function cancelDialog<E extends CancelEvent>(
 
     if ((document.activeElement!.closest('dialog') ?? dialog) === dialog) {
       // Not at once: as it closes, it gives focus back to the next one, which is still to hear of the same Escape
-      setTimeout(askDialog, 0, dialog)
+      setTimeout(requestClose, 0, dialog)
     }
 
     return
@@ -275,7 +268,7 @@ export function watchHandle(handle: HTMLElement) {
 
     return followPull(dialog, () => {
       way = 'pulled'
-      askDialog(dialog)
+      requestClose(dialog)
       way = ''
     })
   })

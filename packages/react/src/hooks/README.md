@@ -10,8 +10,11 @@ Hooks for the controls, for the components of your own and for the whole applica
 | [`useCheckboxGroupState`](#usecheckboxgroupstate) | Holds the ticked values of a group of `Checkbox`. |
 | [`useRadioState`](#useradiostate) | Holds the chosen value of a group of `Radio`. |
 | [`useId`](#useid) | Gives the id that the parts of a component are wired by. |
+| [`useHydrated`](#usehydrated) | Tells whether the browser has taken over what the server rendered. |
 | [`useFileUrl`](#usefileurl) | Gives the address of a chosen file, to show it before it is sent. |
+| [`useAudioRecorder`](#useaudiorecorder) | Records the microphone, such as for a voice note. |
 | [`useLongPress`](#uselongpress) | Hears a finger that is held on an element. |
+| [`useFileDropGuard`](#usefiledropguard) | Keeps the browser from opening a file that is let go of where nothing takes it. |
 | [`useSecondPressGuard`](#usesecondpressguard) | Keeps the second press of a double one from what the first has brought under the pointer. |
 
 ## The state of a control
@@ -243,6 +246,30 @@ export function HeightField({ id, hint }: HeightFieldProps) {
 }
 ```
 
+## useHydrated
+
+A server does not know what only the browser does, such as the time zone of the reader. What depends on that is drawn first as the server has drawn it, or React would throw it away and draw it anew. `useHydrated` is `false` on the server and in the render that hydrates, and `true` right after:
+
+```tsx
+import { useHydrated } from '@b6x/react/hooks'
+
+interface WateredAtProps {
+  dateTime: string
+}
+
+export function WateredAt({ dateTime }: WateredAtProps) {
+  const hydrated = useHydrated()
+
+  return (
+    <time dateTime={dateTime}>
+      {new Date(dateTime).toLocaleString('en', { timeZone: hydrated ? undefined : 'UTC' })}
+    </time>
+  )
+}
+```
+
+What the browser renders itself later, such as the next page, is `true` from its first render. A [`Form`](../components/Form/README.md) asks for it by itself: it is `inert` until then.
+
 ## useFileUrl
 
 A file that a person has chosen, or a note just recorded, is not on a server yet, so it has no address for a picture or a player. `useFileUrl` gives it one, to show it before it is sent:
@@ -289,6 +316,120 @@ export function PlantPhoto({ saved }: PlantPhotoProps) {
 - The browser holds the file for as long as the component shows it. The address is good for this page alone: a form sends the file itself.
 - Of several files, each is shown by a component of its own, with a hook of its own.
 
+## useAudioRecorder
+
+Records the microphone, such as for a voice note. It has no button of its own: `toggle` goes to one of the application's, starts a recording and ends it. What has been recorded comes to `onRecord`:
+
+```tsx
+import { Button } from '@b6x/react/components/Button'
+import { Status } from '@b6x/react/components/Status'
+import { VisuallyHidden } from '@b6x/react/components/VisuallyHidden'
+import { useAudioRecorder } from '@b6x/react/hooks'
+
+const MAX_DURATION = 300
+
+function formatTime(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+}
+
+export interface VoiceRecorderProps {
+  onRecord(recording: Blob): void
+}
+
+export function VoiceRecorder({ onRecord }: VoiceRecorderProps) {
+  const { recording, waiting, time, error, toggle } = useAudioRecorder({
+    maxDuration: MAX_DURATION,
+    onRecord
+  })
+
+  return (
+    <>
+      <Button
+        busy={waiting}
+        onClick={toggle}
+      >
+        {recording ? 'Stop' : 'Record'}
+      </Button>
+      {recording && <span>{`${formatTime(time)} of ${formatTime(MAX_DURATION)}`}</span>}
+      <VisuallyHidden as={Status}>
+        {recording && 'Recording'}
+      </VisuallyHidden>
+      {error && <p role='alert'>The note could not be recorded</p>}
+    </>
+  )
+}
+```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `maxDuration` | `number` | `Infinity` | How long a recording may get, in seconds. It ends there by itself, and is a recording as any other. |
+| `createMediaRecorder` | `(openMicrophone: () => Promise<MediaStream>) => MediaRecorderLike \| Promise<MediaRecorderLike>` | a `MediaRecorder` with the settings of the browser | What records the microphone: see [The file of a recording](#the-file-of-a-recording). |
+| `onRecord` | `(recording: Blob) => void` | required | A recording is made. |
+
+It returns:
+
+| Name | Type | Description |
+|------|------|-------------|
+| `recording` | `boolean` | It records, or makes the file of what it has recorded. |
+| `waiting` | `boolean` | It waits: for what records, for the microphone, which the browser may ask a person about, or for the file. The button is `busy` then. |
+| `time` | `number` | How long it has been recording, in whole seconds. After that, how long the last recording is, until another one starts. |
+| `error` | `Error \| undefined` | Why it could not record, until the next press: see [A failure](#a-failure). |
+| `toggle` | `() => void` | Starts a recording, or ends the one that goes on. For half a second after the start it does nothing: such a press is the second one of a double press. |
+| `stop` | `() => Promise<Blob \| undefined>` | Ends the recording that goes on, and gives it, once `onRecord` has it too. Where there is none, it gives nothing. |
+| `cancel` | `() => void` | Drops the recording that goes on. |
+
+- The button is one in every state, and what is on it changes: it keeps focus from one press to the next. A screen reader may say nothing of its new words, so a `Status` says that it records. The time stands in none: it would be read out every second, and the microphone would hear it.
+- The microphone is on only while it records. As the component leaves the page, the recording that goes on is dropped. One that has been stopped comes to `onRecord` all the same.
+- The component renders again once a second while it records.
+- A recording has no address yet: [`useFileUrl`](#usefileurl) gives it one, for an [`AudioPlayer`](../components/AudioPlayer/README.md) to play it before it is sent. Where the player takes the place of the button, the application moves focus from the button first, such as to the group round both.
+- While its form is `saving`, the button starts no recording, and can still end one: `busy={waiting || (saving && !recording)}`. A form that is sent while it records takes the recording along: `const note = await stop()`.
+- Out of view and still in the page, as in a step of a form, it records on: `stop()` ends that.
+- It is for a page over https or on localhost: no other gets a microphone. One in an `<iframe>` needs `allow="microphone"` there.
+
+### The file of a recording
+
+The browser makes the file as it likes best, and the `type` of the recording names that: WebM in Chrome, MP4 in Safari, Ogg in Firefox. `createMediaRecorder` makes the `MediaRecorder` with settings of the application, such as fewer bits a second, which are enough for a voice. It opens the microphone by the function that it gets:
+
+```ts
+export async function createVoiceRecorder(openMicrophone: () => Promise<MediaStream>) {
+  return new MediaRecorder(await openMicrophone(), {
+    audioBitsPerSecond: 32_000
+  })
+}
+```
+
+With `mimeType: 'audio/webm;codecs=opus'` among them it is one format in every browser, in Safari since 18.4. But Firefox leaves the length out of such a file, and does not know its `duration` as it plays.
+
+An encoder of the application's own goes there too: an `EventTarget` with `start()` and `stop()` that does as a `MediaRecorder`. Once stopped, or as the microphone goes, it fires `dataavailable` with the whole file in `data`, and where it fails, `error` with an `error`. Its code may come with the first press. Only `openMicrophone()` asks a person for the microphone and turns it on, so that comes last:
+
+```ts
+export async function createVoiceRecorder(openMicrophone: () => Promise<MediaStream>) {
+  const { canEncode, createEncoder } = await import('./encoder')
+
+  if (!canEncode()) {
+    throw new DOMException('There is no encoder', 'NotSupportedError')
+  }
+
+  return createEncoder(await openMicrophone())
+}
+```
+
+### A failure
+
+`error` is what the browser has thrown, or `createMediaRecorder`, and its `name` tells what to say:
+
+| Name | What has happened |
+|------|-------------------|
+| `NotAllowedError` | The person, or the settings of the browser or of the device, do not let the page use the microphone. |
+| `NotFoundError` | There is no microphone. |
+| `NotReadableError` | There is one, and it gives nothing, such as while another application has it. |
+| `NotSupportedError` | The browser cannot record as it is asked to, such as in a format that it does not know. |
+| any other | The page is not secure, or the recording has failed midway and is lost. |
+
+A microphone that goes midway, such as one that is unplugged, ends the recording as `stop` does. In Safari nothing is left of it then, and that is a failure too.
+
+The next press tries again. In a field of a form it is a [`FormRefusal`](../components/Form/README.md#refusal), with the `error` in `of`.
+
 ## useLongPress
 
 Where a finger is held, a phone opens a preview or a menu of its own, or selects a word. `useLongPress` gives that finger to the application, such as to select a card:
@@ -332,6 +473,28 @@ export function PlantCard({ href, name }: PlantCardProps) {
 - A field in the card keeps the finger held on it, and so does a menu that is open over the card.
 - A finger selects no words of the card, and a mouse still does.
 - Neither a mouse nor a keyboard has a long press, and nobody is told that there is one: give another way to do the same, such as the checkbox here or an item of a menu.
+
+## useFileDropGuard
+
+A file that is let go of beside its field, or over one that is disabled, is opened by the browser: in a new tab, or in place of the page with all that was typed there. `useFileDropGuard` refuses it in the whole application, so its root component calls it, once:
+
+```tsx
+import { useFileDropGuard } from '@b6x/react/hooks'
+
+export function App() {
+  useFileDropGuard()
+
+  return (
+    <main>
+      <h1>Garden</h1>
+    </main>
+  )
+}
+```
+
+- It takes nothing and returns nothing.
+- What takes files still does: a field, a [`FileDropZone`](../components/FileDropZone/README.md), an editor, and whatever prevents the default of its `dragover`, as all that takes a drop does. Elsewhere the cursor says that they are not taken.
+- A text or a link is left alone, and so is a picture of a page that goes into a text.
 
 ## useSecondPressGuard
 

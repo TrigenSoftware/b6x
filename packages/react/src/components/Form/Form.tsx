@@ -21,9 +21,11 @@ import {
   watchResult
 } from '@b6x/common/components/Form'
 import styles from '@b6x/common/components/Form/Form.module.css'
-import { useId } from '../../hooks/index.ts'
+import {
+  useHydrated,
+  useId
+} from '../../hooks/index.ts'
 import { onBusy } from '../../shared/busy.ts'
-import { useHydrated } from '../../shared/hooks.ts'
 
 interface FormFieldState {
   /**

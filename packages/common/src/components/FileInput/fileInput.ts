@@ -1,5 +1,8 @@
 import type { RefusableEvent } from '../../events.types.ts'
-import { refuseEvent } from '../../events.ts'
+import {
+  isFileDrag,
+  refuseEvent
+} from '../../events.ts'
 
 /**
  * What a drag of files over an input needs of its event: a DOM event and a React one both have it.
@@ -86,7 +89,8 @@ export function startChoice(input: HTMLInputElement, event: Pick<Event, 'default
  * @param busy - Whether it takes nothing now.
  * @param maxSize - The most a file may weigh, in bytes.
  * @param onChange - The consumer's own handler of the `change`.
- * @param onRefuse - Told of the files that are not taken, after the ones that are.
+ * @param onRefuse - Told of the files that are not taken, and of those that are, which the page has heard of by
+ * then.
  */
 export function chooseFiles<E extends RefusableEvent>(
   input: HTMLInputElement,
@@ -94,7 +98,7 @@ export function chooseFiles<E extends RefusableEvent>(
   busy: boolean | undefined,
   maxSize: number | undefined,
   onChange: ((event: E) => void) | undefined,
-  onRefuse: ((files: File[]) => void) | undefined
+  onRefuse: ((refused: File[], taken: File[]) => void) | undefined
 ) {
   const files = [...input.files!]
   const limit = maxSize ?? Infinity
@@ -117,7 +121,7 @@ export function chooseFiles<E extends RefusableEvent>(
   }
 
   if (!busy && refused.length) {
-    onRefuse?.(refused)
+    onRefuse?.(refused, taken)
   }
 }
 
@@ -126,17 +130,21 @@ export function chooseFiles<E extends RefusableEvent>(
  * @param input - The input.
  * @param event - The `dragover`.
  * @param busy - Whether it takes nothing now.
+ * @param area - What they are over, where that takes them for the input.
  */
-export function dragFiles(input: HTMLInputElement, event: FilesDragEvent, busy: boolean | undefined) {
-  const dataTransfer = event.dataTransfer!
-
-  if (!event.defaultPrevented && dataTransfer.types.includes('Files')) {
+export function dragFiles(
+  input: HTMLInputElement,
+  event: FilesDragEvent,
+  busy: boolean | undefined,
+  area: Element = input
+) {
+  if (!event.defaultPrevented && isFileDrag(event)) {
     const isOpen = !busy && !input.matches(':disabled')
 
-    // Where it takes none too: the browser would open the file in place of the page
+    // Where it takes none too: the browser would open the file
     event.preventDefault()
-    dataTransfer.dropEffect = isOpen ? 'copy' : 'none'
-    input.toggleAttribute('data-dragover', isOpen)
+    event.dataTransfer!.dropEffect = isOpen ? 'copy' : 'none'
+    area.toggleAttribute('data-dragover', isOpen)
     input.addEventListener('dragleave', onDragLeave)
   }
 }

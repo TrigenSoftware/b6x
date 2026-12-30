@@ -9,13 +9,19 @@ import {
 import { userEvent } from 'vitest/browser'
 import { COMPOSING } from './events.mock.ts'
 import {
+  createDrag,
+  transferFiles
+} from './files.mock.ts'
+import {
+  guardFileDrop,
   guardSecondPress,
   isComposing,
   isPickerKey,
   isShortcut,
   keepFocus,
   keepFocusAround,
-  refuseEvent
+  refuseEvent,
+  requestClose
 } from './events.ts'
 import {
   append,
@@ -202,6 +208,137 @@ describe('common', () => {
 
       it('should leave a press on what is in it alone', () => {
         expect(press(field).defaultPrevented).toBe(false)
+      })
+    })
+
+    describe('requestClose', () => {
+      afterEach(() => {
+        document.body.replaceChildren()
+      })
+
+      it('should ask the dialog that an element stands in, and not the one around it', () => {
+        const onCancel = vi.fn()
+        const onOuterCancel = vi.fn()
+
+        append(`
+          <dialog id="outer">
+            <dialog id="dialog">
+              <p id="words">Basil</p>
+            </dialog>
+          </dialog>
+        `)
+        get('dialog').addEventListener('cancel', onCancel)
+        get('outer').addEventListener('cancel', onOuterCancel)
+
+        requestClose(get('words'))
+
+        expect(onCancel).toHaveBeenCalledOnce()
+        expect(onCancel.mock.lastCall?.[0]).toHaveProperty('cancelable', true)
+        expect(onOuterCancel).not.toHaveBeenCalled()
+      })
+
+      it('should ask nothing where there is no dialog', () => {
+        append('<p id="words">Basil</p>')
+
+        expect(() => requestClose(get('words'))).not.toThrow()
+      })
+    })
+
+    describe('guardFileDrop', () => {
+      let stop: () => void
+
+      function drag(type: string, target: Element, dataTransfer = transferFiles(new File([''], 'basil.png'))) {
+        const event = createDrag(type, dataTransfer)
+
+        dataTransfer.dropEffect = 'copy'
+        target.dispatchEvent(event)
+
+        return event
+      }
+
+      // The browser gives both of a picture that is dragged from a page
+      function transferPicture() {
+        const dataTransfer = transferFiles(new File([''], 'basil.png'))
+
+        dataTransfer.setData('text/html', '<img src="basil.png">')
+
+        return dataTransfer
+      }
+
+      beforeEach(() => {
+        append(`
+          <p id="words">Basil</p>
+          <input id="field" type="file">
+          <input id="disabled" type="file" disabled>
+          <textarea id="note"></textarea>
+          <div contenteditable><p id="editor">Likes light</p></div>
+        `)
+        stop = guardFileDrop()
+      })
+
+      afterEach(() => {
+        stop()
+        document.body.replaceChildren()
+      })
+
+      it.each(['words', 'disabled'])('should refuse files over what takes none: %s', (id) => {
+        const event = drag('dragover', get(id))
+
+        expect(event.defaultPrevented).toBe(true)
+        expect(event.dataTransfer!.dropEffect).toBe('none')
+      })
+
+      it('should leave them to what takes them', () => {
+        get('words').addEventListener('dragover', event => event.preventDefault())
+
+        expect(drag('dragover', get('words')).dataTransfer!.dropEffect).toBe('copy')
+      })
+
+      it.each(['dragover', 'drop'])('should leave them to a file input of the browser at a %s', (type) => {
+        const root = get('words').attachShadow({
+          mode: 'open'
+        })
+
+        root.append(get('field').cloneNode())
+
+        expect(drag(type, get('field')).defaultPrevented).toBe(false)
+        expect(drag(type, root.firstElementChild!).defaultPrevented).toBe(false)
+      })
+
+      it.each(['note', 'editor'])('should let a text hear of their drop, and refuse the one it does not take: %s', (id) => {
+        expect(drag('dragover', get(id)).dataTransfer!.dropEffect).toBe('copy')
+        expect(drag('drop', get(id)).defaultPrevented).toBe(true)
+      })
+
+      it.each(['dragover', 'drop'])('should leave a picture of a page to a text at a %s, and to nothing else', (type) => {
+        expect(drag(type, get('editor'), transferPicture()).defaultPrevented).toBe(false)
+        expect(drag(type, get('words'), transferPicture()).defaultPrevented).toBe(true)
+      })
+
+      it('should leave alone what is no file', () => {
+        const dataTransfer = new DataTransfer()
+
+        dataTransfer.setData('text/plain', 'Basil')
+
+        expect(drag('dragover', get('words'), dataTransfer).defaultPrevented).toBe(false)
+      })
+
+      it('should leave alone a drag of a script that holds nothing', () => {
+        const event = new DragEvent('dragover', {
+          bubbles: true,
+          cancelable: true
+        })
+
+        get('words').dispatchEvent(event)
+
+        expect(event.defaultPrevented).toBe(false)
+      })
+
+      it('should stop', () => {
+        stop()
+
+        expect(drag('dragover', get('words')).defaultPrevented).toBe(false)
+        expect(drag('drop', get('note')).defaultPrevented).toBe(false)
       })
     })
 

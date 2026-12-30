@@ -13,6 +13,7 @@ The components that b6x has, and those that may come, the most needed first. One
 - [x] `DatePicker`
 - [x] `FileInput`
 - [x] `FilePicker`
+- [x] `FileDropZone`
 - [x] `InputGroup`
 - [x] `PasswordGroup`
 - [x] `Checkbox`
@@ -39,7 +40,7 @@ The components that b6x has, and those that may come, the most needed first. One
 
 ## Hooks
 
-They are for React, and only the last one is for Nanoviews too. There a signal holds a state, and a behavior of an element is a custom event: `onLongPress` for `useLongPress`.
+They are for React, and only the last three are for Nanoviews too. There a signal holds a state, and a behavior of an element is a custom event: `onLongPress` for `useLongPress`.
 
 - [x] `useId`
 - [x] `useTextState`
@@ -49,7 +50,10 @@ They are for React, and only the last one is for Nanoviews too. There a signal h
 - [x] `useLongPress`
 - [x] `useCheckboxGroupState`
 - [x] `useFileUrl`
+- [x] `useHydrated`
+- [x] `useAudioRecorder`
 - [x] `useSecondPressGuard`
+- [x] `useFileDropGuard`
 
 What `useCheckboxGroupState` and `useFileUrl` do for React, signals of [nano_kit](https://github.com/TrigenSoftware/nano_kit) do for Nanoviews:
 
@@ -61,5 +65,7 @@ What `useCheckboxGroupState` and `useFileUrl` do for React, signals of [nano_kit
 They come from the root of both packages. One for a whole application is called once, as it starts.
 
 - [x] `guardSecondPress`, for a whole application
+- [x] `guardFileDrop`, for a whole application
 - [x] `startFocus`, for a `Dialog` whose contents have changed
+- [x] `requestClose`, for a press that closes a `Dialog` and is on no button
 - [ ] What catches focus as its element goes, and gives it to the section round that, or else to `main` or the dialog, for a whole application. To be heard with a screen reader first

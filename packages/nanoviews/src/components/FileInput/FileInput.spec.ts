@@ -15,6 +15,10 @@ import {
 } from '@nanoviews/testing-library'
 import { signal } from 'nanoviews/store'
 import {
+  createDrag,
+  transferFiles
+} from '../../shared/files.mock.ts'
+import {
   type FileInputProps,
   FileInput
 } from './FileInput.ts'
@@ -47,14 +51,7 @@ function getFiles() {
 }
 
 function drag(type: string, file: File) {
-  const dataTransfer = new DataTransfer()
-
-  dataTransfer.items.add(file)
-  fireEvent(getPhoto(), new DragEvent(type, {
-    bubbles: true,
-    cancelable: true,
-    dataTransfer
-  }))
+  fireEvent(getPhoto(), createDrag(type, transferFiles(file)))
 }
 
 describe('nanoviews', () => {
@@ -121,7 +118,7 @@ describe('nanoviews', () => {
 
       it('should refuse a file over `maxSize`, and keep the one before', async () => {
         const onChange = vi.fn()
-        const onRefuse = vi.fn<(files: File[]) => void>()
+        const onRefuse = vi.fn<(refused: File[]) => void>()
 
         render(Photo({
           onChange,
@@ -154,7 +151,7 @@ describe('nanoviews', () => {
 
         expect(getFiles()).toEqual([basil])
         expect(onChange).toHaveBeenCalledOnce()
-        expect(onRefuse).toHaveBeenCalledExactlyOnceWith([notes])
+        expect(onRefuse).toHaveBeenCalledExactlyOnceWith([notes], [])
       })
 
       it('should say that files are over it', () => {

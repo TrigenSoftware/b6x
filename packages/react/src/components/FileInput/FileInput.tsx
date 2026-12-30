@@ -20,9 +20,10 @@ export interface FileInputProps extends Omit<ComponentPropsWithRef<'input'>, 'ty
   maxSize?: number
   /**
    * Told of the files that are not taken: those over `maxSize`, and those dropped that are not in
-   * `accept`. With `multiple` the others are taken, and `onChange` hears of them first.
+   * `accept`. With `multiple` the others are taken, and `onChange` hears of them first. They come here
+   * after the refused ones.
    */
-  onRefuse?(files: File[]): void
+  onRefuse?(refused: File[], taken: File[]): void
 }
 
 /**

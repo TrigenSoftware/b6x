@@ -99,7 +99,7 @@ export function PhotoButton({ onChoose }: PhotoButtonProps) {
 |------|------|---------|-------------|
 | `maxSize` | `number` | | The most a file may weigh, in bytes. |
 | `busy` | `boolean` | `false` | An answer is on its way: the field keeps focus and its place in the Tab order, and refuses a press and a drop. A `disabled` one is never busy. |
-| `onRefuse` | `(files: File[]) => void` | | Told of the files that are not taken: those over `maxSize`, and those dropped that are not in `accept`. |
+| `onRefuse` | `(refused: File[], taken: File[]) => void` | | Told of the files that are not taken: those over `maxSize`, and those dropped that are not in `accept`. The others of the same choice, which are taken, come after them. |
 
 All other props are those of the native `<input>` and go to it, `className` and `ref` too, with `accept`, `multiple` and `onChange` among them. It takes no `value`, `defaultValue`, `readOnly` and `onInput`, which mean nothing on files, and `aria-disabled` is rendered from `busy`.
 
@@ -108,8 +108,9 @@ All other props are those of the native `<input>` and go to it, `className` and 
 - `onChange` hears only of files that are taken. Where none is, the field goes back to what it held, and `onChange` hears of nothing.
 - With `multiple` the files that fit are taken, and the others go to `onRefuse` after that. Without it the first one that fits is taken.
 - `accept` holds what is dropped too: by itself it narrows only the window of the system.
+- A file that is let go of beside the field is opened by the browser, unless the application calls [`useFileDropGuard`](../../hooks/README.md#usefiledropguard).
 - A file chosen again is a change too, as the application may have let go of it since. A window closed without a choice leaves everything as it was.
-- Why a file is refused is for the application to say, in its own words. In a [`FormRefusal`](../Form/README.md#refusal) they are announced each time, the same ones too.
+- Why a file is refused is for the application to say, in its own words. One over `maxSize` is told by its `size`, and any other is not in `accept`. In a [`FormRefusal`](../Form/README.md#refusal) they are announced each time, the same ones too.
 
 ## Styles
 
@@ -118,9 +119,9 @@ It brings the cursor of its state, its button included. The look is that of the 
 | Selector | What it finds |
 |----------|---------------|
 | `::file-selector-button` | The button in it. |
-| `[data-dragover]` | The field while files that it takes are over it. |
+| `[data-dragover]` | The field while files are over it, unless it is `busy` or `disabled`. |
 | `:disabled` | The field while it is `disabled`. |
 | `[aria-disabled=true]` | The field while it is `busy`. |
 | `[aria-invalid=true]` | The field while its files are wrong, as its [`FormField`](../Form/README.md) says. |
 
-The words in the field are those of the browser and cannot be changed. In words and a look of the application's own it is a [`FilePicker`](../FilePicker/README.md).
+The words in the field are those of the browser and cannot be changed. In words and a look of the application's own it is a [`FilePicker`](../FilePicker/README.md). A place round it that takes a drop for it, such as a frame with a photo and its buttons, is a [`FileDropZone`](../FileDropZone/README.md).

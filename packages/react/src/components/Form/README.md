@@ -265,7 +265,7 @@ All other props are those of the component in `as` and go to it.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `of` | `object` | required | What has been refused: the files that `onRefuse` of a [`FileInput`](../FileInput/README.md) gives, or the `Error` of a recording that did not start. A new object is a new refusal. |
+| `of` | `object` | required | What has been refused: the files that `onRefuse` of a [`FileInput`](../FileInput/README.md) gives, or the `error` of [`useAudioRecorder`](../../hooks/README.md#useaudiorecorder). A new object is a new refusal. |
 
 All other props go to the `<div>` round its words, but for `role` and `inert`, which are its own.
 

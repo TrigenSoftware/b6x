@@ -125,6 +125,7 @@ It is no component of its own: a [`Dialog`](../Dialog/README.md) with a `Carouse
 ```ts
 import { type Accessor, signal } from 'nanoviews/store'
 import { component$, h2, img } from 'nanoviews'
+import { requestClose } from '@b6x/nanoviews'
 import { Button } from '@b6x/nanoviews/components/Button'
 import { Carousel } from '@b6x/nanoviews/components/Carousel'
 import { Dialog, DialogCloseButton, DialogHandle } from '@b6x/nanoviews/components/Dialog'
@@ -195,7 +196,7 @@ export const PhotoViewer = component$(({ photos, $open, onClose }: PhotoViewerPr
             // On the dark around a photo, and not the second press of a double one
             onClick(event) {
               if (event.target === event.currentTarget && event.detail < 2) {
-                onClose()
+                requestClose(event.currentTarget)
               }
             }
           })(
@@ -262,6 +263,6 @@ export const PhotoViewer = component$(({ photos, $open, onClose }: PhotoViewerPr
 }
 ```
 
-A press on the dark around a photo lands on the `ZoomArea` itself, and the application decides what it does. Here it closes the viewer.
+A press on the dark around a photo lands on the `ZoomArea` itself, and the application decides what it does. Here it asks the viewer to close, as Escape does.
 
 The [`PhotoViewer` story](Carousel.stories.ts) shows it at work.

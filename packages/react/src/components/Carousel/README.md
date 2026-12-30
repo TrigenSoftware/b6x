@@ -120,6 +120,7 @@ It is no component of its own: a [`Dialog`](../Dialog/README.md) with a `Carouse
 
 ```tsx
 import { type MouseEvent, useState } from 'react'
+import { requestClose } from '@b6x/react'
 import { Button } from '@b6x/react/components/Button'
 import { Carousel } from '@b6x/react/components/Carousel'
 import { Dialog, DialogCloseButton, DialogHandle } from '@b6x/react/components/Dialog'
@@ -138,14 +139,15 @@ interface PhotoViewerProps {
   onClose(): void
 }
 
+// On the dark around a photo, and not the second press of a double one
+function onPhotoClick(event: MouseEvent) {
+  if (event.target === event.currentTarget && event.detail < 2) {
+    requestClose(event.currentTarget)
+  }
+}
+
 export function PhotoViewer({ photos, open, onClose }: PhotoViewerProps) {
   const [index, setIndex] = useState(0)
-  // On the dark around a photo, and not the second press of a double one
-  const onPhotoClick = (event: MouseEvent) => {
-    if (event.target === event.currentTarget && event.detail < 2) {
-      onClose()
-    }
-  }
 
   return (
     <Dialog
@@ -245,6 +247,6 @@ export function PhotoViewer({ photos, open, onClose }: PhotoViewerProps) {
 }
 ```
 
-A press on the dark around a photo lands on the `ZoomArea` itself, and the application decides what it does. Here it closes the viewer.
+A press on the dark around a photo lands on the `ZoomArea` itself, and the application decides what it does. Here it asks the viewer to close, as Escape does.
 
 The [`PhotoViewer` story](Carousel.stories.tsx) shows it at work.

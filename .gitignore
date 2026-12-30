@@ -30,6 +30,9 @@ package
 build
 storybook-static
 
+# Certificates of a local server
+.storybook/certs
+
 # Env files
 .env
 .env.local

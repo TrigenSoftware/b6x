@@ -1,4 +1,8 @@
-import { useSyncExternalStore } from 'react'
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef
+} from 'react'
 
 /**
  * Subscribe to what tells of no change: `useSyncExternalStore` reads it again after each render.
@@ -10,9 +14,17 @@ export function subscribeToNothing() {
 }
 
 /**
- * Whether the browser has taken over what the server rendered. What it renders itself is its own at once.
- * @returns Whether it has: not on the server, nor in the render that hydrates.
+ * One function for every render, which calls that of the latest. It is for what a press leads to, as an Effect
+ * Event is for effects alone.
+ * @param callback - That of this render.
+ * @returns The one that stays the same.
  */
-export function useHydrated() {
-  return useSyncExternalStore(subscribeToNothing, () => true, () => false)
+export function useLatestCallback<Args extends unknown[], Result>(callback: (...args: Args) => Result) {
+  const callbackRef = useRef(callback)
+
+  useLayoutEffect(() => {
+    callbackRef.current = callback
+  })
+
+  return useCallback((...args: Args) => callbackRef.current(...args), [])
 }

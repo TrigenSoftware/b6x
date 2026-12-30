@@ -62,7 +62,7 @@ export function PhotoField() {
 | `children` | `ReactNode` | required | What the application says of the files, such as "Choose a photo, or drop it here". |
 | `maxSize` | `number` | | The most a file may weigh, in bytes. |
 | `busy` | `boolean` | `false` | An answer is on its way: it keeps focus and its place in the Tab order, and refuses a press and a drop. A `disabled` one is never busy. |
-| `onRefuse` | `(files: File[]) => void` | | Told of the files that are not taken: those over `maxSize`, and those dropped that are not in `accept`. |
+| `onRefuse` | `(refused: File[], taken: File[]) => void` | | Told of the files that are not taken: those over `maxSize`, and those dropped that are not in `accept`. The others of the same choice, which are taken, come after them. |
 
 `className`, `style` and `hidden` go to the whole. All other props are those of a [`FileInput`](../FileInput/README.md) and go to the field, `ref` too, and what it takes and refuses is as there.
 
@@ -74,7 +74,7 @@ The children stand in a row, each an item of it. Words with an element among the
 
 | Selector | What it finds |
 |----------|---------------|
-| `:has([data-dragover])` | The whole while files that it takes are over it. |
+| `:has([data-dragover])` | The whole while files are over it, unless it is `busy` or `disabled`. |
 | `:has(:disabled)` | The whole while the field is `disabled`. |
 | `:has([aria-disabled=true])` | The whole while it is `busy`. |
 
@@ -82,5 +82,5 @@ The children stand in a row, each an item of it. Words with an element among the
 
 - To let go of a file, the application drops its own: `setPhoto(undefined)`. Where the form sends the field as it is, empty the field too: `inputRef.current.value = ''`.
 - To show a photo before it is sent, give it an address by the [hook](../../hooks/README.md#usefileurl) `useFileUrl`.
-- Nothing in it is pressed but the field, so a button, such as Remove, stands beside it.
+- Nothing in it is pressed but the field, so a button, such as Remove, stands beside it. A [`FileDropZone`](../FileDropZone/README.md) round them takes a drop for it anywhere.
 - The words are a part of the name of the field. In a [`FormField`](../Form/README.md) they follow its label.

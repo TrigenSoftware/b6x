@@ -5,14 +5,14 @@ export default [
     name: 'Root',
     path: 'dist/index.js',
     import: '*',
-    limit: '900 B',
+    limit: '1.1 kB',
     modifyRolldownConfig
   },
   {
     name: 'Hooks',
     path: 'dist/hooks/index.js',
     import: '*',
-    limit: '450 B',
+    limit: '1.2 kB',
     modifyRolldownConfig
   },
   {
@@ -76,6 +76,13 @@ export default [
     path: 'dist/components/FilePicker/index.js',
     import: '*',
     limit: '1 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'FileDropZone',
+    path: 'dist/components/FileDropZone/index.js',
+    import: '*',
+    limit: '600 B',
     modifyRolldownConfig
   },
   {

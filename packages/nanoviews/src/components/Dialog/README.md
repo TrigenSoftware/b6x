@@ -130,11 +130,11 @@ It has no props of its own. It takes those of a `<div>`, `class` and `ref` too.
 
 `onCancel` comes first, as it is asked to close, and may prevent it, however many times in a row. The native dialog alone closes in Chrome and Firefox after several Escapes, whatever its owner says. A dialog that is not prevented leaves by itself, and `onClose` comes at the end, where its owner sets `open` to `false`.
 
-A `DialogCloseButton`, such as Close or Cancel, asks the same as Escape: `onCancel` hears of its press, and while `closedBy` is `none` nothing comes of it.
+A `DialogCloseButton`, such as Close or Cancel, asks the same as Escape: `onCancel` hears of its press, and while `closedBy` is `none` nothing comes of it. What is no button asks so by `requestClose(element)` of `@b6x/nanoviews`, with the dialog or anything in it: a press on the dark around a photo does in a [photo viewer](../Carousel/README.md#a-photo-viewer).
 
 A `<form method='dialog'>` in it closes it once it is sent, by its way out too, and the `value` of the pressed button is its `returnValue`. That is no question: neither `onCancel` nor `closedBy` hears of it, and `event.preventDefault()` in the `onSubmit` of the form keeps it open.
 
-`onClose` comes after its owner has closed it as well. So a button that calls the same handler itself, and is no `DialogCloseButton`, runs it twice. Setting `open` to `false` again changes nothing, but a step back in the history would be made twice.
+`onClose` comes after its owner has closed it as well. So a press that calls the same handler itself, rather than ask, runs it twice. Setting `open` to `false` again changes nothing, but a step back in the history would be made twice.
 
 ## Focus
 

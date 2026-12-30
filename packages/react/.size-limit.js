@@ -5,14 +5,14 @@ export default [
     name: 'Root',
     path: 'dist/index.js',
     import: '*',
-    limit: '850 B',
+    limit: '1.05 kB',
     modifyRolldownConfig
   },
   {
     name: 'Hooks',
     path: 'dist/hooks/index.js',
     import: '*',
-    limit: '1.25 kB',
+    limit: '2 kB',
     modifyRolldownConfig
   },
   {
@@ -61,7 +61,7 @@ export default [
     name: 'FileInput',
     path: 'dist/components/FileInput/index.js',
     import: '*',
-    limit: '1.05 kB',
+    limit: '1.1 kB',
     modifyRolldownConfig
   },
   {
@@ -69,6 +69,13 @@ export default [
     path: 'dist/components/FilePicker/index.js',
     import: '*',
     limit: '1.15 kB',
+    modifyRolldownConfig
+  },
+  {
+    name: 'FileDropZone',
+    path: 'dist/components/FileDropZone/index.js',
+    import: '*',
+    limit: '600 B',
     modifyRolldownConfig
   },
   {
@@ -236,7 +243,7 @@ export default [
     name: 'Form',
     path: 'dist/components/Form/index.js',
     import: '*',
-    limit: '1.55 kB',
+    limit: '1.6 kB',
     modifyRolldownConfig
   },
   {

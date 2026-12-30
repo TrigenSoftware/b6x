@@ -275,6 +275,26 @@ describe('react', () => {
           expect(onClose).toHaveBeenCalledOnce()
         })
 
+        it('should call the latest handler as it has left', () => {
+          const onFirstClose = vi.fn()
+          const onClose = vi.fn()
+          const { rerender } = render(
+            <Toaster>
+              <Toast onClose={onFirstClose}>Basil saved</Toast>
+            </Toaster>
+          )
+
+          rerender(
+            <Toaster>
+              <Toast onClose={onClose}>Basil saved</Toast>
+            </Toaster>
+          )
+          pull(screen.getByText('Basil saved'), 0, -100)
+
+          expect(onFirstClose).not.toHaveBeenCalled()
+          expect(onClose).toHaveBeenCalledOnce()
+        })
+
         it('should give focus in it to the next one, and from the last back to where it was', async () => {
           render(
             <Owner/>

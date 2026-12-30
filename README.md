@@ -56,6 +56,7 @@ Each has a README in both packages, with examples, its props, its keys and what 
 | `DatePicker` | A day in the application's own words, such as "Today". | [React](packages/react/src/components/DatePicker/README.md) · [Nanoviews](packages/nanoviews/src/components/DatePicker/README.md) |
 | `FileInput` | Files that a person chooses or drops, in the native field. | [React](packages/react/src/components/FileInput/README.md) · [Nanoviews](packages/nanoviews/src/components/FileInput/README.md) |
 | `FilePicker` | Files in the application's own words and look, such as a zone that a photo is dropped on. | [React](packages/react/src/components/FilePicker/README.md) · [Nanoviews](packages/nanoviews/src/components/FilePicker/README.md) |
+| `FileDropZone` | A place that takes files for a field, such as a frame with a photo and its buttons. | [React](packages/react/src/components/FileDropZone/README.md) · [Nanoviews](packages/nanoviews/src/components/FileDropZone/README.md) |
 | `InputGroup` | A control with something laid over its edges, such as an icon or a button. | [React](packages/react/src/components/InputGroup/README.md) · [Nanoviews](packages/nanoviews/src/components/InputGroup/README.md) |
 | `PasswordGroup` | A password that its toggle shows and hides. | [React](packages/react/src/components/PasswordGroup/README.md) · [Nanoviews](packages/nanoviews/src/components/PasswordGroup/README.md) |
 | `Checkbox` | A checkbox, which may be mixed. | [React](packages/react/src/components/Checkbox/README.md) · [Nanoviews](packages/nanoviews/src/components/Checkbox/README.md) |
@@ -83,7 +84,9 @@ A control has a `busy` state for the time an answer is on its way: it keeps focu
 
 For React there are also [hooks](packages/react/src/hooks/README.md) that hold the state of a control. In Nanoviews a signal in `value` or `checked` does it. A behavior for an element of the application's own, such as a long press, is a [hook](packages/react/src/hooks/README.md#uselongpress) in React and a [custom event](packages/nanoviews/src/custom-events/README.md), a prop of any element, in Nanoviews.
 
-For the whole application both packages have the hook `useSecondPressGuard`, which keeps the second press of a double one from what the first has brought under the pointer: see its README for [React](packages/react/src/hooks/README.md#usesecondpressguard) or [Nanoviews](packages/nanoviews/src/hooks/README.md#usesecondpressguard).
+A recording of the microphone, such as for a voice note, is the hook `useAudioRecorder` in both packages, for [React](packages/react/src/hooks/README.md#useaudiorecorder) and for [Nanoviews](packages/nanoviews/src/hooks/README.md#useaudiorecorder): the button that starts it and ends it is one of the application's.
+
+For the whole application both packages have two hooks. `useSecondPressGuard` keeps the second press of a double one from what the first has brought under the pointer, and `useFileDropGuard` keeps the browser from opening a file that is let go of beside its field: see their README for [React](packages/react/src/hooks/README.md) or [Nanoviews](packages/nanoviews/src/hooks/README.md).
 
 ## Styles
 

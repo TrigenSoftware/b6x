@@ -19,7 +19,28 @@ import {
   fragment,
   if_
 } from 'nanoviews'
-import { useSecondPressGuard } from './index.ts'
+import {
+  createDrag,
+  transferFiles
+} from '../shared/files.mock.ts'
+import {
+  useFileDropGuard,
+  useSecondPressGuard
+} from './index.ts'
+
+const FileDropGuard = component$(() => {
+  useFileDropGuard()
+
+  return null
+})
+
+function drag() {
+  const event = createDrag('dragover', transferFiles(new File([''], 'basil.png')))
+
+  document.body.dispatchEvent(event)
+
+  return event
+}
 
 const Guard = component$(() => {
   useSecondPressGuard()
@@ -66,6 +87,18 @@ const Question = component$(({ $guarded, onDelete }: QuestionProps) => {
 describe('nanoviews', () => {
   describe('hooks', () => {
     describe('events', () => {
+      describe('useFileDropGuard', () => {
+        it('should refuse files that nothing takes until the component has gone', () => {
+          const { unmount } = render(() => FileDropGuard())
+
+          expect(drag().defaultPrevented).toBe(true)
+
+          unmount()
+
+          expect(drag().defaultPrevented).toBe(false)
+        })
+      })
+
       describe('useSecondPressGuard', () => {
         it('should keep the second press of a double one from what has come under the pointer', async () => {
           const onDelete = vi.fn()

@@ -7,6 +7,7 @@ import {
   useState
 } from 'react'
 import { fn } from 'storybook/test'
+import { requestClose } from '../../index.ts'
 import { PHOTOS } from '../../shared/photo.mock.ts'
 import { Button } from '../Button/index.ts'
 import {
@@ -119,6 +120,14 @@ const VIEWER = `
     }
   }
 `
+
+// On the dark around a photo, and not the second press of a double one
+function onPhotoClick(event: MouseEvent) {
+  if (event.target === event.currentTarget && event.detail < 2) {
+    requestClose(event.currentTarget)
+  }
+}
+
 const meta = {
   title: 'Components/Carousel',
   component: Carousel,
@@ -214,12 +223,6 @@ export const PhotoViewer: Story = {
   render: function Render({ onTurn }) {
     const [open, setOpen] = useState(true)
     const [index, setIndex] = useState(0)
-    // On the dark around a photo, and not the second press of a double one
-    const onPhotoClick = (event: MouseEvent) => {
-      if (event.target === event.currentTarget && event.detail < 2) {
-        setOpen(false)
-      }
-    }
 
     return (
       <>

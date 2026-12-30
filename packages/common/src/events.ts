@@ -86,6 +86,66 @@ export function keepFocusAround(event: FocusingEvent) {
   }
 }
 
+/**
+ * Ask the dialog around an element to close, as Escape does: its `onCancel` comes first, and may prevent that, and
+ * its `onClose` once it has left. For a press on what is no button, such as the dark around a photo. A `<dialog>`
+ * has a method of this name itself, but not in Safari before 18.4.
+ * @param element - The dialog, or anything in it. In none, nothing is asked.
+ */
+export function requestClose(element: Element) {
+  element.closest('dialog')?.dispatchEvent(new Event('cancel', {
+    cancelable: true
+  }))
+}
+
+/**
+ * Whether what is dragged is files, and not a text or a link.
+ * @param event - The event of the drag. One that a script has made may hold nothing.
+ * @returns Whether it is.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function isFileDrag(event: Pick<DragEvent, 'dataTransfer'>) {
+  return event.dataTransfer?.types.includes('Files')
+}
+
+function onFileDrag(event: DragEvent) {
+  const [target] = event.composedPath() as Element[]
+  const isText = target.matches(':read-write')
+
+  if (
+    // What takes files prevents this
+    !event.defaultPrevented
+    && isFileDrag(event)
+    // The browser gives them to a file input itself, and a picture of a page to a text, by its HTML
+    && !target.matches('[type=file]:enabled')
+    && !(isText && event.dataTransfer!.types.includes('text/html'))
+  ) {
+    event.preventDefault()
+
+    // An editor may take them by their drop alone, so they come as far as that
+    if (!isText) {
+      event.dataTransfer!.dropEffect = 'none'
+    }
+  }
+}
+
+/**
+ * Refuse files that are let go of where nothing takes them, such as beside a field: the browser would open them, in
+ * place of the page or in a new tab. For the whole application, called once as it starts.
+ * @returns A function that stops it.
+ */
+export function guardFileDrop() {
+  const controller = new AbortController()
+
+  for (const type of ['dragover', 'drop'] as const) {
+    addEventListener(type, onFileDrag, {
+      signal: controller.signal
+    })
+  }
+
+  return () => controller.abort()
+}
+
 /* @__NO_SIDE_EFFECTS__ */
 function getPressed(element: Element | null) {
   return element?.closest(PRESSED) ?? element

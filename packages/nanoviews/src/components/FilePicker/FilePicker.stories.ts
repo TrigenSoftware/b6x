@@ -90,7 +90,7 @@ const meta: Meta<{
   disabled: boolean
   words: string
   onChange(event: Event): void
-  onRefuse(files: File[]): void
+  onRefuse(refused: File[]): void
 }> = {
   title: 'Components/FilePicker',
   parameters: {

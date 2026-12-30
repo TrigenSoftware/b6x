@@ -10,6 +10,7 @@ import {
   img,
   style
 } from 'nanoviews'
+import { requestClose } from '../../index.ts'
 import { PHOTOS } from '../../shared/photo.mock.ts'
 import { Button } from '../Button/index.ts'
 import {
@@ -209,9 +210,6 @@ export const PhotoViewer: Story = {
   render: ({ onTurn }) => {
     const $open = signal(true)
     const $index = signal(0)
-    const close = () => {
-      $open(false)
-    }
 
     return (
       fragment(
@@ -227,7 +225,9 @@ export const PhotoViewer: Story = {
         Dialog({
           class: 'viewer',
           open: $open,
-          onClose: close,
+          onClose() {
+            $open(false)
+          },
           'aria-labelledby': 'photos-title'
         })(
           DialogHandle({
@@ -275,7 +275,7 @@ export const PhotoViewer: Story = {
                 // On the dark around a photo, and not the second press of a double one
                 onClick(event) {
                   if (event.target === event.currentTarget && event.detail < 2) {
-                    close()
+                    requestClose(event.currentTarget)
                   }
                 }
               })(

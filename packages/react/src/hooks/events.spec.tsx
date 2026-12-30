@@ -10,7 +10,28 @@ import {
   render,
   screen
 } from '@testing-library/react'
-import { useSecondPressGuard } from './index.ts'
+import {
+  createDrag,
+  transferFiles
+} from '../shared/files.mock.ts'
+import {
+  useFileDropGuard,
+  useSecondPressGuard
+} from './index.ts'
+
+function FileDropGuard() {
+  useFileDropGuard()
+
+  return null
+}
+
+function drag() {
+  const event = createDrag('dragover', transferFiles(new File([''], 'basil.png')))
+
+  document.body.dispatchEvent(event)
+
+  return event
+}
 
 function Guard() {
   useSecondPressGuard()
@@ -53,6 +74,20 @@ function Question({ guarded, onDelete }: QuestionProps) {
 describe('react', () => {
   describe('hooks', () => {
     describe('events', () => {
+      describe('useFileDropGuard', () => {
+        it('should refuse files that nothing takes until the component has gone', () => {
+          const { unmount } = render(
+            <FileDropGuard/>
+          )
+
+          expect(drag().defaultPrevented).toBe(true)
+
+          unmount()
+
+          expect(drag().defaultPrevented).toBe(false)
+        })
+      })
+
       describe('useSecondPressGuard', () => {
         it('should keep the second press of a double one from what has come under the pointer', async () => {
           const onDelete = vi.fn()

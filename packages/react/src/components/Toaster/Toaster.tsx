@@ -19,6 +19,7 @@ import {
   watchToast
 } from '@b6x/common/components/Toaster'
 import styles from '@b6x/common/components/Toaster/Toaster.module.css'
+import { useLatestCallback } from '../../shared/hooks.ts'
 
 const ToasterDurationContext = /* @__PURE__ */ createContext<number | undefined>(undefined)
 const ToastContext = /* @__PURE__ */ createContext<((way: ToastWay) => void) | null>(null)
@@ -104,18 +105,13 @@ export function Toast({
   const toasterDuration = use(ToasterDurationContext)
   const time = duration ?? toasterDuration
   const rootRef = useRef<HTMLDivElement>(null)
-  const onCloseRef = useRef(onClose)
+  const onCloseCallback = useLatestCallback(onClose)
   const hide = useCallback((way: ToastWay) => {
-    hideToast(rootRef.current!, way, () => onCloseRef.current())
-  }, [])
+    hideToast(rootRef.current!, way, onCloseCallback)
+  }, [onCloseCallback])
 
   // The element has one ref, and it is taken: the consumer's gets the same element
   useImperativeHandle(ref, () => rootRef.current!, [])
-
-  // Not an Effect Event, as only an effect may call one: a press of a `ToastButton` leads here too
-  useLayoutEffect(() => {
-    onCloseRef.current = onClose
-  })
 
   // Before the browser draws: with nothing to draw after that, Chrome may be seconds late to hear a finger
   useLayoutEffect(() => watchToast(rootRef.current!, hide, time), [hide, time])
