@@ -23,11 +23,11 @@ import {
   fragment,
   output
 } from 'nanoviews'
-import { Button } from '../components/Button/index.ts'
 import {
   createFakeRecorder,
   createMicrophone
-} from '../shared/microphone.mock.ts'
+} from '@b6x/test/microphone'
+import { Button } from '../components/Button/index.ts'
 import {
   type AudioRecorderOptions,
   useAudioRecorder

@@ -9,11 +9,11 @@ import {
 import {
   createDrag,
   transferFiles
-} from '../../files.mock.ts'
+} from '@b6x/test/files'
 import {
   append,
   get
-} from '../../page.mock.ts'
+} from '@b6x/test/page'
 import {
   chooseFiles,
   dragFiles,

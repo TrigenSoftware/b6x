@@ -9,8 +9,8 @@ import { userEvent } from 'vitest/browser'
 import {
   append,
   get
-} from '../../page.mock.ts'
-import { createRecording } from '../../recording.mock.ts'
+} from '@b6x/test/page'
+import { createRecording } from '@b6x/test/recording'
 import {
   getAudioButtonId,
   getAudioPositionId,

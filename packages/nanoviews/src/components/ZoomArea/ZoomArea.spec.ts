@@ -15,7 +15,7 @@ import {
   fragment,
   p
 } from 'nanoviews'
-import { pressTwice } from '../../shared/touch.mock.ts'
+import { pressTwice } from '@b6x/test/touch'
 import { Button } from '../Button/index.ts'
 import { ZoomArea } from './ZoomArea.ts'
 

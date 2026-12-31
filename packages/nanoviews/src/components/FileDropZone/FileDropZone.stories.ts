@@ -13,7 +13,7 @@ import {
   style,
   if_
 } from 'nanoviews'
-import { drawPhoto } from '../../shared/photo.mock.ts'
+import { drawPhoto } from '@b6x/test/photo'
 import { Button } from '../Button/index.ts'
 import { FileInput } from '../FileInput/index.ts'
 import { FilePicker } from '../FilePicker/index.ts'

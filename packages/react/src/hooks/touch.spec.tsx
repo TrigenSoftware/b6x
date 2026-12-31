@@ -12,7 +12,7 @@ import {
   render,
   screen
 } from '@testing-library/react'
-import { pressLong } from '../shared/touch.mock.ts'
+import { pressLong } from '@b6x/test/touch'
 import { useLongPress } from './index.ts'
 
 interface CardProps {

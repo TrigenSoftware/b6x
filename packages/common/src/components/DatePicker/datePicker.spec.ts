@@ -7,7 +7,7 @@ import {
   vi
 } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { get } from '../../page.mock.ts'
+import { get } from '@b6x/test/page'
 import {
   openCalendar,
   pressDateKey

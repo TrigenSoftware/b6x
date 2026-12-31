@@ -9,7 +9,7 @@ import {
 import {
   append,
   get
-} from '../../page.mock.ts'
+} from '@b6x/test/page'
 import {
   getDescribedBy,
   getHintId,

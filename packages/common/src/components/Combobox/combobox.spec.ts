@@ -6,13 +6,13 @@ import {
   vi
 } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { COMPOSING } from '../../events.mock.ts'
+import { COMPOSING } from '@b6x/test/events'
 import {
   append,
   drawPage,
   get,
   scrollPage
-} from '../../page.mock.ts'
+} from '@b6x/test/page'
 import { showPopover } from '../Popover/index.ts'
 import popoverStyles from '../Popover/Popover.module.css'
 import {

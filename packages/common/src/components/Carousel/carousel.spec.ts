@@ -11,8 +11,8 @@ import {
   append,
   drawPage,
   get
-} from '../../page.mock.ts'
-import { touch } from '../../touch.mock.ts'
+} from '@b6x/test/page'
+import { touch } from '@b6x/test/touch'
 import { watchCarousel } from './carousel.ts'
 import styles from './Carousel.module.css'
 

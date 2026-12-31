@@ -11,6 +11,7 @@ b6x is a set of base UI components that applications build their own kits on. A 
 | `@b6x/common` | What knows no framework: the CSS Modules of the components and the logic they share |
 | `@b6x/react` | The components for React |
 | `@b6x/nanoviews` | The same components for Nanoviews |
+| `@b6x/test` | What the specs and the stories share, such as a finger, a microphone or a photo. Private, never published |
 
 ## Nanoviews is ours
 
@@ -58,6 +59,7 @@ An import names what it takes: no entry gathers the components.
 - A custom event of Nanoviews: `@b6x/nanoviews/custom-events/onLongPress`, which defines it for the whole application as it is imported, and `@b6x/nanoviews/custom-events/pure/onLongPress`, whose `defineLongPress` a library calls in the component that uses the event. Each is a file, `src/custom-events/<name>.ts` and one in `pure`, with nothing to add to `package.json`. The first alone has a side effect, and exports the types of the second, or the prop would have no type.
 - Everything else an application may need, neither a component nor a hook: the root, `@b6x/react`. It serves a control of the application's own, as `onBusy` does, a component at a moment that only its owner knows of, as `startFocus` does a dialog at its next step, or the whole application, as `guardSecondPress`, which its root component calls by the hook `useSecondPressGuard`. `src/index.ts` names the modules of `shared/` that are public, and what is public of `@b6x/common`, never a component or a hook. Once a clear group forms there, it gets an entry of its own.
 - The shared code of `@b6x/common`: its root. What is about one component alone is in the folder of that component, with an `index.ts`, and has the entry of it: `@b6x/common/components/Dialog`. The CSS Modules: `@b6x/common/components/<Name>/<Name>.module.css`.
+- What the specs and the stories need alike is a `*.mock.ts` of `@b6x/test`, imported as `@b6x/test/touch`. A package that is published holds no test code but its own specs and stories, and has no entry for any.
 - What a root exports stands outside the folders of the components, in the module whose topic it fits: `isPickerKey` is about an event, so it is in `src/events.ts`. A module starts with a topic, not with one function.
 - `exports` points at `src`, and `publishConfig.exports` at `dist`: a new entry goes to both. `sideEffects` cannot be split so: neither `clean-publish` nor pnpm takes it from `publishConfig`, and with `src` alone in it a bundler drops the event from every application. One pattern serves both, `./*/custom-events/*`.
 - Every entry with code has a limit of its own in size-limit.

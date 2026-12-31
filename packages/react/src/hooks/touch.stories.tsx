@@ -4,8 +4,8 @@ import type {
 } from '@storybook/react-vite'
 import { useRef } from 'react'
 import { fn } from 'storybook/test'
+import { drawPhoto } from '@b6x/test/photo'
 import { Checkbox } from '../components/Checkbox/index.ts'
-import { drawPhoto } from '../shared/photo.mock.ts'
 import {
   useCheckboxState,
   useLongPress

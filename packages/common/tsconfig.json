@@ -2,5 +2,8 @@
   "extends": [
     "./tsconfig.build.json",
     "../../tsconfig.dev.json"
+  ],
+  "references": [
+    { "path": "../test" }
   ]
 }

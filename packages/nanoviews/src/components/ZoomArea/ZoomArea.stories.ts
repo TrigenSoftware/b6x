@@ -11,8 +11,8 @@ import {
   source,
   style
 } from 'nanoviews'
-import { drawPhoto } from '../../shared/photo.mock.ts'
-import { pointAt } from '../../shared/touch.mock.ts'
+import { drawPhoto } from '@b6x/test/photo'
+import { pointAt } from '@b6x/test/touch'
 import { Button } from '../Button/index.ts'
 import {
   Dialog,

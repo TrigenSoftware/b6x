@@ -18,7 +18,7 @@ import {
   createRef,
   useState
 } from 'react'
-import { pull } from '../../shared/touch.mock.ts'
+import { pull } from '@b6x/test/touch'
 import {
   type ButtonProps,
   Button

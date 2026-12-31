@@ -4,6 +4,7 @@
     "../../tsconfig.dev.json"
   ],
   "references": [
-    { "path": "../common" }
+    { "path": "../common" },
+    { "path": "../test" }
   ]
 }

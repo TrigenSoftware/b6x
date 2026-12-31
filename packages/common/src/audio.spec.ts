@@ -8,11 +8,11 @@ import {
   vi
 } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { createMicrophone } from './microphone.mock.ts'
+import { createMicrophone } from '@b6x/test/microphone'
 import {
   append,
   get
-} from './page.mock.ts'
+} from '@b6x/test/page'
 import {
   type AudioRecorderOptions,
   type AudioRecorderState,

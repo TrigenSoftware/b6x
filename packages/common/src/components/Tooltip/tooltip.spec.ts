@@ -10,7 +10,7 @@ import { userEvent } from 'vitest/browser'
 import {
   append,
   get
-} from '../../page.mock.ts'
+} from '@b6x/test/page'
 import { watchTooltip } from './tooltip.ts'
 import styles from './Tooltip.module.css'
 

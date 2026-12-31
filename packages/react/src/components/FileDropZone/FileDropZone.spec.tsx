@@ -16,7 +16,7 @@ import {
 import {
   createDrag,
   transferFiles
-} from '../../shared/files.mock.ts'
+} from '@b6x/test/files'
 import {
   type FileInputProps,
   FileInput

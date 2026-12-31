@@ -2,7 +2,7 @@ import type {
   Meta,
   StoryObj
 } from '@storybook/react-vite'
-import { createRecording } from '../../shared/recording.mock.ts'
+import { createRecording } from '@b6x/test/recording'
 import {
   AudioPlayer,
   AudioPlayerButton,

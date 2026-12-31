@@ -13,8 +13,8 @@ import {
   span,
   style
 } from 'nanoviews'
+import { drawPhoto } from '@b6x/test/photo'
 import { Checkbox } from '../components/Checkbox/index.ts'
-import { drawPhoto } from '../shared/photo.mock.ts'
 import './onLongPress.ts'
 
 // The look is the application's: a card, and one that is selected

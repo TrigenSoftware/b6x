@@ -7,12 +7,12 @@ import {
   vi
 } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { stubFinger } from './focus.mock.ts'
+import { stubFinger } from '@b6x/test/focus'
 import {
   append,
   drawPage,
   get
-} from './page.mock.ts'
+} from '@b6x/test/page'
 import {
   focusDialog,
   focusWithoutKeyboard,

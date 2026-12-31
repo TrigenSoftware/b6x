@@ -18,7 +18,7 @@ import {
   span,
   style
 } from 'nanoviews'
-import { touchAt } from '../../shared/touch.mock.ts'
+import { touchAt } from '@b6x/test/touch'
 import { Button } from '../Button/index.ts'
 import { Status } from '../Status/index.ts'
 import { VisuallyHidden } from '../VisuallyHidden/index.ts'

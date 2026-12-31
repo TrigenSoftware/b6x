@@ -9,7 +9,7 @@ import { userEvent } from 'vitest/browser'
 import {
   append,
   get
-} from '../../page.mock.ts'
+} from '@b6x/test/page'
 import {
   type MenuStart,
   focusMenu,

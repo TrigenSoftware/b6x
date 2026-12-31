@@ -1,0 +1,36 @@
+{
+  "name": "@b6x/test",
+  "type": "module",
+  "private": true,
+  "version": "0.0.0",
+  "description": "What the specs and the stories of b6x share.",
+  "author": "dangreen",
+  "license": "MIT",
+  "homepage": "https://github.com/TrigenSoftware/b6x/tree/main/packages/test#readme",
+  "funding": "https://ko-fi.com/dangreen",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TrigenSoftware/b6x.git",
+    "directory": "packages/test"
+  },
+  "bugs": {
+    "url": "https://github.com/TrigenSoftware/b6x/issues"
+  },
+  "keywords": [],
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    "./*": "./src/*.mock.ts"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "format": "oxlint --fix",
+    "test:types": "tsc -b",
+    "test": "run -p lint test:types"
+  },
+  "dependencies": {
+    "@testing-library/dom": "catalog:",
+    "vitest": "catalog:"
+  }
+}

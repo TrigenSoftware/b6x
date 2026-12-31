@@ -10,8 +10,8 @@ import {
   img,
   style
 } from 'nanoviews'
+import { PHOTOS } from '@b6x/test/photo'
 import { requestClose } from '../../index.ts'
-import { PHOTOS } from '../../shared/photo.mock.ts'
 import { Button } from '../Button/index.ts'
 import {
   Dialog,

@@ -7,12 +7,12 @@ import {
   vi
 } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { stubFinger } from '../../focus.mock.ts'
+import { stubFinger } from '@b6x/test/focus'
 import {
   append,
   scrollPage
-} from '../../page.mock.ts'
-import { touch } from '../../touch.mock.ts'
+} from '@b6x/test/page'
+import { touch } from '@b6x/test/touch'
 import {
   cancelDialog,
   closeDialog,

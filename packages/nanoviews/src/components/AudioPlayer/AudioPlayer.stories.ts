@@ -8,7 +8,7 @@ import {
   style,
   if_
 } from 'nanoviews'
-import { createRecording } from '../../shared/recording.mock.ts'
+import { createRecording } from '@b6x/test/recording'
 import {
   AudioPlayer,
   AudioPlayerButton,

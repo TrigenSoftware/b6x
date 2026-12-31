@@ -7,7 +7,7 @@ import {
 import {
   append,
   get
-} from '../page.mock.ts'
+} from '@b6x/test/page'
 
 const stylesheets = import.meta.glob<Record<string, string>>('./*/*.module.css', {
   eager: true,

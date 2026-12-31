@@ -10,13 +10,13 @@ import {
   page,
   userEvent
 } from 'vitest/browser'
-import { COMPOSING } from '../../events.mock.ts'
-import { stubFinger } from '../../focus.mock.ts'
+import { COMPOSING } from '@b6x/test/events'
+import { stubFinger } from '@b6x/test/focus'
 import {
   append,
   get
-} from '../../page.mock.ts'
-import { touch } from '../../touch.mock.ts'
+} from '@b6x/test/page'
+import { touch } from '@b6x/test/touch'
 import {
   closeDialog,
   showDialog

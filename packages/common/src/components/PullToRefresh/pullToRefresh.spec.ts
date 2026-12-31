@@ -10,8 +10,8 @@ import {
   append,
   get,
   scrollPage
-} from '../../page.mock.ts'
-import { touch } from '../../touch.mock.ts'
+} from '@b6x/test/page'
+import { touch } from '@b6x/test/touch'
 import { watchPullToRefresh } from './pullToRefresh.ts'
 import styles from './PullToRefresh.module.css'
 

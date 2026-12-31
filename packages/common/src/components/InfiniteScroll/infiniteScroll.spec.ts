@@ -12,7 +12,7 @@ import {
   drawPage,
   get,
   scrollPage
-} from '../../page.mock.ts'
+} from '@b6x/test/page'
 import {
   watchEnd,
   watchFocus

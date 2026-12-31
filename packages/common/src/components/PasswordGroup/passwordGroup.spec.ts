@@ -6,7 +6,7 @@ import {
   it,
   vi
 } from 'vitest'
-import { get } from '../../page.mock.ts'
+import { get } from '@b6x/test/page'
 import {
   hideOnSubmit,
   keepCaret,

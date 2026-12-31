@@ -10,7 +10,7 @@ import {
   render,
   screen
 } from '@testing-library/react'
-import { pressTwice } from '../../shared/touch.mock.ts'
+import { pressTwice } from '@b6x/test/touch'
 import { Button } from '../Button/index.ts'
 import { ZoomArea } from './ZoomArea.tsx'
 

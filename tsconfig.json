@@ -36,6 +36,7 @@
   "references": [
     { "path": "./packages/common" },
     { "path": "./packages/nanoviews" },
-    { "path": "./packages/react" }
+    { "path": "./packages/react" },
+    { "path": "./packages/test" }
   ]
 }

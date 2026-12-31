@@ -74,6 +74,7 @@
     "test": "run -p lint test:unit test:types"
   },
   "devDependencies": {
+    "@b6x/test": "workspace:^",
     "@size-limit/preset-small-lib": "catalog:",
     "@testing-library/dom": "catalog:",
     "@testing-library/jest-dom": "catalog:",

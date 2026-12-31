@@ -6,12 +6,12 @@ import {
   it,
   vi
 } from 'vitest'
-import { stubFinger } from './focus.mock.ts'
+import { stubFinger } from '@b6x/test/focus'
 import {
   append,
   get
-} from './page.mock.ts'
-import { touch } from './touch.mock.ts'
+} from '@b6x/test/page'
+import { touch } from '@b6x/test/touch'
 import {
   type Pinch,
   type Pull,

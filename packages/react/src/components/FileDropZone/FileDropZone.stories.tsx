@@ -7,8 +7,8 @@ import {
   useState
 } from 'react'
 import { fn } from 'storybook/test'
+import { drawPhoto } from '@b6x/test/photo'
 import { useFileUrl } from '../../hooks/index.ts'
-import { drawPhoto } from '../../shared/photo.mock.ts'
 import { Button } from '../Button/index.ts'
 import {
   type FileInputProps,

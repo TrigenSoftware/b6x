@@ -9,7 +9,7 @@ import {
   append,
   get,
   scrollPage
-} from '../../page.mock.ts'
+} from '@b6x/test/page'
 import { skipTo } from './skipLink.ts'
 
 describe('common', () => {

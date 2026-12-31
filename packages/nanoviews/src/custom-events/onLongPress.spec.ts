@@ -9,7 +9,7 @@ import {
   screen
 } from '@nanoviews/testing-library'
 import { div } from 'nanoviews'
-import { pressLong } from '../shared/touch.mock.ts'
+import { pressLong } from '@b6x/test/touch'
 import './onLongPress.ts'
 
 describe('nanoviews', () => {

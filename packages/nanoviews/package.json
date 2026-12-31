@@ -94,6 +94,7 @@
     "@b6x/common": "workspace:^"
   },
   "devDependencies": {
+    "@b6x/test": "workspace:^",
     "@nanoviews/storybook": "^2.0.0",
     "@nanoviews/storybook-vite": "^2.0.0",
     "@nanoviews/testing-library": "^2.0.0",

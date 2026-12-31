@@ -10,7 +10,7 @@ import {
   append,
   drawPage,
   get
-} from '../../page.mock.ts'
+} from '@b6x/test/page'
 import {
   pressToolbarKey,
   watchToolbar

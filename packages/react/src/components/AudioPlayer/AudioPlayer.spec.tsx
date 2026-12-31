@@ -13,7 +13,7 @@ import {
   screen,
   waitFor
 } from '@testing-library/react'
-import { createRecording } from '../../shared/recording.mock.ts'
+import { createRecording } from '@b6x/test/recording'
 import {
   type AudioPlayerButtonProps,
   type AudioPlayerPositionProps,

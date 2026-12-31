@@ -18,11 +18,11 @@ import {
   fn,
   spyOn
 } from 'storybook/test'
+import { createFakeRecorder } from '@b6x/test/microphone'
+import { createRecording } from '@b6x/test/recording'
 import { Button } from '../components/Button/index.ts'
 import { Status } from '../components/Status/index.ts'
 import { VisuallyHidden } from '../components/VisuallyHidden/index.ts'
-import { createFakeRecorder } from '../shared/microphone.mock.ts'
-import { createRecording } from '../shared/recording.mock.ts'
 import {
   type MediaRecorderLike,
   useAudioRecorder

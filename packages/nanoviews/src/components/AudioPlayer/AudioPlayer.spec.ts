@@ -25,7 +25,7 @@ import {
   if_
 } from 'nanoviews'
 import type { AudioState } from '@b6x/common/components/AudioPlayer'
-import { createRecording } from '../../shared/recording.mock.ts'
+import { createRecording } from '@b6x/test/recording'
 import {
   type AudioPlayerButtonProps,
   type AudioPlayerPositionProps,
