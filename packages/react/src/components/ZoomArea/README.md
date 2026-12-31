@@ -89,6 +89,7 @@ A press on the picture gives focus to its area, and at the next key Chrome and S
 
 - Give it a height that does not come from its picture. An area that grows with the picture cannot zoom it.
 - What stands there beside the picture, such as a sign that it loads, goes after it.
+- Where the page draws the same picture small too, as in a list of photos, give the large one an address of its own, such as that of a larger file. By the same address Safari 27 may take it to be no larger than it is in the list, and so it stands here, after a reload too.
 - It may be a `<picture>`, for a photo in several formats. What stands whole and is zoomed is the `<img>` in it, so the transition goes to that: `.plan > picture > img`.
 - `onClick` of the area comes of a press alone. The end of a drag is none: neither of a photo zoomed in, nor of a mouse that has gone from a whole one to the place round it.
 - While the photo is whole, a mouse drags it as any picture of a page, to be saved or dropped elsewhere. `draggable={false}` of the image stops that.

@@ -299,9 +299,14 @@ export const PhotoViewer: Story = {
           })(
             ...PHOTOS.map(photo => (
               ZoomArea({
-                // On the dark around a photo, and not the second press of a double one
+                // A mouse on the dark around a photo, and not the second press of a double one. The first tap of a double
+                // one, which zooms the photo from there too, would close the viewer
                 onClick(event) {
-                  if (event.target === event.currentTarget && event.detail < 2) {
+                  if (
+                    event.target === event.currentTarget
+                    && event.detail < 2
+                    && !matchMedia('(pointer: coarse)').matches
+                  ) {
                     requestClose(event.currentTarget)
                   }
                 }

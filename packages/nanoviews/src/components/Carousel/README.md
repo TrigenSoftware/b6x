@@ -258,9 +258,14 @@ export const PhotoViewer = component$(({ photos, $open, onClose }: PhotoViewerPr
       })(
         ...photos.map(({ src, alt }) => (
           ZoomArea({
-            // On the dark around a photo, and not the second press of a double one
+            // A mouse on the dark around a photo, and not the second press of a double one. The first tap of a double
+            // one, which zooms the photo from there too, would close the viewer
             onClick(event) {
-              if (event.target === event.currentTarget && event.detail < 2) {
+              if (
+                event.target === event.currentTarget
+                && event.detail < 2
+                && !matchMedia('(pointer: coarse)').matches
+              ) {
                 requestClose(event.currentTarget)
               }
             }
@@ -328,6 +333,6 @@ export const PhotoViewer = component$(({ photos, $open, onClose }: PhotoViewerPr
 }
 ```
 
-A press on the dark around a photo lands on the `ZoomArea` itself, and the application decides what it does. Here it asks the viewer to close, as Escape does.
+A press on the dark around a photo lands on the `ZoomArea` itself, and the application decides what it does. Here one of a mouse asks the viewer to close, as Escape does. A tap does not, as it may be the first of a double one, which zooms the photo from there too. The event itself does not tell them apart: on an iPhone the `pointerType` of a tap is `mouse`.
 
 The [`PhotoViewer` story](Carousel.stories.ts) shows it at work.

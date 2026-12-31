@@ -98,9 +98,12 @@ export function watchCarousel(
   }
   // The first time too, before the browser draws. As a phone is turned, Safari may leave it at another page
   const sizes = new ResizeObserver(() => {
+    // No width while it has no height: its pages are empty then, and Safari goes to any of them as the first one fills
+    const next = root.clientHeight && root.clientWidth
+
     // Not as it grows with a picture that has loaded: a finger may be on it
-    if (root.clientWidth !== width) {
-      width = root.clientWidth
+    if (next !== width) {
+      width = next
       turn('instant')
     }
   })

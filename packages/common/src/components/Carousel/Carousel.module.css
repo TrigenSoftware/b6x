@@ -35,6 +35,18 @@
   inline-size: 100%;
 }
 
+/**
+ * Where the loop is an item of a grid, Safari draws of a page that has moved only the part in view, and the rest once
+ * the scroll has ended. On a layer of its own a page moves as it is drawn. Not by `transform`, which would hold what
+ * is `fixed` in it. No other browser knows the font
+ */
+
+@supports (font: -apple-system-body) {
+  :where(.root[data-loop] > *) {
+    will-change: opacity;
+  }
+}
+
 /* The end of the row: from right to left Safari 18 counts no empty columns, and loses its place as pages move */
 :where(.root[data-loop]:has(> :nth-child(2)))::after {
   grid-column: -2;

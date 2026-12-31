@@ -139,6 +139,24 @@ describe('common', () => {
             expect(onTurn).not.toHaveBeenCalled()
           })
 
+          it('should stand there once the first of its pages fills, wherever Safari has gone as it does', async () => {
+            const {
+              carousel,
+              onTurn,
+              turn
+            } = show(0)
+
+            carousel.innerHTML = '<div></div>'.repeat(4)
+            turn(1)
+            await drawPage()
+            carousel.children[2].innerHTML = PAGE
+            carousel.scrollLeft = 900
+            await drawPage()
+
+            expect(carousel.scrollLeft).toBe(300)
+            expect(onTurn).not.toHaveBeenCalled()
+          })
+
           it('should show the same page as others come before it, and its owner says where it is', async () => {
             const {
               carousel,

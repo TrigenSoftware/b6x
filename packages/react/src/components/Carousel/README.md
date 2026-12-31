@@ -199,9 +199,14 @@ interface PhotoViewerProps {
   onClose(): void
 }
 
-// On the dark around a photo, and not the second press of a double one
+// A mouse on the dark around a photo, and not the second press of a double one. The first tap of a double one, which
+// zooms the photo from there too, would close the viewer
 function onPhotoClick(event: MouseEvent) {
-  if (event.target === event.currentTarget && event.detail < 2) {
+  if (
+    event.target === event.currentTarget
+    && event.detail < 2
+    && !matchMedia('(pointer: coarse)').matches
+  ) {
     requestClose(event.currentTarget)
   }
 }
@@ -307,6 +312,6 @@ export function PhotoViewer({ photos, open, onClose }: PhotoViewerProps) {
 }
 ```
 
-A press on the dark around a photo lands on the `ZoomArea` itself, and the application decides what it does. Here it asks the viewer to close, as Escape does.
+A press on the dark around a photo lands on the `ZoomArea` itself, and the application decides what it does. Here one of a mouse asks the viewer to close, as Escape does. A tap does not, as it may be the first of a double one, which zooms the photo from there too. The event itself does not tell them apart: on an iPhone the `pointerType` of a tap is `mouse`.
 
 The [`PhotoViewer` story](Carousel.stories.tsx) shows it at work.
