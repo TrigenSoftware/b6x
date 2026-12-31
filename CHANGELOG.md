@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.1.0](https://github.com/TrigenSoftware/b6x/compare/v3.0.0...v3.1.0) (2026-12-31)
+
+### Features
+
+* **common,react,nanoviews:** start focus on the checked radio under a finger too, so that a long list in a `Dialog` or a `Popover` opens at what is chosen ([3012d74](https://github.com/TrigenSoftware/b6x/commit/3012d74b4f09c4b1cacd3ecf9809e1db16f2070b))
+
+### Bug Fixes
+
+* **common,react,nanoviews:** draw each page of a `LoopCarousel` whole as it turns in Safari, and open a `Carousel` at its own page while its photos are on their way ([7287d70](https://github.com/TrigenSoftware/b6x/commit/7287d701e9d4e6829e608653b8337aa17cb41057))
+
 ## [3.0.0](https://github.com/TrigenSoftware/b6x/compare/v2.1.0...v3.0.0) (2026-12-31)
 
 ### ⚠ BREAKING CHANGES
