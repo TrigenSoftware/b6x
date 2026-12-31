@@ -38,33 +38,6 @@ export function PhotoField() {
 }
 ```
 
-With `multiple` a new choice takes the place of the one before it, as in any browser. To add to it, the application keeps the files itself:
-
-```tsx
-import { useState } from 'react'
-import { FileInput } from '@b6x/react/components/FileInput'
-
-export function PlantPhotos() {
-  const [photos, setPhotos] = useState<File[]>([])
-
-  return (
-    <>
-      <FileInput
-        multiple
-        accept='image/*'
-        onChange={event => setPhotos([...photos, ...event.target.files!])}
-        aria-label='Photos'
-      />
-      <ul>
-        {photos.map((photo, index) => (
-          <li key={index}>{photo.name}</li>
-        ))}
-      </ul>
-    </>
-  )
-}
-```
-
 A button, or an item of a [menu](../Menu/README.md), opens a field that is `hidden`:
 
 ```tsx
@@ -92,6 +65,40 @@ export function PhotoButton({ onChoose }: PhotoButtonProps) {
   )
 }
 ```
+
+## Several files
+
+With `multiple` a new choice takes the place of the one before it, as in any browser. To add to it, the application keeps the files itself:
+
+```tsx
+import { useState } from 'react'
+import { getFileKey } from '@b6x/react'
+import { FileInput } from '@b6x/react/components/FileInput'
+
+export function PlantPhotos() {
+  const [photos, setPhotos] = useState<File[]>([])
+
+  return (
+    <>
+      <FileInput
+        multiple
+        accept='image/*'
+        onChange={event => setPhotos([...photos, ...event.target.files!])}
+        aria-label='Photos'
+      />
+      <ul>
+        {photos.map(photo => (
+          <li key={getFileKey(photo)}>{photo.name}</li>
+        ))}
+      </ul>
+    </>
+  )
+}
+```
+
+- A file has nothing of its own for a `key`: one that is chosen twice says the same of itself. `getFileKey` gives it a key that stays for as long as the file is held. What the application keeps of each, such as how its upload goes, may go by that too.
+- It takes what [`useFileUrl`](../../hooks/README.md#usefileurl) does, the address of a file that is saved already too, and gives that back as it is. So the saved ones and the new ones may stand in one list.
+- An index will not do once a file may be let go of. The next one takes its row over, with its button, and [`useSecondPressGuard`](../../hooks/README.md#usesecondpressguard) does not tell them apart: a double press on Remove lets go of two.
 
 ## Props
 

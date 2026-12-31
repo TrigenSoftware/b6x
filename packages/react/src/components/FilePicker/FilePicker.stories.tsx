@@ -2,8 +2,12 @@ import type {
   Meta,
   StoryObj
 } from '@storybook/react-vite'
-import { useState } from 'react'
+import {
+  useRef,
+  useState
+} from 'react'
 import { fn } from 'storybook/test'
+import { getFileKey } from '../../index.ts'
 import { Button } from '../Button/index.ts'
 import {
   Form,
@@ -179,9 +183,10 @@ export const InForm: Story = {
   }
 }
 
-/** Each choice adds to the ones before it, and a photo is let go of by a button beside the picker */
+/** Each choice adds to the ones before it. Remove lets go of one photo, and gives focus to the field, which stays */
 export const Several: Story = {
   render: function SeveralRender({ onChange, ...props }) {
+    const inputRef = useRef<HTMLInputElement>(null)
     const [photos, setPhotos] = useState(PHOTOS)
 
     return (
@@ -190,12 +195,15 @@ export const Several: Story = {
           {ZONE}
         </style>
         <ul>
-          {photos.map((photo, index) => (
-            <li key={index}>
+          {photos.map(photo => (
+            <li key={getFileKey(photo)}>
               {photo.name}
               {' '}
               <Button
-                onClick={() => setPhotos(photos.filter(another => another !== photo))}
+                onClick={() => {
+                  setPhotos(photos.filter(another => another !== photo))
+                  inputRef.current?.focus()
+                }}
                 aria-label={`Remove ${photo.name}`}
               >
                 Remove
@@ -204,6 +212,7 @@ export const Several: Story = {
           ))}
         </ul>
         <FilePicker
+          ref={inputRef}
           className='zone'
           {...props}
           multiple

@@ -4,7 +4,7 @@ import {
 } from '../../scripts/size-limit.js'
 
 export default [
-  limitEntry('Root', 'index', '1.1 kB'),
+  limitEntry('Root', 'index', '1.15 kB'),
   limitEntry('Hooks', 'hooks/index', '1.2 kB'),
   limitEntry('onLongPress', 'custom-events/onLongPress', '700 B'),
   limitComponent('Button', '450 B'),

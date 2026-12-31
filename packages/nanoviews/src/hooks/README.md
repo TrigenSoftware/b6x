@@ -180,4 +180,5 @@ export const App = component$(() => {
 - It takes nothing and returns nothing.
 - Where what was pressed still stands, every press counts, however quick: a box ticked and unticked, a word selected, two buttons side by side.
 - A button that its own press makes anew is another one, so it takes no second press for half a second.
+- A row of a list goes by its index unless told otherwise: as its item goes, the next one takes it over, with its button, which is the same one for the guard. Name what a row goes by, as in `for_($plants, plant => plant)`.
 - A press of the keyboard is never refused, nor is one that a script makes, as Testing Library does in a test.

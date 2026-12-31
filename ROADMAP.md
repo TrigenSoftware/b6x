@@ -68,4 +68,5 @@ They come from the root of both packages. One for a whole application is called 
 - [x] `guardFileDrop`, for a whole application
 - [x] `startFocus`, for a `Dialog` whose contents have changed
 - [x] `requestClose`, for a press that closes a `Dialog` and is on no button
+- [x] `getFileKey`, for what tells one chosen file from another
 - [ ] What catches focus as its element goes, and gives it to the section round that, or else to `main` or the dialog, for a whole application. To be heard with a screen reader first

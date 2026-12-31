@@ -314,7 +314,7 @@ export function PlantPhoto({ saved }: PlantPhotoProps) {
 
 - It returns the address, for a `src` or a `href`, or `undefined` for nothing. The address is there before the page is drawn, and a photo does not blink as another one takes its place.
 - The browser holds the file for as long as the component shows it. The address is good for this page alone: a form sends the file itself.
-- Of several files, each is shown by a component of its own, with a hook of its own.
+- Of several files, each is shown by a component of its own, with a hook of its own. Its `key` comes from [`getFileKey`](../components/FileInput/README.md#several-files).
 
 ## useAudioRecorder
 
@@ -518,4 +518,5 @@ export function App() {
 - Where what was pressed still stands, every press counts, however quick: a box ticked and unticked, a word selected, two buttons side by side.
 - A button that its own press makes anew is another one, so it takes no second press for half a second.
 - Two buttons that take turns in one place, as the branches of a `?:` do, are one element for React, and so one for the guard. Give each a `key`.
+- A row with its index for a `key` is such a place too: as it goes, the next one takes it over, with its button. Give it a `key` that is its own, as [`getFileKey`](../components/FileInput/README.md#several-files) does a chosen file.
 - A press of the keyboard is never refused, nor is one that a script makes, as Testing Library does in a test.

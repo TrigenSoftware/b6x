@@ -4,7 +4,7 @@ import {
 } from '../../scripts/size-limit.js'
 
 export default [
-  limitEntry('Root', 'index', '1.05 kB'),
+  limitEntry('Root', 'index', '1.1 kB'),
   limitEntry('Hooks', 'hooks/index', '2 kB'),
   limitComponent('Button', '600 B'),
   limitComponent('TextInput', '500 B'),

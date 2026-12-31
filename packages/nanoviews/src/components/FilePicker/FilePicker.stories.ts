@@ -211,9 +211,10 @@ export const InForm: Story = {
   }
 }
 
-/** Each choice adds to the ones before it, and a photo is let go of by a button beside the picker */
+/** Each choice adds to the ones before it. Remove lets go of one photo, and gives focus to the field, which stays */
 export const Several: Story = {
   render: ({ words: _words, onChange, ...props }) => {
+    const $input = signal<HTMLInputElement | null>(null)
     const $photos = signal(PHOTOS)
 
     return (
@@ -227,6 +228,7 @@ export const Several: Story = {
               Button({
                 onClick() {
                   $photos($photos().filter(another => another !== photo))
+                  $input()?.focus()
                 },
                 'aria-label': `Remove ${photo.name}`
               })(
@@ -236,6 +238,7 @@ export const Several: Story = {
           ))
         ),
         FilePicker({
+          ref: $input,
           class: 'zone',
           ...props,
           multiple: true,

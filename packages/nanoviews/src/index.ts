@@ -1,5 +1,6 @@
 export {
   focusWithoutKeyboard,
+  getFileKey,
   guardFileDrop,
   guardSecondPress,
   requestClose,

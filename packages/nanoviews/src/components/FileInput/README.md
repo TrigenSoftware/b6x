@@ -47,36 +47,6 @@ export const PhotoField = component$(() => {
 })
 ```
 
-With `multiple` a new choice takes the place of the one before it, as in any browser. To add to it, the application keeps the files itself:
-
-```ts
-import { signal } from 'nanoviews/store'
-import { component$, fragment, li, ul, for_ } from 'nanoviews'
-import { FileInput } from '@b6x/nanoviews/components/FileInput'
-
-export const PlantPhotos = component$(() => {
-  const $photos = signal<File[]>([])
-
-  return (
-    fragment(
-      FileInput({
-        multiple: true,
-        accept: 'image/*',
-        onChange(event) {
-          $photos([...$photos(), ...event.target.files!])
-        },
-        'aria-label': 'Photos'
-      }),
-      ul()(
-        for_($photos)(
-          $photo => li()(() => $photo().name)
-        )
-      )
-    )
-  )
-})
-```
-
 A button, or an item of a [menu](../Menu/README.md), opens a field that is `hidden`:
 
 ```ts
@@ -113,6 +83,42 @@ export const PhotoButton = component$(({ onChoose }: PhotoButtonProps) => {
   )
 })
 ```
+
+## Several files
+
+With `multiple` a new choice takes the place of the one before it, as in any browser. To add to it, the application keeps the files itself:
+
+```ts
+import { signal } from 'nanoviews/store'
+import { component$, fragment, li, ul, for_ } from 'nanoviews'
+import { FileInput } from '@b6x/nanoviews/components/FileInput'
+
+export const PlantPhotos = component$(() => {
+  const $photos = signal<File[]>([])
+
+  return (
+    fragment(
+      FileInput({
+        multiple: true,
+        accept: 'image/*',
+        onChange(event) {
+          $photos([...$photos(), ...event.target.files!])
+        },
+        'aria-label': 'Photos'
+      }),
+      ul()(
+        for_($photos, photo => photo)((_$photo, _$index, photo) => (
+          li()(photo.name)
+        ))
+      )
+    )
+  )
+})
+```
+
+- A row goes by the file itself, `photo => photo`: one that is chosen twice says the same of itself.
+- Its index, by which it goes without that, will not do once a file may be let go of. The next one takes its row over, with its button, and [`useSecondPressGuard`](../../hooks/README.md#usesecondpressguard) does not tell them apart: a double press on Remove lets go of two.
+- Where a number or a string has to tell a file from another, as in a record of how each upload goes, `getFileKey` of `@b6x/nanoviews` gives it one. That stays for as long as the file is held, and the address of a file that is saved already is given back as it is.
 
 ## Props
 
