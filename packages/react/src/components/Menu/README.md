@@ -132,6 +132,8 @@ export function AccountMenu({ onSignOut }: AccountMenuProps) {
 
 A person may leave before that. The menu closes then, and closing it again moves no focus.
 
+The [hook](../../hooks/README.md#usepropstate) `usePropState('open', false)` gives the state together with `open` and `onOpenChange`.
+
 ## Props
 
 ### Menu

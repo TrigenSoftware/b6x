@@ -37,6 +37,12 @@ export interface RadioStateProps<T extends string = string> {
 }
 
 /**
+ * A value and the handler of its change, which is named after it: `open` and `onOpenChange`.
+ */
+export type PropStateProps<T, K extends string = 'value'> =
+  Record<K, T> & Record<`on${Capitalize<K>}Change`, (value: T) => void>
+
+/**
  * The state of a control that holds text: a text input, a text area, a select or a date, "2026-10-31".
  * @param initial - The text it starts with, or a function that gives it.
  * @returns The props of the control, the text and its setter.
@@ -159,6 +165,31 @@ export function useRadioState(
       onChange() {
         setChosen(value)
       }
-    })
+    }),
+    chosen,
+    setChosen
+  ]
+}
+
+/**
+ * The state that a component changes itself and leaves to its owner: `index` of a `Carousel`, `value` of `Tabs`,
+ * `open` of a `Menu`, or one of a component of the application, with a handler that is named alike.
+ * @param name - The name of the value among the props.
+ * @param initial - The value it starts with, or a function that gives it.
+ * @returns The value and the handler of its change as props, the value and its setter.
+ */
+export function usePropState<T, K extends string = 'value'>(
+  name: K,
+  initial: T | (() => T)
+): [props: PropStateProps<T, K>, value: T, setValue: Dispatch<SetStateAction<T>>] {
+  const [value, setValue] = useState(initial)
+
+  return [
+    {
+      [name]: value,
+      [`on${name.charAt(0).toUpperCase()}${name.slice(1)}Change`]: setValue
+    } as PropStateProps<T, K>,
+    value,
+    setValue
   ]
 }

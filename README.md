@@ -82,7 +82,7 @@ Each has a README in both packages, with examples, its props, its keys and what 
 
 A control has a `busy` state for the time an answer is on its way: it keeps focus and refuses what would change it.
 
-For React there are also [hooks](packages/react/src/hooks/README.md) that hold the state of a control. In Nanoviews a signal in `value` or `checked` does it. A behavior for an element of the application's own, such as a long press, is a [hook](packages/react/src/hooks/README.md#uselongpress) in React and a [custom event](packages/nanoviews/src/custom-events/README.md), a prop of any element, in Nanoviews.
+For React there are also [hooks](packages/react/src/hooks/README.md) that hold the state of a control, or of a component such as a `Carousel`. In Nanoviews a signal in `value`, `checked` or `index` does it. A behavior for an element of the application's own, such as a long press, is a [hook](packages/react/src/hooks/README.md#uselongpress) in React and a [custom event](packages/nanoviews/src/custom-events/README.md), a prop of any element, in Nanoviews.
 
 A recording of the microphone, such as for a voice note, is the hook `useAudioRecorder` in both packages, for [React](packages/react/src/hooks/README.md#useaudiorecorder) and for [Nanoviews](packages/nanoviews/src/hooks/README.md#useaudiorecorder): the button that starts it and ends it is one of the application's.
 

@@ -51,6 +51,7 @@ They are for React, and only the last three are for Nanoviews too. There a signa
 - [x] `useCheckboxGroupState`
 - [x] `useFileUrl`
 - [x] `useHydrated`
+- [x] `usePropState`
 - [x] `useAudioRecorder`
 - [x] `useSecondPressGuard`
 - [x] `useFileDropGuard`

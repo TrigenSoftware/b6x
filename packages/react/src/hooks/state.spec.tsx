@@ -11,15 +11,25 @@ import {
   renderHook,
   screen
 } from '@testing-library/react'
+import type { CarouselProps } from '../components/Carousel/index.ts'
 import { Checkbox } from '../components/Checkbox/index.ts'
+import type { MenuProps } from '../components/Menu/index.ts'
 import { Radio } from '../components/Radio/index.ts'
 import { Select } from '../components/Select/index.ts'
+import {
+  type TabsProps,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs
+} from '../components/Tabs/index.ts'
 import { TextArea } from '../components/TextArea/index.ts'
 import { TextInput } from '../components/TextInput/index.ts'
 import {
   useCheckboxGroupState,
   useCheckboxState,
   useNumberState,
+  usePropState,
   useRadioState,
   useTextState
 } from './index.ts'
@@ -399,6 +409,91 @@ describe('react', () => {
           expectTypeOf(size.current[1]).toEqualTypeOf<Size>()
           expectTypeOf(size.current[0]).parameter(0).toEqualTypeOf<Size>()
           expectTypeOf(none.current[1]).toEqualTypeOf<Size | undefined>()
+        })
+      })
+
+      describe('usePropState', () => {
+        function Plant() {
+          const [tabsProps, tab, setTab] = usePropState('value', 'notes')
+
+          return (
+            <>
+              <Tabs {...tabsProps}>
+                <TabList aria-label='Basil'>
+                  <Tab value='notes'>Notes</Tab>
+                  <Tab value='photos'>Photos</Tab>
+                </TabList>
+                <TabPanel value='notes'>Likes the sun</TabPanel>
+                <TabPanel value='photos'>Twelve of them</TabPanel>
+              </Tabs>
+              <button
+                type='button'
+                onClick={() => setTab('notes')}
+              >
+                Back
+              </button>
+              <output>
+                {tab}
+              </output>
+            </>
+          )
+        }
+
+        function getTab(name: string) {
+          return screen.getByRole('tab', {
+            name
+          })
+        }
+
+        it('should hold what a component changes', async () => {
+          render(
+            <Plant/>
+          )
+
+          expect(getTab('Notes')).toHaveAttribute('aria-selected', 'true')
+
+          await userEvent.click(getTab('Photos'))
+
+          expect(getTab('Photos')).toHaveAttribute('aria-selected', 'true')
+          expect(screen.getByRole('status')).toHaveTextContent('photos')
+        })
+
+        it('should change the component by its setter', async () => {
+          render(
+            <Plant/>
+          )
+          await userEvent.click(getTab('Photos'))
+          await userEvent.click(screen.getByRole('button'))
+
+          expect(getTab('Notes')).toHaveAttribute('aria-selected', 'true')
+        })
+
+        it('should name the handler after the value', () => {
+          const { result } = renderHook(() => usePropState<Size[], 'chosen'>('chosen', []))
+
+          act(() => result.current[0].onChosenChange(['M']))
+
+          expect(result.current[0].chosen).toEqual(['M'])
+          expect(result.current[1]).toEqual(['M'])
+        })
+
+        it('should start with what a function gives', () => {
+          const { result } = renderHook(() => usePropState('index', () => 2))
+
+          expect(result.current[0].index).toBe(2)
+        })
+
+        it('should be typed as the props of a component', () => {
+          const { result: page } = renderHook(() => usePropState('index', 0))
+          const { result: open } = renderHook(() => usePropState('open', false))
+          const { result: size } = renderHook(() => usePropState<Size>('value', 'S'))
+          const { result: number } = renderHook(() => usePropState('value', 0))
+
+          expectTypeOf(page.current[0]).toExtend<Pick<CarouselProps, 'index' | 'onIndexChange'>>()
+          expectTypeOf(open.current[0]).toExtend<Pick<MenuProps, 'open' | 'onOpenChange'>>()
+          expectTypeOf(size.current[0]).toExtend<Pick<TabsProps, 'value' | 'onValueChange'>>()
+          expectTypeOf(size.current[1]).toEqualTypeOf<Size>()
+          expectTypeOf(number.current[0]).not.toExtend<Pick<TabsProps, 'value' | 'onValueChange'>>()
         })
       })
     })

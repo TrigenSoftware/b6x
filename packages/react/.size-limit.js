@@ -5,7 +5,7 @@ import {
 
 export default [
   limitEntry('Root', 'index', '1.1 kB'),
-  limitEntry('Hooks', 'hooks/index', '2 kB'),
+  limitEntry('Hooks', 'hooks/index', '2.05 kB'),
   limitComponent('Button', '600 B'),
   limitComponent('TextInput', '500 B'),
   limitComponent('TextArea', '500 B'),

@@ -73,7 +73,7 @@ export function PlantPhotos({ photos }: PlantPhotosProps) {
 }
 ```
 
-Each child is a page.
+Each child is a page. The [hook](../../hooks/README.md#usepropstate) `usePropState('index', 0)` gives the state together with `index` and `onIndexChange`.
 
 ## Props
 

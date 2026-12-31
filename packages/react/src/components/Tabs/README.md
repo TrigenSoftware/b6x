@@ -56,6 +56,8 @@ export function PlantTabs() {
 
 The panels that are not selected stay in the page, hidden, with what was done in them, such as the text of the notes. What is to come only with its tab, such as the photos here, is rendered under a condition.
 
+The [hook](../../hooks/README.md#usepropstate) `usePropState('value', 'notes')` gives the state together with `value` and `onValueChange`.
+
 ## Props
 
 ### Tabs

@@ -9,6 +9,7 @@ Hooks for the controls, for the components of your own and for the whole applica
 | [`useCheckboxState`](#usecheckboxstate) | Holds whether a `Checkbox` is ticked. |
 | [`useCheckboxGroupState`](#usecheckboxgroupstate) | Holds the ticked values of a group of `Checkbox`. |
 | [`useRadioState`](#useradiostate) | Holds the chosen value of a group of `Radio`. |
+| [`usePropState`](#usepropstate) | Holds what a component changes itself: the page of a `Carousel`, the tab of `Tabs`, whether a `Menu` is open. |
 | [`useId`](#useid) | Gives the id that the parts of a component are wired by. |
 | [`useHydrated`](#usehydrated) | Tells whether the browser has taken over what the server rendered. |
 | [`useFileUrl`](#usefileurl) | Gives the address of a chosen file, to show it before it is sent. |
@@ -215,6 +216,59 @@ The setter takes the whole list, such as that of a checkbox for all of them, whi
 The chosen value of a group of `Radio`: one hook for the whole group. In place of the props it gives a function that makes them for the radio of a value, such as `getLightProps('sun')` of the example above. The `name` that makes the radios a group is up to you.
 
 The type argument names the values, as `Light` does there. Without `initial` none of them is chosen, and the value is `undefined` until one is.
+
+## usePropState
+
+A component that changes a state itself and leaves it to its owner has two props for that: the value, and the handler of its change, which is named after it. They are `index` and `onIndexChange` of a [`Carousel`](../components/Carousel/README.md), `value` and `onValueChange` of [`Tabs`](../components/Tabs/README.md), `open` and `onOpenChange` of a [`Menu`](../components/Menu/README.md). `usePropState` takes the name of the value and gives both, and then what `useState` does:
+
+```tsx
+import { Button } from '@b6x/react/components/Button'
+import { Carousel } from '@b6x/react/components/Carousel'
+import { usePropState } from '@b6x/react/hooks'
+
+interface Photo {
+  src: string
+  alt: string
+}
+
+interface PlantPhotosProps {
+  photos: Photo[]
+}
+
+export function PlantPhotos({ photos }: PlantPhotosProps) {
+  const [carouselProps, index, setIndex] = usePropState('index', 0)
+
+  return (
+    <>
+      <Carousel
+        {...carouselProps}
+        aria-label='Photos'
+      >
+        {photos.map(({ src, alt }) => (
+          <img
+            key={src}
+            src={src}
+            alt={alt}
+          />
+        ))}
+      </Carousel>
+      <Button
+        disabled={index === photos.length - 1}
+        onClick={() => setIndex(index + 1)}
+      >
+        Next
+      </Button>
+    </>
+  )
+}
+```
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `name` | `string` | The name of the value. A component of your own has any, as long as its handler is named alike: `chosen` and `onChosenChange`. |
+| `initial` | `T \| (() => T)` | The value it starts with, or a function that gives it, as in `useState`. |
+
+A type argument names the values, as in `usePropState<Light>('value', 'sun')`. `Tabs` take that as it is, while the setter of a `useState<Light>` does not pass the types of their `onValueChange`. A name other than `value` stands after it: `usePropState<Light[], 'chosen'>('chosen', [])`.
 
 ## useId
 

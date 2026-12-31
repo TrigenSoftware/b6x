@@ -135,5 +135,6 @@ An import names what it takes: no entry gathers the components.
 - What a hook of a behavior and its custom event do is one function of `@b6x/common`, such as `watchLongPress`: it takes any element, of HTML or SVG, and returns what stops it.
 - A hook of a state is named by the kind of the value, not by the component: `useTextState` serves an input, a text area and a select. The names pair with the fields of nano_kit forms, `useTextField` and `useTextState`.
 - It returns the props of the control first, as those fields do, and then what `useState` does: `[props, value, setValue]`. Every control takes the props, and few owners need the setter. A group of controls has one state, and a function in place of the props: `getProps(value)`.
-- The props are the native ones, and only those the state needs.
+- The props of a control are the native ones, and only those the state needs.
+- A value and a callback of a component, such as `index` and `onIndexChange`, have one hook for all of them, `usePropState('index', 0)`. It takes the name of the value and makes that of the callback from it, so it serves the components of an application too, and a new pair of ours is named by the same rule.
 - A component that wires its parts by an id lets its consumer leave the `id` out: `useId(id)`, from `hooks` in React and from Nanoviews itself, gives the one it has, or makes one.
