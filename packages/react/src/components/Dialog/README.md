@@ -117,6 +117,8 @@ It has no props of its own. It takes those of a `<div>`, `className` and `ref` t
 
 A `DialogCloseButton`, such as Close or Cancel, asks the same as Escape: `onCancel` hears of its press, and while `closedby` is `none` nothing comes of it. What is no button asks so by `requestClose(element)` of `@b6x/react`, with the dialog or anything in it: a press on the dark around a photo does in a [photo viewer](../Carousel/README.md#a-photo-viewer).
 
+What it stands in may be hidden while it is open, as a bar that only a phone has is once the phone is turned, and the dialog goes out of sight with that. It is asked to close then too: a modal that nobody sees would keep the page out of reach. One that stays, as `closedby` is `none` or `onCancel` prevents that, is back with its place.
+
 A `<form method='dialog'>` in it closes it once it is sent, by its way out too, and the `value` of the pressed button is its `returnValue`. That is no question: neither `onCancel` nor `closedby` hears of it, and `event.preventDefault()` in the `onSubmit` of the form keeps it open.
 
 `onClose` comes after its owner has closed it as well. So a press that calls the same handler itself, rather than ask, runs it twice. Setting `open` to `false` again changes nothing, but a step back in the history would be made twice.

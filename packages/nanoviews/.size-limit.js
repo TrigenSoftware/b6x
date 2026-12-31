@@ -23,8 +23,8 @@ export default [
   limitComponent('PasswordGroup', '1.45 kB'),
   limitComponent('VisuallyHidden', '300 B'),
   limitComponent('Status', '300 B'),
-  limitComponent('Dialog', '1.6 kB', '{ Dialog }'),
-  limitEntry('Dialog with its parts', 'components/Dialog/index', '2.45 kB'),
+  limitComponent('Dialog', '1.65 kB', '{ Dialog }'),
+  limitEntry('Dialog with its parts', 'components/Dialog/index', '2.5 kB'),
   limitComponent('Popover', '1.3 kB'),
   limitComponent('Menu', '2.3 kB'),
   limitComponent('Combobox', '3.15 kB'),
@@ -40,6 +40,6 @@ export default [
   limitEntry('Carousel with its loop', 'components/Carousel/index', '1.75 kB'),
   limitComponent('ZoomArea', '2.1 kB'),
   limitComponent('AudioPlayer', '1.8 kB'),
-  limitComponent('Form', '1.3 kB'),
-  limitEntry('FormMessage', 'components/Form/index', '200 B', '{ FormMessage }')
+  limitComponent('Form', '1.35 kB'),
+  limitEntry('FormMessage', 'components/Form/index', '250 B', '{ FormMessage }')
 ]

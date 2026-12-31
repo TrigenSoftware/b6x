@@ -48,8 +48,8 @@ export interface DialogProps extends Omit<ComponentPropsWithRef<'dialog'>, 'open
    */
   'data-hiding'?: never
   /**
-   * It is asked to close, by Escape, the back gesture, a press on the backdrop or a pull: prevented,
-   * it stays.
+   * It is asked to close, by Escape, the back gesture, a press on the backdrop, a pull or a breakpoint
+   * that hides what it stands in: prevented, it stays.
    */
   onCancel?(event: SyntheticEvent<HTMLDialogElement>): void
   /**

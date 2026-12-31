@@ -111,6 +111,60 @@ export const Invalid: Story = {
   )
 }
 
+/** Left, the field has an error in place of the offer. A press on Use it leaves focus in the field, so it is not lost to that */
+export const WithButtonInMessage: Story = {
+  render: function Render(props) {
+    const fieldRef = useRef<HTMLInputElement>(null)
+    const [email, setEmail] = useState('anna@exmaple.com')
+    const [error, setError] = useState('')
+    const misspelled = email.endsWith('@exmaple.com')
+
+    return (
+      <Form {...props}>
+        <FormField
+          id='email'
+          invalid={Boolean(error)}
+          onBlur={({ currentTarget, relatedTarget }) => {
+            // Not as the keyboard goes to the button, which is a part of the field
+            if (!currentTarget.contains(relatedTarget) && misspelled) {
+              setError('There is no exmaple.com')
+            }
+          }}
+        >
+          <FormLabel>Email</FormLabel>
+          <FormControl
+            ref={fieldRef}
+            as={TextInput}
+            type='email'
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value)
+              setError('')
+            }}
+          />
+          <FormMessage>
+            {error || (misspelled && (
+              <>
+                Did you mean example.com?
+                {' '}
+                <FormButton
+                  as={Button}
+                  onClick={() => {
+                    fieldRef.current?.focus()
+                    setEmail('anna@example.com')
+                  }}
+                >
+                  Use it
+                </FormButton>
+              </>
+            ))}
+          </FormMessage>
+        </FormField>
+      </Form>
+    )
+  }
+}
+
 /** Each press of Sign in is refused: the refusal goes while the form is busy, and comes into view again */
 export const Refused: Story = {
   render: function Render({ onSubmit, ...props }) {

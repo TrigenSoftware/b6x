@@ -32,6 +32,8 @@ let place: number | undefined
 let keyboardPlace: number | undefined
 // How a dialog that is asked to close now goes out, for its `data-hiding`
 let way = ''
+// Hears of each open dialog that what it stands in is hidden
+let observer: ResizeObserver | undefined
 
 function stay(dialog: HTMLDialogElement) {
   stopHiding(dialog)
@@ -44,6 +46,17 @@ function onScroll() {
     keyboardPlace = scrollY
   } else {
     place = scrollY
+  }
+}
+
+// A breakpoint may hide what an open dialog stands in, such as a bar that only a phone has: a modal that nobody
+// sees would keep the page out of reach
+function onResize(entries: ResizeObserverEntry[]) {
+  // The last one opened first: one inside another goes from the page with that, and would tell its owner nothing
+  for (const { target } of entries.reverse()) {
+    if ((target as HTMLDialogElement).open && !target.checkVisibility()) {
+      requestClose(target)
+    }
   }
 }
 
@@ -99,6 +112,8 @@ export function showDialog(dialog: HTMLDialogElement) {
 
   rememberFocus(dialog, opener)
   dialog.showModal()
+  observer ??= new ResizeObserver(onResize)
+  observer.observe(dialog)
 
   // One that comes back has its contents already, and the browser has put focus on the first of them
   if (isTouch()) {
@@ -123,6 +138,9 @@ export function showDialog(dialog: HTMLDialogElement) {
  * @param dialog - The dialog to close.
  */
 export function closeDialog(dialog: HTMLDialogElement) {
+  // Or Firefox would keep it in memory for good, gone from the page
+  observer?.unobserve(dialog)
+
   if (!dialog.open) {
     return
   }

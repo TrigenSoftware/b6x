@@ -25,6 +25,10 @@ import {
   swap_
 } from 'nanoviews'
 import {
+  keepFocus,
+  unlessPrevented
+} from '@b6x/common'
+import {
   getDescribedBy,
   getHintId,
   getMessageId,
@@ -287,15 +291,19 @@ export interface FormHintProps extends Omit<Attributes<'div'>, 'id'> {}
 
 /**
  * What to know before filling in the control of its field, or the controls of its fieldset: read with
- * each as its description.
+ * each as its description. A press on a button in it leaves focus in the control, as in a `FormMessage`.
  */
-export const FormHint = /* @__PURE__ */ component$((props: FormHintProps, children) => {
+export const FormHint = /* @__PURE__ */ component$(({
+  onMouseDown,
+  ...props
+}: FormHintProps, children) => {
   const { id } = inject(FormField$)
 
   return (
     div({
       ...props,
-      id: getHintId(id)
+      id: getHintId(id),
+      onMouseDown: unlessPrevented(onMouseDown, keepFocus)
     })(
       ...children
     )
@@ -307,10 +315,13 @@ export interface FormMessageProps extends Omit<Attributes<'div'>, 'id'> {}
 /**
  * What a field or a fieldset has to say of what is in it, such as an error: announced as it comes, and
  * read with the control as its description. Render it without a message too: one that comes into the
- * page together with its words may go unheard. Empty, it takes no place in the layout.
+ * page together with its words may go unheard. Empty, it takes no place in the layout. A press on a
+ * button in it leaves focus in the control: checked as if the person had left it, the control would have
+ * an error, which may take the button away before the press has ended.
  */
 export const FormMessage = /* @__PURE__ */ component$(({
   class: className,
+  onMouseDown,
   ...props
 }: FormMessageProps, children) => {
   const { id } = inject(FormField$)
@@ -320,7 +331,8 @@ export const FormMessage = /* @__PURE__ */ component$(({
       class: [styles.message, className],
       'aria-live': 'polite',
       ...props,
-      id: getMessageId(id)
+      id: getMessageId(id),
+      onMouseDown: unlessPrevented(onMouseDown, keepFocus)
     })(
       ...children
     )
@@ -337,9 +349,10 @@ export interface FormRefusalProps extends Omit<Attributes<'div'>, 'role' | 'iner
 
 /**
  * Why a field has not taken what it was given, such as a file that is too large. It stands in the `FormMessage` of
- * the field or the fieldset, is brought into view as it comes, and is announced each time. The field keeps what it
- * held, so it is not `invalid` by that. It holds words, or a card of them, and nothing that takes focus: they are
- * drawn anew as they are announced, a moment after they are seen, and it is `inert` until then.
+ * the field or the fieldset, or in a live region of a control that says it itself, is brought into view as it comes,
+ * and is announced each time. The field keeps what it held, so it is not `invalid` by that. It holds words, or a card
+ * of them, and nothing that takes focus: they are drawn anew as they are announced, a moment after they are seen, and
+ * it is `inert` until then.
  */
 export const FormRefusal = /* @__PURE__ */ component$(({
   ref,

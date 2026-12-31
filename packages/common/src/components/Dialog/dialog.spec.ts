@@ -10,6 +10,7 @@ import { userEvent } from 'vitest/browser'
 import { stubFinger } from '@b6x/test/focus'
 import {
   append,
+  drawPage,
   scrollPage
 } from '@b6x/test/page'
 import { touch } from '@b6x/test/touch'
@@ -173,6 +174,69 @@ describe('common', () => {
             await closed(get('dialog'))
 
             expect(onClose).toHaveReturnedWith(1000)
+          })
+        })
+
+        describe('in a place that is hidden', () => {
+          function listen(...ids: string[]) {
+            const asked: string[] = []
+
+            for (const id of ids) {
+              get(id).addEventListener('cancel', () => asked.push(id))
+              showDialog(get(id))
+            }
+
+            return asked
+          }
+
+          async function toggleBar(hidden: boolean) {
+            get<HTMLDivElement>('bar').hidden = hidden
+            await drawPage()
+          }
+
+          beforeEach(() => append(`
+            <div id="bar">
+              <dialog id="question">Sure?</dialog>
+              <dialog id="sheet">Basil</dialog>
+            </div>
+          `))
+
+          it('should ask the dialog to close, each time', async () => {
+            const asked = listen('sheet')
+
+            await drawPage()
+
+            expect(asked).toEqual([])
+
+            await toggleBar(true)
+
+            expect(asked).toEqual(['sheet'])
+
+            await toggleBar(false)
+            await toggleBar(true)
+
+            expect(asked).toEqual(['sheet', 'sheet'])
+          })
+
+          it('should ask the last of two first', async () => {
+            const asked = listen('sheet', 'question')
+
+            await drawPage()
+            await toggleBar(true)
+
+            expect(asked).toEqual(['question', 'sheet'])
+          })
+
+          it('should ask nothing of one that has closed, on its own too', async () => {
+            const asked = listen('sheet', 'question')
+
+            await drawPage()
+            closeDialog(get('question'))
+            get('sheet').close()
+            await drawPage()
+            await toggleBar(true)
+
+            expect(asked).toEqual([])
           })
         })
 

@@ -8,7 +8,10 @@ import {
   vi
 } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import type { ReactNode } from 'react'
+import {
+  type ReactNode,
+  useState
+} from 'react'
 import { renderToString } from 'react-dom/server'
 import {
   act,
@@ -724,6 +727,31 @@ describe('react', () => {
         })
       })
 
+      describe('FormHint', () => {
+        it('should leave focus in the control when a button in it is pressed', async () => {
+          const onClick = vi.fn()
+          const onBlur = vi.fn()
+
+          render(
+            <FormField>
+              <FormControl
+                as={TextInput}
+                onBlur={onBlur}
+              />
+              <FormHint>
+                <button onClick={onClick}>Make one up</button>
+              </FormHint>
+            </FormField>
+          )
+          screen.getByRole('textbox').focus()
+          await userEvent.click(screen.getByRole('button'))
+
+          expect(onClick).toHaveBeenCalledOnce()
+          expect(onBlur).not.toHaveBeenCalled()
+          expect(screen.getByRole('textbox')).toHaveFocus()
+        })
+      })
+
       describe('FormMessage', () => {
         it('should be a live region before its message comes', () => {
           const renderMessage = (message?: string) => (
@@ -768,6 +796,37 @@ describe('react', () => {
           rerender(renderField('No such email'))
 
           expect(field.offsetHeight).toBeGreaterThan(control.offsetHeight + 10)
+        })
+
+        it('should not lose the press on a button in it to the error of a control that is left', async () => {
+          const onMouseDown = vi.fn()
+          const onClick = vi.fn()
+
+          function Field() {
+            const [error, setError] = useState('')
+
+            return (
+              <FormField>
+                <FormControl
+                  as={TextInput}
+                  onBlur={() => setError('Choose a plant')}
+                />
+                <FormMessage onMouseDown={onMouseDown}>
+                  {error || <button onClick={onClick}>Show the guesses</button>}
+                </FormMessage>
+              </FormField>
+            )
+          }
+
+          render(
+            <Field/>
+          )
+          screen.getByRole('textbox').focus()
+          await userEvent.click(screen.getByRole('button'))
+
+          expect(onClick).toHaveBeenCalledOnce()
+          expect(onMouseDown).toHaveBeenCalledOnce()
+          expect(screen.getByRole('textbox')).toHaveFocus()
         })
       })
 

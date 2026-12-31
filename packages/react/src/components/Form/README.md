@@ -284,10 +284,14 @@ They have no props of their own. A `FormLabel` takes those of a `<label>`, but f
 
 - Render the `FormMessage` without a message too: it is announced as it comes when its place is in the page before it. Empty, it takes no room.
 - Say `invalid={false}` while nothing is wrong. Left to itself, Chrome tells a screen reader that an empty `required` select, checkbox or radio is invalid before anyone has touched it.
+- Beside an icon the words stand in an element of their own, to flow as one text. Both come and go with the message: without one it stays `:empty`, and a screen reader reads new words once.
+- A press on a button in it or in a `FormHint`, such as Try again, leaves focus in the control, as in an [`InputGroup`](../InputGroup/README.md): a phone keeps its keyboard, and the control is not checked as if the person had left it. The error of that could take the button away before the press has ended.
+- The keyboard goes to such a button by Tab, so check the control as focus leaves the whole field: in `onBlur` of the `FormField`, when `event.relatedTarget` is not in it. A button that goes with its press gives focus to the control first.
 
 ## Refusal
 
 - It stands in the `FormMessage` of its field or of its fieldset, in place of an error. Where the two stand together, put the words of each in a `<p>`, or a screen reader reads both as either comes.
+- A control of your own may say it itself, in a line inside its frame: in a `<div aria-live='polite'>` that is in the page before it. A `FormMessage` there would have the id of the one of the field round the control.
 - It is brought into view each time, and the on-screen keyboard goes down where it covers it, as for a result.
 - A screen reader passes over words that it has just read. So a refusal is `inert` for a fifth of a second as it comes, seen and not heard, and then what is in it is drawn anew: words, or a card of them, and nothing that takes focus. An animation of its coming is for the refusal itself.
 - A card in it has no `role='alert'` of its own, or it would be announced twice.

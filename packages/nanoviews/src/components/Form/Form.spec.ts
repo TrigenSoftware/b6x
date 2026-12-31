@@ -19,6 +19,7 @@ import {
   signal
 } from 'nanoviews/store'
 import {
+  button,
   context$,
   div,
   legend,
@@ -692,6 +693,38 @@ describe('nanoviews', () => {
         })
       })
 
+      describe('FormHint', () => {
+        it('should leave focus in the control when a button in it is pressed', async () => {
+          const onClick = vi.fn()
+          const onBlur = vi.fn()
+
+          render(() => (
+            Form()(
+              FormField()(
+                FormControl({
+                  as: TextInput,
+                  onBlur
+                }),
+                FormHint()(
+                  button({
+                    type: 'button',
+                    onClick
+                  })(
+                    'Make one up'
+                  )
+                )
+              )
+            )
+          ))
+          screen.getByRole('textbox').focus()
+          await userEvent.click(screen.getByRole('button'))
+
+          expect(onClick).toHaveBeenCalledOnce()
+          expect(onBlur).not.toHaveBeenCalled()
+          expect(screen.getByRole('textbox')).toHaveFocus()
+        })
+      })
+
       describe('FormMessage', () => {
         it('should be a live region before its message comes', () => {
           const $message = signal('')
@@ -741,6 +774,46 @@ describe('nanoviews', () => {
           $message('No such email')
 
           expect(field.offsetHeight).toBeGreaterThan(control.offsetHeight + 10)
+        })
+
+        it('should not lose the press on a button in it to the error of a control that is left', async () => {
+          const $error = signal('')
+          const onMouseDown = vi.fn()
+          const onClick = vi.fn()
+
+          render(() => (
+            Form()(
+              FormField()(
+                FormControl({
+                  as: TextInput,
+                  onBlur() {
+                    $error('Choose a plant')
+                  }
+                }),
+                FormMessage({
+                  onMouseDown
+                })(
+                  if_($error)(
+                    () => $error,
+                    () => (
+                      button({
+                        type: 'button',
+                        onClick
+                      })(
+                        'Show the guesses'
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          ))
+          screen.getByRole('textbox').focus()
+          await userEvent.click(screen.getByRole('button'))
+
+          expect(onClick).toHaveBeenCalledOnce()
+          expect(onMouseDown).toHaveBeenCalledOnce()
+          expect(screen.getByRole('textbox')).toHaveFocus()
         })
       })
 

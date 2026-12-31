@@ -9,6 +9,7 @@ import {
 } from 'nanoviews/store'
 import { fn } from 'storybook/test'
 import {
+  fragment,
   label,
   legend,
   if_
@@ -117,6 +118,61 @@ export const Invalid: Story = {
       )
     )
   )
+}
+
+/** Left, the field has an error in place of the offer. A press on Use it leaves focus in the field, so it is not lost to that */
+export const WithButtonInMessage: Story = {
+  render: (props) => {
+    const $field = signal<HTMLInputElement | null>(null)
+    const $email = signal('anna@exmaple.com')
+    const $error = signal('')
+    const $misspelled = computed(() => $email().endsWith('@exmaple.com'))
+
+    return (
+      Form(props)(
+        FormField({
+          id: 'email',
+          invalid: () => Boolean($error()),
+          onFocusOut({ currentTarget, relatedTarget }) {
+            // Not as the keyboard goes to the button, which is a part of the field
+            if (!currentTarget.contains(relatedTarget as Node | null) && $misspelled()) {
+              $error('There is no exmaple.com')
+            }
+          }
+        })(
+          FormLabel()('Email'),
+          FormControl({
+            ref: $field,
+            as: TextInput,
+            type: 'email',
+            value: $email,
+            onInput() {
+              $error('')
+            }
+          }),
+          FormMessage()(
+            if_($error)(
+              () => $error,
+              () => if_($misspelled)(
+                () => fragment(
+                  'Did you mean example.com? ',
+                  FormButton({
+                    as: Button,
+                    onClick() {
+                      $field()?.focus()
+                      $email('anna@example.com')
+                    }
+                  })(
+                    'Use it'
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  }
 }
 
 /** Each press of Sign in is refused: the refusal goes while the form is busy, and comes into view again */

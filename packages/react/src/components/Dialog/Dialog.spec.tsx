@@ -1,11 +1,15 @@
 import {
+  afterEach,
   describe,
   expect,
   expectTypeOf,
   it,
   vi
 } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import {
+  page,
+  userEvent
+} from 'vitest/browser'
 import {
   type SyntheticEvent,
   StrictMode,
@@ -426,6 +430,60 @@ describe('react', () => {
         fireEvent.click(screen.getByText('Basil'))
 
         expect(dialog.open).toBe(true)
+      })
+
+      describe('where a breakpoint hides what it stands in', () => {
+        const renderBar = (props?: Omit<DialogProps, 'open'>) => render(
+          <>
+            <style>
+              {'@media (width < 600px) { .bar { display: none } }'}
+            </style>
+            <div className='bar'>
+              <Owner {...props}>
+                <p>Basil</p>
+              </Owner>
+            </div>
+            <button>Page</button>
+          </>
+        )
+
+        afterEach(() => page.viewport(1280, 720))
+
+        it('should close, and leave the page in reach', async () => {
+          const onClose = vi.fn()
+
+          renderBar({
+            onClose
+          })
+
+          const dialog = await open()
+
+          await page.viewport(500, 720)
+          await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
+
+          expect(dialog.open).toBe(false)
+
+          await userEvent.click(screen.getByText('Page'))
+
+          expect(screen.getByText('Page')).toHaveFocus()
+        })
+
+        it('should stay when its owner prevents that, and be back with its place', async () => {
+          const onCancel = vi.fn((event: SyntheticEvent) => event.preventDefault())
+
+          renderBar({
+            onCancel
+          })
+
+          const dialog = await open()
+
+          await page.viewport(500, 720)
+          await waitFor(() => expect(onCancel).toHaveBeenCalledOnce())
+          await page.viewport(1280, 720)
+
+          expect(dialog.matches(':modal')).toBe(true)
+          expect(dialog).toBeVisible()
+        })
       })
 
       it('should keep its contents until it has left', async () => {
