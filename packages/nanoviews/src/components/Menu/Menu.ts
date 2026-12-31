@@ -5,11 +5,8 @@ import {
   signal
 } from 'nanoviews/store'
 import {
-  type Attributes,
-  type Children,
-  type ComponentInstance,
-  type PolymorphicTarget,
-  type PropsOf,
+  type ElementFactory,
+  type PolymorphicProps,
   component$,
   context$,
   effect$,
@@ -17,13 +14,14 @@ import {
   polymorphic$,
   useId
 } from 'nanoviews'
+import { unlessPrevented } from '@b6x/common'
 import {
   focusMenu,
   getMenuId,
   pressMenuKey,
   pressMenuTriggerKey
 } from '@b6x/common/components/Menu'
-import styles from '@b6x/common/components/Menu/Menu.module.css'
+import itemsStyles from '@b6x/common/items.module.css'
 import {
   type ButtonProps,
   Button
@@ -76,7 +74,8 @@ export const Menu = /* @__PURE__ */ component$((props: MenuProps, children) => (
   )
 ))
 
-interface BaseMenuTriggerProps {
+export interface MenuTriggerProps extends PolymorphicProps<'button'> {
+  as: ElementFactory<'button'>
   /**
    * That of its `Menu`.
    */
@@ -86,24 +85,16 @@ interface BaseMenuTriggerProps {
   'aria-controls'?: never
 }
 
-export type MenuTriggerProps<T extends PolymorphicTarget> = BaseMenuTriggerProps & {
-  as: T
-} & Omit<PropsOf<T>, keyof BaseMenuTriggerProps | 'as'>
-
-interface AnyTriggerProps extends Attributes<'button'> {
-  as(props: Attributes<'button'>): ComponentInstance
-}
-
 /**
  * The button that opens a `Menu`, the one given in `as`. A second press of it closes the menu.
  */
-export const MenuTrigger = /* @__PURE__ */ component$(({
+export const MenuTrigger = /* @__PURE__ */ polymorphic$(({
   ref,
   as,
   onClick,
   onKeyDown,
   ...props
-}: AnyTriggerProps, children: Children) => {
+}: MenuTriggerProps, children) => {
   const {
     id,
     $trigger,
@@ -115,16 +106,8 @@ export const MenuTrigger = /* @__PURE__ */ component$(({
       ...props,
       ref: [$trigger, ref],
       id,
-      onClick(event) {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          $open(!$open())
-        }
-      },
-      onKeyDown(event) {
-        onKeyDown?.(event)
-
+      onClick: unlessPrevented(onClick, () => $open(!$open())),
+      onKeyDown: unlessPrevented(onKeyDown, (event) => {
         const start = pressMenuTriggerKey(event)
 
         if (start && !$open()) {
@@ -132,7 +115,7 @@ export const MenuTrigger = /* @__PURE__ */ component$(({
           // It has opened by now, with focus on the first
           focusMenu(id, start)
         }
-      },
+      }),
       'aria-haspopup': 'menu',
       'aria-expanded': $open,
       'aria-controls': getMenuId(id)
@@ -140,7 +123,7 @@ export const MenuTrigger = /* @__PURE__ */ component$(({
       ...children
     )
   )
-}) as <T extends PolymorphicTarget>(props: MenuTriggerProps<T>) => ReturnType<T>
+})
 
 export interface MenuListProps extends Omit<PopoverProps, 'id' | 'open' | 'anchor' | 'role' | 'tabIndex' | 'onCancel' | 'aria-label' | 'aria-labelledby'> {
   /**
@@ -187,7 +170,7 @@ export const MenuList = /* @__PURE__ */ component$(({
 
   return (
     Popover({
-      class: [styles.list, className],
+      class: [itemsStyles.list, className],
       ...props,
       id: getMenuId(id),
       open: $open,
@@ -197,13 +180,11 @@ export const MenuList = /* @__PURE__ */ component$(({
         event.preventDefault()
         onClose()
       },
-      onKeyDown(event) {
-        onKeyDown?.(event)
-
+      onKeyDown: unlessPrevented(onKeyDown, (event) => {
         if (pressMenuKey(event)) {
           onClose()
         }
-      },
+      }),
       role: 'menu',
       'aria-labelledby': id
     })(
@@ -214,7 +195,7 @@ export const MenuList = /* @__PURE__ */ component$(({
   )
 })
 
-interface BaseMenuItemProps {
+export interface MenuItemProps extends ButtonProps {
   /**
    * A choice is a `menuitemradio`, or a `menuitemcheckbox` where a few may be chosen, with
    * `aria-checked`.
@@ -225,8 +206,6 @@ interface BaseMenuItemProps {
    */
   tabIndex?: never
 }
-
-export type MenuItemProps = BaseMenuItemProps & Omit<ButtonProps, keyof BaseMenuItemProps>
 
 /**
  * An item of a `MenuList`: a `Button`, or with `as` a link, which Space presses too. Chosen, it closes the
@@ -242,17 +221,11 @@ export const MenuItem = /* @__PURE__ */ polymorphic$(({
 
   return (
     Button({
-      class: [styles.item, className],
+      class: [itemsStyles.item, className],
       role: 'menuitem',
       ...props,
       tabIndex: -1,
-      onClick(event) {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          $open(false)
-        }
-      }
+      onClick: unlessPrevented(onClick, () => $open(false))
     })(
       ...children
     )

@@ -5,28 +5,6 @@ import type {
 import { isShortcut } from './events.ts'
 
 /**
- * The item after another one, and after the last the first, as by an arrow.
- * @param items - The items.
- * @param item - The one to go from. From none of them it goes to the first.
- * @returns The item, unless there is none at all.
- */
-/* @__NO_SIDE_EFFECTS__ */
-export function getNextItem<T>(items: T[], item: T | null): T | undefined {
-  return items[(items.indexOf(item!) + 1) % items.length]
-}
-
-/**
- * The item before another one, and before the first the last, as by an arrow.
- * @param items - The items.
- * @param item - The one to go from. From none of them it goes to the last.
- * @returns The item, unless there is none at all.
- */
-/* @__NO_SIDE_EFFECTS__ */
-export function getPreviousItem<T>(items: T[], item: T | null) {
-  return items.at(Math.max(items.indexOf(item!), 0) - 1)
-}
-
-/**
  * Give focus to the first of items that takes it: one that is disabled or hidden does not.
  * @param items - The items.
  * @param options - Those of `focus()`.
@@ -93,7 +71,7 @@ export function pressItemKey(event: KeyEvent & FocusingEvent, list: Element, ite
   const target = event.target as HTMLElement
 
   // Pressed between its items, the list has focus itself, and scrolls by the arrows
-  if (items.includes(target) && !event.defaultPrevented && !isShortcut(event)) {
+  if (items.includes(target) && !isShortcut(event)) {
     const item = focusByKey(items, target, event.key, getArrows(list))
 
     if (item) {

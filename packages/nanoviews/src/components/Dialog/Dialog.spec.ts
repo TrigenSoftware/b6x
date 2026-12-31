@@ -359,6 +359,19 @@ describe('nanoviews', () => {
         expect(dialog.open).toBe(true)
       })
 
+      it('should stay at a press on the backdrop that is prevented', async () => {
+        render(Owner({
+          closedBy: 'any',
+          onClick: event => event.preventDefault()
+        }))
+
+        const dialog = await open()
+
+        pressBackdrop(dialog)
+
+        expect(dialog.open).toBe(true)
+      })
+
       it('should stay at the end of a selection and at the second press of a double one', async () => {
         render(Owner({
           closedBy: 'any'
@@ -465,6 +478,29 @@ describe('nanoviews', () => {
         expect(screen.getByText('Open')).toHaveFocus()
 
         style.remove()
+      })
+
+      it('should stay at a submit that is prevented', async () => {
+        render(Owner({
+          onSubmit: event => event.preventDefault()
+        })(
+          form({
+            method: 'dialog'
+          })(
+            Button({
+              type: 'submit'
+            })(
+              'Yes'
+            )
+          )
+        ))
+
+        const dialog = await open()
+
+        fireEvent.click(screen.getByText('Yes'))
+
+        expect(dialog.open).toBe(true)
+        expect(dialog).not.toHaveAttribute('data-hiding')
       })
 
       it('should give focus back when it is taken out of the page open', async () => {

@@ -1,263 +1,44 @@
-import { modifyRolldownConfig } from '../../scripts/size-limit.js'
+import {
+  limitComponent,
+  limitEntry
+} from '../../scripts/size-limit.js'
 
 export default [
-  {
-    name: 'Root',
-    path: 'dist/index.js',
-    import: '*',
-    limit: '1.05 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Hooks',
-    path: 'dist/hooks/index.js',
-    import: '*',
-    limit: '2 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Button',
-    path: 'dist/components/Button/index.js',
-    import: '*',
-    limit: '600 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'TextInput',
-    path: 'dist/components/TextInput/index.js',
-    import: '*',
-    limit: '500 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'TextArea',
-    path: 'dist/components/TextArea/index.js',
-    import: '*',
-    limit: '500 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Select',
-    path: 'dist/components/Select/index.js',
-    import: '*',
-    limit: '650 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'DateInput',
-    path: 'dist/components/DateInput/index.js',
-    import: '*',
-    limit: '800 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'DatePicker',
-    path: 'dist/components/DatePicker/index.js',
-    import: '*',
-    limit: '1.25 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'FileInput',
-    path: 'dist/components/FileInput/index.js',
-    import: '*',
-    limit: '1.1 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'FilePicker',
-    path: 'dist/components/FilePicker/index.js',
-    import: '*',
-    limit: '1.15 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'FileDropZone',
-    path: 'dist/components/FileDropZone/index.js',
-    import: '*',
-    limit: '600 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Checkbox',
-    path: 'dist/components/Checkbox/index.js',
-    import: '*',
-    limit: '600 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Radio',
-    path: 'dist/components/Radio/index.js',
-    import: '*',
-    limit: '450 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'RangeInput',
-    path: 'dist/components/RangeInput/index.js',
-    import: '*',
-    limit: '700 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'InputGroup',
-    path: 'dist/components/InputGroup/index.js',
-    import: '*',
-    limit: '500 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'PasswordGroup',
-    path: 'dist/components/PasswordGroup/index.js',
-    import: '*',
-    limit: '1.55 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'VisuallyHidden',
-    path: 'dist/components/VisuallyHidden/index.js',
-    import: '*',
-    limit: '400 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Status',
-    path: 'dist/components/Status/index.js',
-    import: '*',
-    limit: '300 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Dialog',
-    path: 'dist/components/Dialog/index.js',
-    import: '{ Dialog }',
-    limit: '1.8 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Dialog with its parts',
-    path: 'dist/components/Dialog/index.js',
-    import: '*',
-    limit: '2.65 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Popover',
-    path: 'dist/components/Popover/index.js',
-    import: '*',
-    limit: '1.55 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Menu',
-    path: 'dist/components/Menu/index.js',
-    import: '*',
-    limit: '2.55 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Combobox',
-    path: 'dist/components/Combobox/index.js',
-    import: '*',
-    limit: '3.3 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Tooltip',
-    path: 'dist/components/Tooltip/index.js',
-    import: '*',
-    limit: '1.1 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Toaster',
-    path: 'dist/components/Toaster/index.js',
-    import: '*',
-    limit: '1.9 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Toolbar',
-    path: 'dist/components/Toolbar/index.js',
-    import: '*',
-    limit: '1.1 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Tabs',
-    path: 'dist/components/Tabs/index.js',
-    import: '*',
-    limit: '1.25 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Swap',
-    path: 'dist/components/Swap/index.js',
-    import: '*',
-    limit: '400 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'InfiniteScroll',
-    path: 'dist/components/InfiniteScroll/index.js',
-    import: '*',
-    limit: '1 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'SkipLink',
-    path: 'dist/components/SkipLink/index.js',
-    import: '*',
-    limit: '450 B',
-    modifyRolldownConfig
-  },
-  {
-    name: 'PullToRefresh',
-    path: 'dist/components/PullToRefresh/index.js',
-    import: '*',
-    limit: '1.2 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Carousel',
-    path: 'dist/components/Carousel/index.js',
-    import: '{ Carousel }',
-    limit: '1.35 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Carousel with its loop',
-    path: 'dist/components/Carousel/index.js',
-    import: '*',
-    limit: '1.9 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'ZoomArea',
-    path: 'dist/components/ZoomArea/index.js',
-    import: '*',
-    limit: '2.25 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'AudioPlayer',
-    path: 'dist/components/AudioPlayer/index.js',
-    import: '*',
-    limit: '1.9 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'Form',
-    path: 'dist/components/Form/index.js',
-    import: '*',
-    limit: '1.6 kB',
-    modifyRolldownConfig
-  },
-  {
-    name: 'FormMessage',
-    path: 'dist/components/Form/index.js',
-    import: '{ FormMessage }',
-    limit: '350 B',
-    modifyRolldownConfig
-  }
+  limitEntry('Root', 'index', '1.05 kB'),
+  limitEntry('Hooks', 'hooks/index', '2 kB'),
+  limitComponent('Button', '600 B'),
+  limitComponent('TextInput', '500 B'),
+  limitComponent('TextArea', '500 B'),
+  limitComponent('Select', '650 B'),
+  limitComponent('DateInput', '800 B'),
+  limitComponent('DatePicker', '1.25 kB'),
+  limitComponent('FileInput', '1.1 kB'),
+  limitComponent('FilePicker', '1.15 kB'),
+  limitComponent('FileDropZone', '600 B'),
+  limitComponent('Checkbox', '600 B'),
+  limitComponent('Radio', '450 B'),
+  limitComponent('RangeInput', '700 B'),
+  limitComponent('InputGroup', '500 B'),
+  limitComponent('PasswordGroup', '1.6 kB'),
+  limitComponent('VisuallyHidden', '400 B'),
+  limitComponent('Status', '300 B'),
+  limitComponent('Dialog', '1.8 kB', '{ Dialog }'),
+  limitEntry('Dialog with its parts', 'components/Dialog/index', '2.65 kB'),
+  limitComponent('Popover', '1.55 kB'),
+  limitComponent('Menu', '2.55 kB'),
+  limitComponent('Combobox', '3.35 kB'),
+  limitComponent('Tooltip', '1.15 kB'),
+  limitComponent('Toaster', '1.9 kB'),
+  limitComponent('Toolbar', '1.1 kB'),
+  limitComponent('Tabs', '1.25 kB'),
+  limitComponent('Swap', '400 B'),
+  limitComponent('InfiniteScroll', '1 kB'),
+  limitComponent('SkipLink', '500 B'),
+  limitComponent('PullToRefresh', '1.2 kB'),
+  limitComponent('Carousel', '1.35 kB', '{ Carousel }'),
+  limitEntry('Carousel with its loop', 'components/Carousel/index', '1.95 kB'),
+  limitComponent('ZoomArea', '2.25 kB'),
+  limitComponent('AudioPlayer', '1.9 kB'),
+  limitComponent('Form', '1.6 kB'),
+  limitEntry('FormMessage', 'components/Form/index', '350 B', '{ FormMessage }')
 ]

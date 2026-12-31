@@ -33,7 +33,7 @@ function appendPlayer(src = createRecording(LENGTH)) {
   const audio = get<HTMLAudioElement>('note')
 
   get('note-button').addEventListener('click', () => {
-    void pressAudioButton(audio)
+    void pressAudioButton('note')
   })
 
   return audio
@@ -127,7 +127,7 @@ describe('common', () => {
             const audio = appendPlayer('/none.wav')
 
             watchAudio(audio, onChange)
-            void pressAudioButton(audio)
+            void pressAudioButton('note')
 
             await vi.waitFor(() => expect(onChange).toHaveBeenLastCalledWith({
               playing: false,
@@ -142,7 +142,7 @@ describe('common', () => {
             const audio = appendPlayer()
 
             watchAudio(audio, onChange)
-            await pressAudioButton(audio)
+            await pressAudioButton('note')
             vi.useFakeTimers()
             getRange().focus()
             breakPlayer(audio)
@@ -246,7 +246,7 @@ describe('common', () => {
 
           it('should not throw when it is paused before it has begun', async () => {
             const audio = appendPlayer()
-            const pressed = pressAudioButton(audio)
+            const pressed = pressAudioButton('note')
 
             audio.pause()
 
@@ -258,9 +258,9 @@ describe('common', () => {
             const onLoad = vi.spyOn(audio, 'load')
 
             watchAudio(audio, vi.fn())
-            await pressAudioButton(audio)
+            await pressAudioButton('note')
             breakPlayer(audio)
-            await pressAudioButton(audio)
+            await pressAudioButton('note')
 
             expect(audio.paused).toBe(true)
             expect(onLoad).not.toHaveBeenCalled()
@@ -271,7 +271,7 @@ describe('common', () => {
 
             await vi.waitFor(() => expect(audio.error).not.toBeNull())
             audio.currentTime = 7.5
-            await pressAudioButton(audio)
+            await pressAudioButton('note')
 
             expect(audio.error).toBeNull()
             expect(audio.currentTime).toBe(7.5)
@@ -285,14 +285,14 @@ describe('common', () => {
 
             await vi.waitFor(() => expect(audio.duration).toBe(LENGTH))
 
-            expect(seekAudio(audio, 7500)).toEqual({
+            expect(seekAudio('note', 7500)).toEqual({
               playing: false,
               failed: false,
               time: 7.5,
               duration: LENGTH
             })
             expect(audio.currentTime).toBe(7.5)
-            expect(seekAudio(audio, 5000).time).toBe(5)
+            expect(seekAudio('note', 5000).time).toBe(5)
             expect(audio.currentTime).toBe(5)
           })
 
@@ -300,16 +300,16 @@ describe('common', () => {
             const onSeeking = vi.fn()
             const audio = appendPlayer()
 
-            await pressAudioButton(audio)
+            await pressAudioButton('note')
             audio.addEventListener('seeking', onSeeking)
-            seekAudio(audio, 3000)
+            seekAudio('note', 3000)
 
             expect(audio.currentTime).toBe(3)
 
-            seekAudio(audio, 6000)
-            seekAudio(audio, 9000)
+            seekAudio('note', 6000)
+            seekAudio('note', 9000)
 
-            expect(seekAudio(audio, 12_000).time).toBe(12)
+            expect(seekAudio('note', 12_000).time).toBe(12)
             expect(audio.currentTime).toBeLessThan(4)
 
             await vi.waitFor(() => expect(audio.currentTime).toBeGreaterThanOrEqual(12))
@@ -321,9 +321,9 @@ describe('common', () => {
           it('should go on from the last place once it is there', async () => {
             const audio = appendPlayer()
 
-            await pressAudioButton(audio)
-            seekAudio(audio, 3000)
-            seekAudio(audio, 12_000)
+            await pressAudioButton('note')
+            seekAudio('note', 3000)
+            seekAudio('note', 12_000)
             await vi.waitFor(() => expect(audio.currentTime).toBeGreaterThan(12))
 
             const onChange = vi.fn()
@@ -339,9 +339,9 @@ describe('common', () => {
             const audio = appendPlayer()
 
             watchAudio(audio, onChange)
-            await pressAudioButton(audio)
-            seekAudio(audio, 3000)
-            seekAudio(audio, 12_000)
+            await pressAudioButton('note')
+            seekAudio('note', 3000)
+            seekAudio('note', 12_000)
             audio.src = createRecording(LENGTH)
             await new Promise(resolve => setTimeout(resolve, 400))
 
@@ -407,16 +407,9 @@ describe('common', () => {
             expect(onChange).toHaveBeenCalledOnce()
           })
 
-          it('should leave the other keys to the browser, and one that is prevented', async () => {
+          it('should leave the other keys to the browser', async () => {
             appendPosition()
             await userEvent.keyboard('{End}')
-
-            expect(getRange()).toHaveValue('20000')
-
-            getRange().addEventListener('keydown', event => event.preventDefault(), {
-              capture: true
-            })
-            await userEvent.keyboard('{ArrowLeft}')
 
             expect(getRange()).toHaveValue('20000')
           })

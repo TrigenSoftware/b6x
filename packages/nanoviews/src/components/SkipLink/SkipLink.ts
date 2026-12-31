@@ -7,6 +7,7 @@ import {
   a,
   component$
 } from 'nanoviews'
+import { unlessPrevented } from '@b6x/common'
 import { skipTo } from '@b6x/common/components/SkipLink'
 import styles from '@b6x/common/components/SkipLink/SkipLink.module.css'
 
@@ -30,12 +31,9 @@ export const SkipLink = /* @__PURE__ */ component$(({
 }: SkipLinkProps, children) => (
   a({
     class: [styles.root, className],
+    ...props,
     href,
-    onClick(event) {
-      onClick?.(event)
-      skipTo(event, $get(href))
-    },
-    ...props
+    onClick: unlessPrevented(onClick, event => skipTo(event, $get(href)))
   })(
     ...children
   )

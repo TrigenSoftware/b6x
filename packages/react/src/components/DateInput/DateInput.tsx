@@ -1,7 +1,4 @@
-import type {
-  ComponentPropsWithRef,
-  FocusEvent
-} from 'react'
+import type { ComponentPropsWithRef } from 'react'
 import {
   type DateInputType,
   isIOS,
@@ -68,13 +65,6 @@ export function DateInput({
   ...props
 }: DateInputProps) {
   const busy = isBusy(busyProp, disabled)
-  const onFocusCallback = (event: FocusEvent<HTMLInputElement>) => {
-    onFocus?.(event)
-
-    if (value !== undefined && isIOS()) {
-      allowReset(event.currentTarget)
-    }
-  }
 
   return (
     <input
@@ -83,7 +73,13 @@ export function DateInput({
       value={value}
       disabled={disabled}
       {...props}
-      onFocus={onFocusCallback}
+      onFocus={(event) => {
+        onFocus?.(event)
+
+        if (value !== undefined && isIOS()) {
+          allowReset(event.currentTarget)
+        }
+      }}
       // The press on the label comes as a click alone
       onMouseDownCapture={onBusy(busy, onMouseDownCapture)}
       onClickCapture={onBusy(busy, onClickCapture)}

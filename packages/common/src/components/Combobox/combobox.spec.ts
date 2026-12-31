@@ -151,18 +151,15 @@ describe('common', () => {
             expect(get('field').inputMode).toBe('none')
           })
 
-          it('should do nothing in a field that is read-only, nor at a press that is prevented', () => {
+          it('should do nothing in a field that is read-only', () => {
             appendCombobox()
             get<HTMLInputElement>('field').readOnly = true
 
             const opens = hear()
 
             get('field').click()
-            get<HTMLInputElement>('field').readOnly = false
-            get('field').addEventListener('click', event => event.preventDefault(), true)
-            get('field').click()
 
-            expect(opens).toEqual([false, false])
+            expect(opens).toEqual([false])
             expect(document.activeElement).toBe(document.body)
           })
 
@@ -316,7 +313,7 @@ describe('common', () => {
             stop()
           })
 
-          it('should leave a key of the input method, of another handler and of the caret alone', () => {
+          it('should leave a key of the input method and of the caret alone', () => {
             appendCombobox()
 
             const { stop } = watch()
@@ -325,10 +322,6 @@ describe('common', () => {
             expect(press('Enter', COMPOSING).setStart).not.toHaveBeenCalled()
             expect(press('ArrowLeft').event.defaultPrevented).toBe(false)
             expect(press('Home').event.defaultPrevented).toBe(false)
-
-            get('field').addEventListener('keydown', event => event.preventDefault())
-            press('ArrowDown')
-
             expect(getHighlighted()).toBe(undefined)
 
             stop()

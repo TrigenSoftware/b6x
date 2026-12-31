@@ -1,9 +1,7 @@
 import {
   type ComponentPropsWithRef,
   useEffectEvent,
-  useImperativeHandle,
-  useLayoutEffect,
-  useRef
+  useLayoutEffect
 } from 'react'
 import clsx from 'clsx'
 import {
@@ -11,6 +9,7 @@ import {
   watchZoom
 } from '@b6x/common/components/ZoomArea'
 import styles from '@b6x/common/components/ZoomArea/ZoomArea.module.css'
+import { useSharedRef } from '../../shared/hooks.ts'
 
 export interface ZoomAreaProps extends ComponentPropsWithRef<'div'>, ZoomOptions {
   /**
@@ -38,18 +37,15 @@ export function ZoomArea({
   children,
   ...props
 }: ZoomAreaProps) {
-  const rootRef = useRef<HTMLDivElement>(null)
+  const rootRef = useSharedRef(ref)
   const getOptions = useEffectEvent(() => ({
     minZoom,
     maxZoom,
     doublePressZoom
   }))
 
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => rootRef.current!, [])
-
   // Before the browser draws: with nothing to draw after that, Chrome may be seconds late to hear a finger
-  useLayoutEffect(() => watchZoom(rootRef.current!, getOptions), [])
+  useLayoutEffect(() => watchZoom(rootRef.current!, getOptions), [rootRef])
 
   return (
     <div

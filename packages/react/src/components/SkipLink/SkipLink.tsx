@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef } from 'react'
 import clsx from 'clsx'
+import { unlessPrevented } from '@b6x/common'
 import { skipTo } from '@b6x/common/components/SkipLink'
 import styles from '@b6x/common/components/SkipLink/SkipLink.module.css'
 
@@ -25,12 +26,9 @@ export function SkipLink({
   return (
     <a
       className={clsx(styles.root, className)}
-      href={href}
-      onClick={(event) => {
-        onClick?.(event)
-        skipTo(event, href)
-      }}
       {...props}
+      href={href}
+      onClick={unlessPrevented(onClick, event => skipTo(event, href))}
     >
       {children}
     </a>

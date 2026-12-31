@@ -1,8 +1,6 @@
 import {
   type ComponentPropsWithRef,
-  useImperativeHandle,
-  useLayoutEffect,
-  useRef
+  useLayoutEffect
 } from 'react'
 import clsx from 'clsx'
 import styles from '@b6x/common/components/Checkbox/Checkbox.module.css'
@@ -11,6 +9,7 @@ import {
   isBusy,
   onBusy
 } from '../../shared/busy.ts'
+import { useSharedRef } from '../../shared/hooks.ts'
 
 /**
  * The third state of a checkbox, for `checked`: it stands for a group of boxes, and some of them are
@@ -38,12 +37,9 @@ export function Checkbox({
   onClickCapture,
   ...props
 }: CheckboxProps) {
-  const inputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useSharedRef(ref)
   const indeterminate = checked === Indeterminate
   const busy = isBusy(busyProp, disabled)
-
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => inputRef.current!, [])
 
   // No attribute sets it, and a press clears it: every render puts it back
   useLayoutEffect(() => {

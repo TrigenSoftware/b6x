@@ -1,8 +1,6 @@
 import {
   type ComponentPropsWithRef,
-  useImperativeHandle,
-  useLayoutEffect,
-  useRef
+  useLayoutEffect
 } from 'react'
 import {
   isRangeKey,
@@ -16,6 +14,7 @@ import {
   onBusy,
   onBusyKey
 } from '../../shared/busy.ts'
+import { useSharedRef } from '../../shared/hooks.ts'
 
 export interface RangeInputProps extends Omit<ComponentPropsWithRef<'input'>, 'type' | 'readOnly' | 'children' | keyof BusyProps>, BusyProps {}
 
@@ -36,18 +35,15 @@ export function RangeInput({
   onChange,
   ...props
 }: RangeInputProps) {
-  const rangeRef = useRef<HTMLInputElement>(null)
+  const rangeRef = useSharedRef(ref)
   const busy = isBusy(busyProp, disabled)
-
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => rangeRef.current!, [])
 
   // The handlers of React cannot refuse a finger
   useLayoutEffect(() => {
     if (busy) {
       return refuseTouch(rangeRef.current!)
     }
-  }, [busy])
+  }, [rangeRef, busy])
 
   return (
     <input

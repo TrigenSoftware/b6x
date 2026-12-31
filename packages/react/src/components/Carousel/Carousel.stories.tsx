@@ -144,11 +144,11 @@ const meta = {
     className: 'row',
     'aria-label': 'Photos of herbs',
     index: 0,
-    onTurn: fn()
+    onIndexChange: fn()
   },
   render: function Render({
     index: initialIndex,
-    onTurn,
+    onIndexChange,
     ...props
   }) {
     const [index, setIndex] = useState(initialIndex)
@@ -161,8 +161,8 @@ const meta = {
         <Carousel
           {...props}
           index={index}
-          onTurn={(next) => {
-            onTurn(next)
+          onIndexChange={(next) => {
+            onIndexChange(next)
             setIndex(next)
           }}
         >
@@ -225,7 +225,7 @@ export const Loop: Story = {
   },
   render: function Render({
     index: initialIndex,
-    onTurn,
+    onIndexChange,
     ...props
   }) {
     const [index, setIndex] = useState(initialIndex)
@@ -238,8 +238,8 @@ export const Loop: Story = {
         <LoopCarousel
           {...props}
           index={index}
-          onTurn={(next) => {
-            onTurn(next)
+          onIndexChange={(next) => {
+            onIndexChange(next)
             setIndex(next)
           }}
         >
@@ -272,7 +272,7 @@ export const PhotoViewer: Story = {
   parameters: {
     layout: 'fullscreen'
   },
-  render: function Render({ onTurn }) {
+  render: function Render({ onIndexChange }) {
     const [open, setOpen] = useState(true)
     const [index, setIndex] = useState(0)
 
@@ -315,8 +315,8 @@ export const PhotoViewer: Story = {
           <Carousel
             className='photos'
             index={index}
-            onTurn={(next) => {
-              onTurn(next)
+            onIndexChange={(next) => {
+              onIndexChange(next)
               setIndex(next)
             }}
             aria-label='Photos'

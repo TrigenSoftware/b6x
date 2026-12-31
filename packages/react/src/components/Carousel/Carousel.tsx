@@ -1,7 +1,6 @@
 import {
   type ComponentPropsWithRef,
   useEffectEvent,
-  useImperativeHandle,
   useLayoutEffect,
   useRef
 } from 'react'
@@ -11,6 +10,7 @@ import {
   watchCarousel
 } from '@b6x/common/components/Carousel'
 import styles from '@b6x/common/components/Carousel/Carousel.module.css'
+import { useSharedRef } from '../../shared/hooks.ts'
 
 export interface CarouselProps extends ComponentPropsWithRef<'div'> {
   /**
@@ -25,7 +25,7 @@ export interface CarouselProps extends ComponentPropsWithRef<'div'> {
    * A person turns it to another page, by a finger, a wheel or a key. It goes back from one that `index`
    * does not become.
    */
-  onTurn(index: number): void
+  onIndexChange(index: number): void
 }
 
 interface CarouselRootProps extends CarouselProps {
@@ -40,25 +40,22 @@ function CarouselRoot({
   className,
   index,
   loop,
-  onTurn,
+  onIndexChange,
   children,
   ...props
 }: CarouselRootProps) {
-  const rootRef = useRef<HTMLDivElement>(null)
+  const rootRef = useSharedRef(ref)
   const turnRef = useRef<(index: number) => void>(null)
-  const onTurnCallback = useEffectEvent(onTurn)
-
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => rootRef.current!, [])
+  const onIndexChangeCallback = useEffectEvent(onIndexChange)
 
   // Before the browser draws: with nothing to draw after that, Chrome may be seconds late to hear a finger
   useLayoutEffect(() => {
-    const [turn, stop] = watchCarousel(rootRef.current!, onTurnCallback, loop)
+    const [turn, stop] = watchCarousel(rootRef.current!, onIndexChangeCallback, loop)
 
     turnRef.current = turn
 
     return stop
-  }, [loop])
+  }, [rootRef, loop])
 
   useLayoutEffect(() => {
     turnRef.current!(index)
@@ -99,8 +96,8 @@ export function Carousel({
 
 /**
  * A `Carousel` whose last page is followed by the first one, whatever turns it. No page is copied: each goes from
- * one side to the other while nobody sees it. `index` and `onTurn` count the pages as they come, and a new `index`
- * is gone to by the short way round.
+ * one side to the other while nobody sees it. `index` and `onIndexChange` count the pages as they come, and a new
+ * `index` is gone to by the short way round.
  */
 export function LoopCarousel({
   children,

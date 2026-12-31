@@ -251,11 +251,13 @@ function measure([first, second]: TouchList) {
  * the page is zoomed in already: that is its own to zoom out.
  * @param area - Where the fingers are put.
  * @param onStart - Called with the point between them. Gives what hears of this pinch, or nothing.
- * @returns A function that stops it.
+ * @param signal - Stops it.
  */
-export function watchPinch(area: HTMLElement, onStart: (x: number, y: number) => Pinch | undefined) {
-  const controller = new AbortController()
-  const { signal } = controller
+export function watchPinch(
+  area: HTMLElement,
+  onStart: (x: number, y: number) => Pinch | undefined,
+  signal: AbortSignal
+) {
   const viewport = visualViewport!
   let pinch: Pinch | undefined
   // How far apart the fingers were put
@@ -318,11 +320,7 @@ export function watchPinch(area: HTMLElement, onStart: (x: number, y: number) =>
     passive: false,
     signal
   })
-
-  return () => {
-    release()
-    controller.abort()
-  }
+  signal.addEventListener('abort', release)
 }
 
 /**
@@ -331,11 +329,9 @@ export function watchPinch(area: HTMLElement, onStart: (x: number, y: number) =>
  * the area has told of none, that counts too.
  * @param area - Where the presses are.
  * @param onPress - Called with the event of the second one.
- * @returns A function that stops it.
+ * @param signal - Stops it.
  */
-export function watchDoublePress(area: HTMLElement, onPress: (event: MouseEvent) => void) {
-  const controller = new AbortController()
-  const { signal } = controller
+export function watchDoublePress(area: HTMLElement, onPress: (event: MouseEvent) => void, signal: AbortSignal) {
   let last: PointerEvent | undefined
 
   // A finger that scrolls has none: the browser cancels it
@@ -369,8 +365,6 @@ export function watchDoublePress(area: HTMLElement, onPress: (event: MouseEvent)
   }, {
     signal
   })
-
-  return () => controller.abort()
 }
 
 // An element of HTML or of SVG: by their union alone the events would have no types of their own

@@ -3,7 +3,6 @@ import {
   type ComponentPropsWithRef,
   type Dispatch,
   type ElementType,
-  type MouseEvent,
   type ReactNode,
   type RefObject,
   type SetStateAction,
@@ -14,6 +13,7 @@ import {
   useRef,
   useState
 } from 'react'
+import { unlessPrevented } from '@b6x/common'
 import {
   type ComboboxStart,
   pressCombobox,
@@ -21,6 +21,7 @@ import {
   watchOptions
 } from '@b6x/common/components/Combobox'
 import clsx from 'clsx'
+import itemsStyles from '@b6x/common/items.module.css'
 import styles from '@b6x/common/components/Combobox/Combobox.module.css'
 import { useId } from '../../hooks/index.ts'
 import {
@@ -140,17 +141,12 @@ export function ComboboxInput({
         // Typing forgets the option that an arrow has asked for before it
         setStart('none')
       }}
-      onClick={(event) => {
-        onClick?.(event)
-
+      onClick={unlessPrevented(onClick, (event) => {
         if (pressCombobox(event)) {
           setStart('none')
         }
-      }}
-      onKeyDown={(event) => {
-        onKeyDown?.(event)
-        pressComboboxKey(event, autoHighlight, setStart)
-      }}
+      })}
+      onKeyDown={unlessPrevented(onKeyDown, event => pressComboboxKey(event, autoHighlight, setStart))}
       onBlur={(event) => {
         onBlur?.(event)
 
@@ -239,7 +235,7 @@ export function ComboboxList({
 
   return (
     <div
-      className={clsx(styles.list, className)}
+      className={clsx(itemsStyles.list, className)}
       {...props}
       id={id}
       role='listbox'
@@ -262,9 +258,7 @@ interface BaseComboboxOptionProps {
   'aria-selected'?: never
 }
 
-export type ComboboxOptionProps<T extends ElementType = 'button'> = BaseComboboxOptionProps & {
-  as?: T
-} & Omit<ButtonProps<T>, keyof BaseComboboxOptionProps | 'as'>
+export type ComboboxOptionProps<T extends ElementType = 'button'> = ButtonProps<T, BaseComboboxOptionProps>
 
 /**
  * An option of a `ComboboxList`: a `Button`, or with `as` a link. Its press is the choice, which closes
@@ -284,18 +278,12 @@ export function ComboboxOption({
 
   return (
     <Button
-      className={clsx(styles.option, className)}
+      className={clsx(itemsStyles.item, className)}
       {...props}
       id={useId(id)}
       role='option'
       tabIndex={-1}
-      onClick={(event: MouseEvent<HTMLButtonElement>) => {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          setStart(undefined)
-        }
-      }}
+      onClick={unlessPrevented(onClick, () => setStart(undefined))}
       aria-selected={false}
     >
       {children}

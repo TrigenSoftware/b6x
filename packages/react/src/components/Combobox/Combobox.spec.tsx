@@ -41,7 +41,7 @@ const PLANTS = [
   'Mint'
 ]
 
-interface PlantsProps extends Omit<ComboboxProps, 'children'>, Pick<ComboboxInputProps, 'busy' | 'readOnly' | 'onClick'>, Pick<ComboboxPopoverProps, 'onClose'> {
+interface PlantsProps extends Omit<ComboboxProps, 'children'>, Pick<ComboboxInputProps, 'busy' | 'readOnly' | 'onClick' | 'onKeyDown'>, Pick<ComboboxPopoverProps, 'onClose'> {
   plants?: string[]
   searching?: boolean
   onChoose?: ButtonProps['onClick']
@@ -169,6 +169,16 @@ describe('react', () => {
           <Plants onClick={event => event.preventDefault()}/>
         )
         await userEvent.click(getField())
+
+        expect(isOpen()).toBe(false)
+      })
+
+      it('should stay closed at a key that is prevented', async () => {
+        render(
+          <Plants onKeyDown={event => event.preventDefault()}/>
+        )
+        getField().focus()
+        await userEvent.keyboard('{ArrowDown}')
 
         expect(isOpen()).toBe(false)
       })

@@ -3,10 +3,9 @@ import {
   createContext,
   use,
   useEffect,
-  useImperativeHandle,
-  useRef,
   useState
 } from 'react'
+import { unlessPrevented } from '@b6x/common'
 import {
   type AudioState,
   UNKNOWN_AUDIO,
@@ -19,6 +18,7 @@ import {
   watchAudio
 } from '@b6x/common/components/AudioPlayer'
 import { useId } from '../../hooks/index.ts'
+import { useSharedRef } from '../../shared/hooks.ts'
 import {
   type ButtonProps,
   Button
@@ -50,21 +50,14 @@ export function useAudioPlayer() {
   }
 }
 
-interface AudioPlayerState {
-  id: string
-  state: AudioState
-  onPress(): void
-  onSeek(value: number): void
-}
-
-const AudioPlayerContext = /* @__PURE__ */ createContext<AudioPlayerState | null>(null)
+const AudioPlayerContext = /* @__PURE__ */ createContext<Required<Pick<AudioPlayerProps, 'id' | 'player'>> | null>(null)
 
 /**
  * What the recording of an `AudioPlayer` does, for a part of the application's own that stands in it.
  * @returns The state of the recording.
  */
 export function useAudioPlayerContext() {
-  return use(AudioPlayerContext)!.state
+  return use(AudioPlayerContext)!.player[0]
 }
 
 export interface AudioPlayerProps extends Omit<ComponentPropsWithRef<'audio'>, 'controls'> {
@@ -88,30 +81,22 @@ export function AudioPlayer({
   className,
   style,
   hidden,
-  player: [state, setState],
+  player,
   id,
   children,
   ...props
 }: AudioPlayerProps) {
-  const audioRef = useRef<HTMLAudioElement>(null)
+  const audioRef = useSharedRef(ref)
   const playerId = useId(id)
+  const [, setState] = player
 
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => audioRef.current!, [])
-
-  useEffect(() => watchAudio(audioRef.current!, setState), [setState])
+  useEffect(() => watchAudio(audioRef.current!, setState), [audioRef, setState])
 
   return (
     <AudioPlayerContext
       value={{
         id: playerId,
-        state,
-        onPress() {
-          void pressAudioButton(audioRef.current!)
-        },
-        onSeek(value) {
-          setState(seekAudio(audioRef.current!, value))
-        }
+        player
       }}
     >
       <div
@@ -142,22 +127,15 @@ export function AudioPlayerButton({
   children,
   ...props
 }: AudioPlayerButtonProps) {
-  const {
-    id,
-    onPress
-  } = use(AudioPlayerContext)!
+  const { id } = use(AudioPlayerContext)!
 
   return (
     <Button
       {...props}
       id={getAudioButtonId(id)}
-      onClick={(event) => {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          onPress()
-        }
-      }}
+      onClick={unlessPrevented(onClick, () => {
+        void pressAudioButton(id)
+      })}
     >
       {children}
     </Button>
@@ -183,11 +161,7 @@ export function AudioPlayerPosition({
 }: AudioPlayerPositionProps) {
   const {
     id,
-    state: {
-      time,
-      duration
-    },
-    onSeek
+    player: [{ time, duration }, setState]
   } = use(AudioPlayerContext)!
 
   return (
@@ -198,12 +172,9 @@ export function AudioPlayerPosition({
       value={getPositionValue(time)}
       onChange={(event) => {
         onChange?.(event)
-        onSeek(event.currentTarget.valueAsNumber)
+        setState(seekAudio(id, event.currentTarget.valueAsNumber))
       }}
-      onKeyDown={(event) => {
-        onKeyDown?.(event)
-        pressPositionKey(event, step)
-      }}
+      onKeyDown={unlessPrevented(onKeyDown, event => pressPositionKey(event, step))}
     />
   )
 }

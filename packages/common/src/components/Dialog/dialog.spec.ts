@@ -1160,17 +1160,6 @@ describe('common', () => {
             expect(get('dialog').returnValue).toBe('cancel')
           })
 
-          it('should stay when the submit is prevented', () => {
-            append('<dialog id="dialog"><form id="form" method="dialog"><button id="yes">Yes</button></form></dialog>')
-            get('form').addEventListener('submit', event => event.preventDefault())
-            listen('dialog')
-            showDialog(get('dialog'))
-
-            get('yes').click()
-
-            expect(get('dialog').open).toBe(true)
-          })
-
           it('should leave the form of a dialog inside to that', () => {
             append(`
               <dialog id="outer">

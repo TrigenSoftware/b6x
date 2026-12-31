@@ -407,12 +407,16 @@ describe('common', () => {
 
         append('<div id="area"><p id="picture">Basil</p></div>')
 
+        const controller = new AbortController()
+
+        watchPinch(get('area'), onStart, controller.signal)
+
         return {
           picture: get('picture'),
           onStart,
           onMove,
           onEnd,
-          stop: watchPinch(get('area'), onStart)
+          stop: () => controller.abort()
         }
       }
 
@@ -596,12 +600,14 @@ describe('common', () => {
     describe('watchDoublePress', () => {
       function show() {
         const onPress = vi.fn((_event: MouseEvent) => {})
+        const controller = new AbortController()
 
         append('<div id="area"><p id="picture">Basil</p></div>')
+        watchDoublePress(get('area'), onPress, controller.signal)
 
         return {
           onPress,
-          stop: watchDoublePress(get('area'), onPress)
+          stop: () => controller.abort()
         }
       }
 

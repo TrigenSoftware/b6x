@@ -4,6 +4,7 @@ import {
   createContext,
   use
 } from 'react'
+import { unlessPrevented } from '@b6x/common'
 import {
   getTabId,
   getTabPanelId,
@@ -21,7 +22,7 @@ import {
 interface TabsState {
   id: string
   value: string
-  onSelect(value: string): void
+  onValueChange(value: string): void
 }
 
 const TabsContext = /* @__PURE__ */ createContext<TabsState | null>(null)
@@ -42,7 +43,7 @@ export interface TabsProps {
   /**
    * A person selects another tab.
    */
-  onSelect(value: string): void
+  onValueChange(value: string): void
 }
 
 /**
@@ -52,7 +53,7 @@ export interface TabsProps {
 export function Tabs({
   id,
   value,
-  onSelect,
+  onValueChange,
   children
 }: TabsProps) {
   const tabsId = useId(id)
@@ -62,7 +63,7 @@ export function Tabs({
       value={{
         id: tabsId,
         value,
-        onSelect
+        onValueChange
       }}
     >
       {children}
@@ -85,10 +86,7 @@ export function TabList({
   return (
     <div
       {...props}
-      onKeyDown={(event) => {
-        onKeyDown?.(event)
-        pressTabKey(event)
-      }}
+      onKeyDown={unlessPrevented(onKeyDown, pressTabKey)}
       role='tablist'
       // Firefox has a stop of Tab on what scrolls
       tabIndex={-1}
@@ -120,7 +118,7 @@ export function Tab({
   const {
     id,
     value: current,
-    onSelect
+    onValueChange
   } = use(TabsContext)!
   const selected = value === current
 
@@ -130,17 +128,13 @@ export function Tab({
       id={getTabId(id, value)}
       role='tab'
       tabIndex={selected ? 0 : -1}
-      onClick={(event) => {
-        onClick?.(event)
+      onClick={unlessPrevented(onClick, (event) => {
+        scrollToTab(event.currentTarget)
 
-        if (!event.defaultPrevented) {
-          scrollToTab(event.currentTarget)
-
-          if (!selected) {
-            onSelect(value)
-          }
+        if (!selected) {
+          onValueChange(value)
         }
-      }}
+      })}
       aria-selected={selected}
       aria-controls={getTabPanelId(id, value)}
     >

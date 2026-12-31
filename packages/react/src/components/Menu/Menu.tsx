@@ -1,9 +1,6 @@
 import {
   type JSX,
-  type ComponentPropsWithRef,
   type ElementType,
-  type KeyboardEvent,
-  type MouseEvent,
   type ReactNode,
   type RefObject,
   createContext,
@@ -13,6 +10,7 @@ import {
   useRef,
   useState
 } from 'react'
+import { unlessPrevented } from '@b6x/common'
 import {
   type MenuStart,
   focusMenu,
@@ -21,7 +19,8 @@ import {
   pressMenuTriggerKey
 } from '@b6x/common/components/Menu'
 import clsx from 'clsx'
-import styles from '@b6x/common/components/Menu/Menu.module.css'
+import itemsStyles from '@b6x/common/items.module.css'
+import type { AsElementProps } from '../../shared/types.ts'
 import { useId } from '../../hooks/index.ts'
 import {
   type ButtonProps,
@@ -104,7 +103,8 @@ export function Menu({
   )
 }
 
-interface BaseMenuTriggerProps {
+interface BaseMenuTriggerProps<T extends ElementType> {
+  as: T
   /**
    * That of its `Menu`.
    */
@@ -114,13 +114,7 @@ interface BaseMenuTriggerProps {
   'aria-controls'?: never
 }
 
-export type MenuTriggerProps<T extends ElementType> = BaseMenuTriggerProps & {
-  as: T
-} & Omit<ComponentPropsWithRef<T>, keyof BaseMenuTriggerProps | 'as'>
-
-interface AnyTriggerProps extends ComponentPropsWithRef<'button'> {
-  as: ElementType
-}
+export type MenuTriggerProps<T extends ElementType> = AsElementProps<T, BaseMenuTriggerProps<T>>
 
 /**
  * The button that opens a `Menu`, the one given in `as`. A second press of it closes the menu.
@@ -134,7 +128,7 @@ export function MenuTrigger({
   onKeyDown,
   children,
   ...props
-}: AnyTriggerProps) {
+}: MenuTriggerProps<'button'>) {
   const {
     id,
     triggerRef,
@@ -151,22 +145,14 @@ export function MenuTrigger({
       {...props}
       ref={triggerRef}
       id={id}
-      onClick={(event: MouseEvent<HTMLButtonElement>) => {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          setOpen(!open)
-        }
-      }}
-      onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
-        onKeyDown?.(event)
-
+      onClick={unlessPrevented(onClick, () => setOpen(!open))}
+      onKeyDown={unlessPrevented(onKeyDown, (event) => {
         const start = pressMenuTriggerKey(event)
 
         if (start) {
           setOpen(true, start)
         }
-      }}
+      })}
       aria-haspopup='menu'
       aria-expanded={open}
       aria-controls={getMenuId(id)}
@@ -229,7 +215,7 @@ export function MenuList({
 
   return (
     <Popover
-      className={clsx(styles.list, className)}
+      className={clsx(itemsStyles.list, className)}
       {...props}
       id={getMenuId(id)}
       open={open}
@@ -239,13 +225,11 @@ export function MenuList({
         event.preventDefault()
         onClose()
       }}
-      onKeyDown={(event) => {
-        onKeyDown?.(event)
-
+      onKeyDown={unlessPrevented(onKeyDown, (event) => {
         if (pressMenuKey(event)) {
           onClose()
         }
-      }}
+      })}
       role='menu'
       aria-labelledby={id}
     >
@@ -268,9 +252,7 @@ interface BaseMenuItemProps {
   tabIndex?: never
 }
 
-export type MenuItemProps<T extends ElementType = 'button'> = BaseMenuItemProps & {
-  as?: T
-} & Omit<ButtonProps<T>, keyof BaseMenuItemProps | 'as'>
+export type MenuItemProps<T extends ElementType = 'button'> = ButtonProps<T, BaseMenuItemProps>
 
 /**
  * An item of a `MenuList`: a `Button`, or with `as` a link, which Space presses too. Chosen, it closes the
@@ -289,17 +271,11 @@ export function MenuItem({
 
   return (
     <Button
-      className={clsx(styles.item, className)}
+      className={clsx(itemsStyles.item, className)}
       role='menuitem'
       {...props}
       tabIndex={-1}
-      onClick={(event: MouseEvent<HTMLButtonElement>) => {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          setOpen(false)
-        }
-      }}
+      onClick={unlessPrevented(onClick, () => setOpen(false))}
     >
       {children}
     </Button>

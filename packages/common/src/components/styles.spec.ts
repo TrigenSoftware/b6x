@@ -9,7 +9,7 @@ import {
   get
 } from '@b6x/test/page'
 
-const stylesheets = import.meta.glob<Record<string, string>>('./*/*.module.css', {
+const stylesheets = import.meta.glob<Record<string, string>>(['./*/*.module.css', '../*.module.css'], {
   eager: true,
   import: 'default'
 })
@@ -44,16 +44,16 @@ describe('common', () => {
         expect(get('row').offsetHeight).toBe(20)
       })
 
-      it.each(['Combobox', 'Menu'])('should let `hidden` hide a group in the list of a %s', (name) => {
-        const { list } = stylesheets[`./${name}/${name}.module.css`]
+      it('should let `hidden` hide a group in a list of items', () => {
+        const { list } = stylesheets['../items.module.css']
 
         append(`<div class="${list}"><div id="group" role="group" hidden></div></div>`)
 
         expect(getComputedStyle(get('group')).display).toBe('none')
       })
 
-      it.each(['Combobox', 'Menu'])('should not shrink what is in the list of a %s when that is lower', (name) => {
-        const { list } = stylesheets[`./${name}/${name}.module.css`]
+      it('should not shrink what is in a list of items when that is lower', () => {
+        const { list } = stylesheets['../items.module.css']
 
         append(`
           <div class="${list}" style="max-height: 50px">

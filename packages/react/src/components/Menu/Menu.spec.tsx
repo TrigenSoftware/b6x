@@ -191,6 +191,33 @@ describe('react', () => {
         expect(isOpen()).toBe(false)
       })
 
+      it('should leave alone the keys that are prevented', async () => {
+        render(
+          <Menu>
+            <MenuTrigger
+              as={Button}
+              onKeyDown={event => event.preventDefault()}
+            >
+              Basil
+            </MenuTrigger>
+            <MenuList onKeyDown={event => event.preventDefault()}>
+              <MenuItem>Water</MenuItem>
+              <MenuItem>Share</MenuItem>
+            </MenuList>
+          </Menu>
+        )
+        getButton().focus()
+        await userEvent.keyboard('{ArrowDown}')
+
+        expect(isOpen()).toBe(false)
+
+        await userEvent.click(getButton())
+        await userEvent.keyboard('{End}{Tab}')
+
+        expect(isOpen()).toBe(true)
+        expect(getItem('Water')).toHaveFocus()
+      })
+
       it('should open on the chosen one of choices alone', async () => {
         render(
           <Menu>

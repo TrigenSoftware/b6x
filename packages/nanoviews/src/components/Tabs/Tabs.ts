@@ -16,6 +16,7 @@ import {
   fragment,
   useId
 } from 'nanoviews'
+import { unlessPrevented } from '@b6x/common'
 import {
   getTabId,
   getTabPanelId,
@@ -23,6 +24,7 @@ import {
   scrollToTab
 } from '@b6x/common/components/Tabs'
 import styles from '@b6x/common/components/Tabs/Tabs.module.css'
+import { setterOf } from '../../shared/state.ts'
 import {
   type ButtonProps,
   Button
@@ -31,7 +33,7 @@ import {
 interface TabsState {
   id: string
   value: Signalish<string>
-  onSelect(value: string): void
+  onValueChange(value: string): void
 }
 
 function Tabs$(): TabsState {
@@ -44,13 +46,14 @@ export interface TabsProps {
    */
   id?: string
   /**
-   * The `value` of the tab that is selected, and of its panel.
+   * The `value` of the tab that is selected, and of its panel. A signal takes that of the tab that a person
+   * selects by itself.
    */
   value: Signalish<string>
   /**
-   * A person selects another tab.
+   * A person selects another tab. A `value` that is only read, such as one in the address, needs it.
    */
-  onSelect(value: string): void
+  onValueChange?(value: string): void
 }
 
 /**
@@ -60,13 +63,13 @@ export interface TabsProps {
 export const Tabs = /* @__PURE__ */ component$(({
   id,
   value,
-  onSelect
+  onValueChange
 }: TabsProps, children) => (
   context$(
     provide(Tabs$, {
       id: useId(id),
       value,
-      onSelect
+      onValueChange: setterOf(value, onValueChange)
     })
   )(
     fragment(...children)
@@ -83,10 +86,7 @@ export type TabListProps = Omit<Attributes<'div'>, 'role' | 'tabIndex'>
 export const TabList = /* @__PURE__ */ component$(({ onKeyDown, ...props }: TabListProps, children) => (
   div({
     ...props,
-    onKeyDown(event) {
-      onKeyDown?.(event)
-      pressTabKey(event)
-    },
+    onKeyDown: unlessPrevented(onKeyDown, pressTabKey),
     role: 'tablist',
     // Firefox has a stop of Tab on what scrolls
     tabIndex: -1
@@ -116,7 +116,7 @@ export const Tab = /* @__PURE__ */ component$(({
   const {
     id,
     value: current,
-    onSelect
+    onValueChange
   } = inject(Tabs$)
   const selected = is(current, value)
 
@@ -126,17 +126,13 @@ export const Tab = /* @__PURE__ */ component$(({
       id: getTabId(id, value),
       role: 'tab',
       tabIndex: when(selected, 0, -1),
-      onClick(event) {
-        onClick?.(event)
+      onClick: unlessPrevented(onClick, (event) => {
+        scrollToTab(event.currentTarget)
 
-        if (!event.defaultPrevented) {
-          scrollToTab(event.currentTarget)
-
-          if (!$get(selected)) {
-            onSelect(value)
-          }
+        if (!$get(selected)) {
+          onValueChange(value)
         }
-      },
+      }),
       'aria-selected': selected,
       'aria-controls': getTabPanelId(id, value)
     })(

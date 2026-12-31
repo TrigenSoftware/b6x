@@ -1,14 +1,12 @@
 import {
   type FocusEvent,
-  type MouseEvent,
   type ReactNode,
   createContext,
   use,
   useEffect,
-  useImperativeHandle,
-  useRef,
   useState
 } from 'react'
+import { unlessPrevented } from '@b6x/common'
 import {
   hideOnSubmit,
   keepCaret,
@@ -17,6 +15,7 @@ import {
 import clsx from 'clsx'
 import styles from '@b6x/common/components/PasswordGroup/PasswordGroup.module.css'
 import type { BusyProps } from '../../shared/busy.ts'
+import { useSharedRef } from '../../shared/hooks.ts'
 import { useId } from '../../hooks/index.ts'
 import {
   type ButtonProps,
@@ -34,12 +33,12 @@ import {
 import { VisuallyHidden } from '../VisuallyHidden/index.ts'
 
 interface PasswordGroupState extends Pick<PasswordGroupProps, 'id' | 'busy' | 'disabled' | 'aria-describedby' | 'aria-invalid'> {
-  shown?: boolean
-  onToggle?(): void
-  contains?(target: EventTarget | null): boolean
+  shown: boolean | undefined
+  onToggle(): void
+  contains(target: EventTarget | null): boolean
 }
 
-const PasswordGroupContext = /* @__PURE__ */ createContext<PasswordGroupState>({})
+const PasswordGroupContext = /* @__PURE__ */ createContext<PasswordGroupState | null>(null)
 
 export interface PasswordGroupProps extends Omit<InputGroupProps, 'as' | 'end' | keyof BusyProps>, BusyProps {
   /**
@@ -96,15 +95,12 @@ export function PasswordGroup({
   children,
   ...props
 }: PasswordGroupProps) {
-  const rootRef = useRef<HTMLSpanElement>(null)
+  const rootRef = useSharedRef(ref)
   const inputId = useId(id)
   // Not `false` until a press hides it: before that there is nothing to announce
   const [shown, setShown] = useState<boolean>()
 
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => rootRef.current!, [])
-
-  useEffect(() => hideOnSubmit(rootRef.current!, () => setShown(undefined)), [])
+  useEffect(() => hideOnSubmit(rootRef.current!, () => setShown(undefined)), [rootRef])
 
   return (
     <PasswordGroupContext
@@ -173,7 +169,7 @@ export function PasswordInput({
     onToggle,
     contains,
     ...group
-  } = use(PasswordGroupContext)
+  } = use(PasswordGroupContext)!
 
   return (
     <TextInput
@@ -185,7 +181,7 @@ export function PasswordInput({
       {...group}
       type={shown ? 'text' : 'password'}
       onBlur={(event) => {
-        if (!contains?.(event.relatedTarget)) {
+        if (!contains(event.relatedTarget)) {
           onBlur?.(event)
         }
       }}
@@ -242,20 +238,14 @@ export function PasswordToggle({
     disabled,
     shown,
     onToggle
-  } = use(PasswordGroupContext)
+  } = use(PasswordGroupContext)!
 
   return (
     <Button
       {...props}
       busy={busy}
       disabled={disabled}
-      onClick={(event: MouseEvent<HTMLButtonElement>) => {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          onToggle?.()
-        }
-      }}
+      onClick={unlessPrevented(onClick, onToggle)}
       aria-label={shown ? hideLabel : showLabel}
       aria-controls={id}
     >

@@ -50,7 +50,7 @@ function Plant({
   list,
   photos,
   panel,
-  onSelect,
+  onValueChange,
   ...props
 }: PlantProps) {
   const [tab, setTab] = useState('notes')
@@ -58,8 +58,8 @@ function Plant({
   return (
     <Tabs
       value={tab}
-      onSelect={(value) => {
-        onSelect?.(value)
+      onValueChange={(value) => {
+        onValueChange?.(value)
         setTab(value)
       }}
       {...props}
@@ -149,20 +149,20 @@ describe('react', () => {
       })
 
       it('should select a tab with a press, and not again', async () => {
-        const onSelect = vi.fn()
+        const onValueChange = vi.fn()
 
         render(
-          <Plant onSelect={onSelect}/>
+          <Plant onValueChange={onValueChange}/>
         )
         await userEvent.click(getTab('Photos'))
 
-        expect(onSelect).toHaveBeenCalledExactlyOnceWith('photos')
+        expect(onValueChange).toHaveBeenCalledExactlyOnceWith('photos')
         expect(getPanel('Photos')).toBeVisible()
         expect(getPanel('Notes')).not.toBeVisible()
 
         await userEvent.click(getTab('Photos'))
 
-        expect(onSelect).toHaveBeenCalledOnce()
+        expect(onValueChange).toHaveBeenCalledOnce()
       })
 
       it('should bring a tab cut at the edge of its row into sight as it is pressed', async () => {
@@ -191,17 +191,17 @@ describe('react', () => {
       })
 
       it('should stay with the tab its owner says', async () => {
-        const onSelect = vi.fn()
+        const onValueChange = vi.fn()
 
         render(
           <Plant
             value='notes'
-            onSelect={onSelect}
+            onValueChange={onValueChange}
           />
         )
         await userEvent.click(getTab('Photos'))
 
-        expect(onSelect).toHaveBeenCalledExactlyOnceWith('photos')
+        expect(onValueChange).toHaveBeenCalledExactlyOnceWith('photos')
         expect(getPanel('Notes')).toBeVisible()
       })
 
@@ -255,14 +255,14 @@ describe('react', () => {
       })
 
       it('should refuse a busy tab', async () => {
-        const onSelect = vi.fn()
+        const onValueChange = vi.fn()
 
         render(
           <Plant
             photos={{
               busy: true
             }}
-            onSelect={onSelect}
+            onValueChange={onValueChange}
           />
         )
         await userEvent.click(getTab('Photos'), {
@@ -272,7 +272,7 @@ describe('react', () => {
         await userEvent.keyboard('{ArrowRight}')
 
         expect(getTab('Photos')).toHaveFocus()
-        expect(onSelect).not.toHaveBeenCalled()
+        expect(onValueChange).not.toHaveBeenCalled()
       })
 
       it('should leave alone a press and a key that are prevented', async () => {

@@ -16,12 +16,14 @@ import {
   polymorphic$,
   useId
 } from 'nanoviews'
+import { unlessPrevented } from '@b6x/common'
 import {
   type ComboboxStart,
   pressCombobox,
   pressComboboxKey,
   watchOptions
 } from '@b6x/common/components/Combobox'
+import itemsStyles from '@b6x/common/items.module.css'
 import styles from '@b6x/common/components/Combobox/Combobox.module.css'
 import {
   type ButtonProps,
@@ -124,17 +126,12 @@ export const ComboboxInput = /* @__PURE__ */ component$(({
         // Typing forgets the option that an arrow has asked for before it
         $start('none')
       },
-      onClick(event) {
-        onClick?.(event)
-
+      onClick: unlessPrevented(onClick, (event) => {
         if (pressCombobox(event)) {
           $start('none')
         }
-      },
-      onKeyDown(event) {
-        onKeyDown?.(event)
-        pressComboboxKey(event, $get(autoHighlight), $start)
-      },
+      }),
+      onKeyDown: unlessPrevented(onKeyDown, event => pressComboboxKey(event, $get(autoHighlight), $start)),
       onBlur(event) {
         onBlur?.(event)
 
@@ -208,7 +205,7 @@ export const ComboboxList = /* @__PURE__ */ component$(({
 
   return (
     div({
-      class: [styles.list, className],
+      class: [itemsStyles.list, className],
       ...props,
       id,
       role: 'listbox',
@@ -219,7 +216,7 @@ export const ComboboxList = /* @__PURE__ */ component$(({
   )
 })
 
-interface BaseComboboxOptionProps {
+export interface ComboboxOptionProps extends ButtonProps {
   /**
    * The field points at it by that. Left out, it is made.
    */
@@ -234,8 +231,6 @@ interface BaseComboboxOptionProps {
    */
   'aria-selected'?: never
 }
-
-export type ComboboxOptionProps = BaseComboboxOptionProps & Omit<ButtonProps, keyof BaseComboboxOptionProps>
 
 /**
  * An option of a `ComboboxList`: a `Button`, or with `as` a link. Its press is the choice, which closes
@@ -252,18 +247,12 @@ export const ComboboxOption = /* @__PURE__ */ polymorphic$(({
 
   return (
     Button({
-      class: [styles.option, className],
+      class: [itemsStyles.item, className],
       ...props,
       id: useId(id),
       role: 'option',
       tabIndex: -1,
-      onClick(event) {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          $start(undefined)
-        }
-      },
+      onClick: unlessPrevented(onClick, () => $start(undefined)),
       'aria-selected': false
     })(
       ...children

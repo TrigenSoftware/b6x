@@ -6,9 +6,7 @@ import {
   createContext,
   use,
   useEffect,
-  useImperativeHandle,
   useLayoutEffect,
-  useRef,
   useState
 } from 'react'
 import clsx from 'clsx'
@@ -26,6 +24,7 @@ import {
   useId
 } from '../../hooks/index.ts'
 import { onBusy } from '../../shared/busy.ts'
+import { useSharedRef } from '../../shared/hooks.ts'
 
 interface FormFieldState {
   /**
@@ -100,11 +99,8 @@ export function Form({
   children,
   ...props
 }: FormProps) {
-  const formRef = useRef<HTMLFormElement>(null)
+  const formRef = useSharedRef(ref)
   const hydrated = useHydrated()
-
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => formRef.current!, [])
 
   // As the page loads, the browser passes over a field with `autoFocus` that is inert, and React leaves that
   // to the browser. The attribute is in what the server has rendered alone
@@ -114,7 +110,7 @@ export function Form({
         preventScroll: true
       })
     }
-  }, [hydrated, action])
+  }, [formRef, hydrated, action])
 
   return (
     <form
@@ -369,14 +365,11 @@ export function FormRefusal({
   children,
   ...props
 }: FormRefusalProps) {
-  const refusalRef = useRef<HTMLDivElement>(null)
+  const refusalRef = useSharedRef(ref)
   const [said, setSaid] = useState<object>()
   const silent = said !== of
 
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => refusalRef.current!, [])
-
-  useEffect(() => showRefusal(refusalRef.current!, () => setSaid(() => of)), [of])
+  useEffect(() => showRefusal(refusalRef.current!, () => setSaid(() => of)), [refusalRef, of])
 
   return (
     <div
@@ -408,14 +401,11 @@ export function FormResult({
   children,
   ...props
 }: FormResultProps) {
-  const resultRef = useRef<HTMLDivElement>(null)
+  const resultRef = useSharedRef(ref)
   const busy = use(FormBusyContext)
   const [held, setHeld] = useState(false)
 
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => resultRef.current!, [])
-
-  useEffect(() => watchResult(resultRef.current!), [])
+  useEffect(() => watchResult(resultRef.current!), [resultRef])
 
   useEffect(() => {
     if (busy) {

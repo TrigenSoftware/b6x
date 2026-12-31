@@ -7,10 +7,6 @@ import {
   focusWithoutKeyboard,
   getSeenTop
 } from '../../focus.ts'
-import {
-  getNextItem,
-  getPreviousItem
-} from '../../items.ts'
 
 /**
  * The option that is highlighted as the list of a combobox opens: by the arrow down the first one, by the
@@ -58,10 +54,10 @@ function highlight(input: Element, option: HTMLElement | undefined) {
  * @returns Whether the list is to open, with no option highlighted, whatever an arrow has asked for before. One
  * that shows its options already stays as it is.
  */
-export function pressCombobox(event: Pick<MouseEvent, 'target' | 'isTrusted' | 'defaultPrevented'>) {
+export function pressCombobox(event: Pick<MouseEvent, 'target' | 'isTrusted'>) {
   const input = event.target as HTMLInputElement
 
-  if (event.defaultPrevented || input.readOnly) {
+  if (input.readOnly) {
     return false
   }
 
@@ -92,7 +88,7 @@ export function pressComboboxKey(
   // For the caret and the selection. Alt is not: with it the arrow down opens a list, as that of a select
   const isHeld = event.ctrlKey || event.metaKey || event.shiftKey
 
-  if (event.defaultPrevented || input.readOnly || isComposing(event)) {
+  if (input.readOnly || isComposing(event)) {
     return
   }
 
@@ -103,7 +99,10 @@ export function pressComboboxKey(
     event.preventDefault()
 
     if (input.ariaExpanded === 'true') {
-      const option = (down ? getNextItem : getPreviousItem)(getOptions(list!), highlighted)
+      const options = getOptions(list!)
+      // Of none of them it is -1: then the first is the next one, and the last the one before
+      const index = options.indexOf(highlighted!)
+      const option = options.at(down ? (index + 1) % options.length : Math.max(index, 0) - 1)
 
       highlight(input, option)
       option?.scrollIntoView(NEAREST)

@@ -194,17 +194,6 @@ describe('common', () => {
 
             expect(onClick).not.toHaveBeenCalled()
           })
-
-          it('should stay where it is by a key that is prevented', async () => {
-            const onClick = appendTabs()
-
-            get('photos').addEventListener('keydown', event => event.preventDefault())
-            get('photos').focus()
-            await userEvent.keyboard('{ArrowRight}')
-
-            expect(get('photos')).toHaveFocus()
-            expect(onClick).not.toHaveBeenCalled()
-          })
         })
       })
     })

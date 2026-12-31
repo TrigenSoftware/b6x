@@ -16,6 +16,7 @@ import {
   effect$,
   useId
 } from 'nanoviews'
+import { unlessPrevented } from '@b6x/common'
 import {
   type AudioState,
   UNKNOWN_AUDIO,
@@ -89,14 +90,7 @@ export function useAudioPlayer() {
   }
 }
 
-interface AudioPlayerState {
-  id: string
-  player: AudioPlayerStore
-  onPress(): void
-  onSeek(value: number): void
-}
-
-function AudioPlayer$(): AudioPlayerState {
+function AudioPlayer$(): Required<Pick<AudioPlayerProps, 'id' | 'player'>> {
   throw new DependencyNotFound('AudioPlayer$')
 }
 
@@ -133,23 +127,16 @@ export const AudioPlayer = /* @__PURE__ */ component$(({
   id,
   ...props
 }: AudioPlayerProps, children) => {
-  const { $state } = player
   let element: HTMLAudioElement
   const playerId = useId(id)
 
-  effect$(() => watchAudio(element, $state))
+  effect$(() => watchAudio(element, player.$state))
 
   return (
     context$(
       provide(AudioPlayer$, {
         id: playerId,
-        player,
-        onPress() {
-          void pressAudioButton(element)
-        },
-        onSeek(value) {
-          $state(seekAudio(element, value))
-        }
+        player
       })
     )(
       div({
@@ -182,22 +169,15 @@ export interface AudioPlayerButtonProps extends Omit<ButtonProps, 'as' | 'id'> {
  * a failure. The application says which of them it is now.
  */
 export const AudioPlayerButton = /* @__PURE__ */ component$(({ onClick, ...props }: AudioPlayerButtonProps, children) => {
-  const {
-    id,
-    onPress
-  } = inject(AudioPlayer$)
+  const { id } = inject(AudioPlayer$)
 
   return (
     Button({
       ...props,
       id: getAudioButtonId(id),
-      onClick(event) {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          onPress()
-        }
-      }
+      onClick: unlessPrevented(onClick, () => {
+        void pressAudioButton(id)
+      })
     })(
       ...children
     )
@@ -224,10 +204,10 @@ export const AudioPlayerPosition = /* @__PURE__ */ component$(({
   const {
     id,
     player: {
+      $state,
       $time,
       $duration
-    },
-    onSeek
+    }
   } = inject(AudioPlayer$)
 
   return (
@@ -238,12 +218,9 @@ export const AudioPlayerPosition = /* @__PURE__ */ component$(({
       value: () => String(getPositionValue($time())),
       onInput(event) {
         onInput?.(event)
-        onSeek(event.target.valueAsNumber)
+        $state(seekAudio(id, event.currentTarget.valueAsNumber))
       },
-      onKeyDown(event) {
-        onKeyDown?.(event)
-        pressPositionKey(event, step)
-      }
+      onKeyDown: unlessPrevented(onKeyDown, event => pressPositionKey(event, step))
     })
   )
 })

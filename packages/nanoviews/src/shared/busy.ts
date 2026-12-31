@@ -46,13 +46,7 @@ export function onBusy<E extends RefusableEvent>(
   busy: Signalish<boolean | undefined>,
   handler: ((event: E) => void) | undefined
 ) {
-  return (event: E) => {
-    if ($get(busy)) {
-      refuseEvent(event)
-    } else {
-      handler?.(event)
-    }
-  }
+  return (event: E) => ($get(busy) ? refuseEvent : handler)?.(event)
 }
 
 /**
@@ -69,5 +63,5 @@ export function onBusyKey<E extends RefusableEvent>(
   isRefused: (event: E) => boolean,
   handler: ((event: E) => void) | undefined
 ) {
-  return (event: E) => onBusy($get(busy) && isRefused(event), handler)(event)
+  return (event: E) => onBusy(isRefused(event) && busy, handler)(event)
 }

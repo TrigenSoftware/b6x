@@ -18,8 +18,7 @@ export const PlantTabs = component$(() => {
 
   return (
     Tabs({
-      value: $tab,
-      onSelect: $tab
+      value: $tab
     })(
       TabList({
         class: styles.tabs,
@@ -77,8 +76,8 @@ The panels that are not selected stay in the page, hidden, with what was done in
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `value` | `Signalish<string>` | required | The `value` of the tab that is selected, and of its panel. |
-| `onSelect` | `(value: string) => void` | required | A person selects another tab. |
+| `value` | `Signalish<string>` | required | The `value` of the tab that is selected, and of its panel. A signal takes that of the tab that a person selects by itself. |
+| `onValueChange` | `(value: string) => void` | | A person selects another tab. A `value` that is only read, such as one in the address, needs it. |
 | `id` | `string` | made by itself | What the ids of the tabs and the panels derive from. |
 
 ### TabList

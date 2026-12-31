@@ -1,14 +1,13 @@
 import {
   type ComponentPropsWithRef,
   useEffect,
-  useEffectEvent,
-  useImperativeHandle,
-  useRef
+  useEffectEvent
 } from 'react'
 import {
   watchEnd,
   watchFocus
 } from '@b6x/common/components/InfiniteScroll'
+import { useSharedRef } from '../../shared/hooks.ts'
 
 export interface InfiniteScrollProps extends ComponentPropsWithRef<'div'> {
   /**
@@ -46,20 +45,17 @@ export function InfiniteScroll({
   children,
   ...props
 }: InfiniteScrollProps) {
-  const rootRef = useRef<HTMLDivElement>(null)
+  const rootRef = useSharedRef(ref)
   const waiting = !loading && !paused
   const onLoadMoreCallback = useEffectEvent(onLoadMore)
 
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => rootRef.current!, [])
-
-  useEffect(() => watchFocus(rootRef.current!), [])
+  useEffect(() => watchFocus(rootRef.current!), [rootRef])
 
   useEffect(() => {
     if (waiting) {
       return watchEnd(rootRef.current!, onLoadMoreCallback, ahead)
     }
-  }, [waiting, ahead])
+  }, [rootRef, waiting, ahead])
 
   return (
     <div

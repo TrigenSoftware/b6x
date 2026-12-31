@@ -64,21 +64,18 @@ function isOffered({ name, type }: File, accept: string) {
 /**
  * Empty an input as its chooser opens, so that a file it holds is a change too when it is chosen again:
  * the page may have let go of it since. A chooser that is cancelled puts back what was there.
- * @param input - The input.
- * @param event - The `click` that opens its chooser, or does not when it is prevented.
+ * @param input - The input, just pressed.
  */
-export function startChoice(input: HTMLInputElement, event: Pick<Event, 'defaultPrevented'>) {
-  if (!event.defaultPrevented) {
-    // The second press of a double one finds it empty already
-    if (choosing !== input) {
-      rememberFiles(input)
-    }
-
-    choosing = input
-    // By another list: `value = ''` would empty the one itself, and the page may keep it
-    input.files = createFileList()
-    input.addEventListener('cancel', onCancel)
+export function startChoice(input: HTMLInputElement) {
+  // The second press of a double one finds it empty already
+  if (choosing !== input) {
+    rememberFiles(input)
   }
+
+  choosing = input
+  // By another list: `value = ''` would empty the one itself, and the page may keep it
+  input.files = createFileList()
+  input.addEventListener('cancel', onCancel)
 }
 
 /**
@@ -138,7 +135,7 @@ export function dragFiles(
   busy: boolean | undefined,
   area: Element = input
 ) {
-  if (!event.defaultPrevented && isFileDrag(event)) {
+  if (isFileDrag(event)) {
     const isOpen = !busy && !input.matches(':disabled')
 
     // Where it takes none too: the browser would open the file

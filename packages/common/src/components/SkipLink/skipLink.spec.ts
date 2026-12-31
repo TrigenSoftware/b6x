@@ -55,15 +55,6 @@ describe('common', () => {
 
             expect(event.defaultPrevented).toBe(false)
           })
-
-          it('should leave a press that is prevented', () => {
-            const event = press()
-
-            event.preventDefault()
-            skipTo(event, '#main')
-
-            expect(get('link')).toHaveFocus()
-          })
         })
       })
     })

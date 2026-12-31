@@ -173,17 +173,6 @@ describe('common', () => {
             expect(starts).toEqual([undefined, undefined, undefined])
           })
 
-          it('should leave alone a key that is prevented', async () => {
-            const starts = appendButton()
-
-            get('basil').addEventListener('keydown', event => event.preventDefault(), {
-              capture: true
-            })
-            await userEvent.keyboard('{ArrowDown}')
-
-            expect(starts).toEqual([undefined])
-          })
-
           it('should leave a shortcut alone', async () => {
             const starts = appendButton()
 
@@ -279,18 +268,6 @@ describe('common', () => {
             await userEvent.keyboard('{ArrowDown}')
 
             expect(get('water')).toHaveFocus()
-          })
-
-          it('should leave alone a key that is prevented', async () => {
-            const closes = appendOpenMenu(ITEMS)
-
-            get('basil-menu').addEventListener('keydown', event => event.preventDefault(), {
-              capture: true
-            })
-            await userEvent.keyboard('{ArrowDown}{Tab}')
-
-            expect(get('water')).toHaveFocus()
-            expect(closes).toEqual([false, false])
           })
 
           it('should leave a shortcut alone', async () => {

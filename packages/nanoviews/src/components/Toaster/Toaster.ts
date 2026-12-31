@@ -1,21 +1,22 @@
 import {
   type Signalish,
+  DependencyNotFound,
   $get,
   inject,
   provide
 } from 'nanoviews/store'
 import {
   type Attributes,
-  type Children,
-  type ComponentInstance,
-  type PolymorphicTarget,
-  type PropsOf,
+  type ElementFactory,
+  type PolymorphicProps,
   component$,
   context$,
   div,
   effect$,
+  polymorphic$,
   section
 } from 'nanoviews'
+import { unlessPrevented } from '@b6x/common'
 import {
   type ToastWay,
   hideToast,
@@ -30,8 +31,8 @@ function ToasterDuration$(): Signalish<number | undefined> {
 }
 
 // Sends the toast away
-function HideToast$(): ((way: ToastWay) => void) | undefined {
-  return undefined
+function HideToast$(): (way: ToastWay) => void {
+  throw new DependencyNotFound('HideToast$')
 }
 
 export interface ToasterProps extends Omit<Attributes<'section'>, 'popover'> {
@@ -148,37 +149,27 @@ export const Toast = /* @__PURE__ */ component$(({
   )
 })
 
-export type ToastButtonProps<T extends PolymorphicTarget> = {
-  as: T
-} & Omit<PropsOf<T>, 'as'>
-
-interface AnyButtonProps extends Attributes<'button'> {
-  as(props: Attributes<'button'>): ComponentInstance
+export interface ToastButtonProps extends PolymorphicProps<'button'> {
+  as: ElementFactory<'button'>
 }
 
 /**
  * A button of a `Toast`, the one given in `as`: what to do about the message, such as Undo, or its Close.
  * Pressed, it sends the toast away, unless its `onClick` prevents that.
  */
-export const ToastButton = /* @__PURE__ */ component$(({
+export const ToastButton = /* @__PURE__ */ polymorphic$(({
   as,
   onClick,
   ...props
-}: AnyButtonProps, children: Children) => {
-  const hide = inject(HideToast$)!
+}: ToastButtonProps, children) => {
+  const hide = inject(HideToast$)
 
   return (
     as({
       ...props,
-      onClick(event) {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          hide('')
-        }
-      }
+      onClick: unlessPrevented(onClick, () => hide(''))
     })(
       ...children
     )
   )
-}) as <T extends PolymorphicTarget>(props: ToastButtonProps<T>) => ReturnType<T>
+})

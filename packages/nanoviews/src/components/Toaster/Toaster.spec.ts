@@ -29,7 +29,6 @@ import {
 } from '../Button/index.ts'
 import { Dialog } from '../Dialog/index.ts'
 import {
-  type ToastButtonProps,
   type ToastProps,
   type ToasterProps,
   Toast,
@@ -388,7 +387,7 @@ describe('nanoviews', () => {
         })
 
         it('should take the props of what it renders', () => {
-          type Props = ToastButtonProps<typeof Button>
+          type Props = Parameters<typeof ToastButton<typeof Button>>[0]
 
           expectTypeOf<Props['busy']>().toEqualTypeOf<ButtonProps['busy']>()
           expectTypeOf<object>().not.toExtend<Pick<Props, 'as'>>()

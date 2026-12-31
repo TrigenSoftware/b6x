@@ -79,9 +79,9 @@ const PARTS = [
 const meta = {
   title: 'Components/Tabs',
   args: {
-    onSelect: fn()
+    onValueChange: fn()
   },
-  render: function Render({ onSelect }) {
+  render: function Render({ onValueChange }) {
     const [tab, setTab] = useState('notes')
 
     return (
@@ -91,8 +91,8 @@ const meta = {
         </style>
         <Tabs
           value={tab}
-          onSelect={(value) => {
-            onSelect(value)
+          onValueChange={(value) => {
+            onValueChange(value)
             setTab(value)
           }}
         >
@@ -123,7 +123,7 @@ const meta = {
     )
   }
 } satisfies Meta<{
-  onSelect(value: string): void
+  onValueChange(value: string): void
 }>
 
 export default meta
@@ -135,7 +135,7 @@ export const Default: Story = {}
 
 /** As an application draws it: a line under the selected tab, a count, and a row that scrolls in a narrow place */
 export const Line: Story = {
-  render: function Render({ onSelect }) {
+  render: function Render({ onValueChange }) {
     const [tab, setTab] = useState('photos')
 
     return (
@@ -145,8 +145,8 @@ export const Line: Story = {
         </style>
         <Tabs
           value={tab}
-          onSelect={(value) => {
-            onSelect(value)
+          onValueChange={(value) => {
+            onValueChange(value)
             setTab(value)
           }}
         >
@@ -182,7 +182,7 @@ export const Line: Story = {
 
 /** The tabs in a column: the arrows up and down go from one to the other */
 export const Column: Story = {
-  render: function Render({ onSelect }) {
+  render: function Render({ onValueChange }) {
     const [tab, setTab] = useState('photos')
 
     return (
@@ -192,8 +192,8 @@ export const Column: Story = {
         </style>
         <Tabs
           value={tab}
-          onSelect={(value) => {
-            onSelect(value)
+          onValueChange={(value) => {
+            onValueChange(value)
             setTab(value)
           }}
         >

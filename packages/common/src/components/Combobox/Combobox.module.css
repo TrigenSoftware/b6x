@@ -30,24 +30,3 @@ html :where(.popover[data-side=top]) {
   position-area: block-start span-inline-end;
   position-try-fallbacks: flip-inline, block-start span-all;
 }
-
-/* One option under another, each as wide as the list, those of a group too */
-:where(.list:not([hidden]), .list > [role=group]:not([hidden])) {
-  display: flex;
-  flex-direction: column;
-}
-
-/* With a `min-block-size` an option would shrink below its words rather than let the list scroll */
-:where(.list > *) {
-  flex: none;
-}
-
-/**
- * The words of an option start where those of the others do, and a button centres its own. With `html` this
- * wins over the button whichever stylesheet loads last, and a class of the application over both
- */
-
-html :where(.option) {
-  justify-content: start;
-  text-align: start;
-}

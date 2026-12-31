@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from 'react'
+import { unlessPrevented } from '@b6x/common'
 import {
   chooseFiles,
   dragFiles,
@@ -53,15 +54,9 @@ export function FileInput({
       {...props}
       type='file'
       onClickCapture={onBusy(busy, onClickCapture)}
-      onClick={(event) => {
-        onClick?.(event)
-        startChoice(event.currentTarget, event)
-      }}
+      onClick={unlessPrevented(onClick, event => startChoice(event.currentTarget))}
       onChange={event => chooseFiles(event.currentTarget, event, busy, maxSize, onChange, onRefuse)}
-      onDragOver={(event) => {
-        onDragOver?.(event)
-        dragFiles(event.currentTarget, event, busy)
-      }}
+      onDragOver={unlessPrevented(onDragOver, event => dragFiles(event.currentTarget, event, busy))}
       onDrop={(event) => {
         onDrop?.(event)
         dropFiles(event.currentTarget, event)

@@ -4,7 +4,7 @@ Pages in a row, one in view, that a finger, a wheel, the arrows or the Tab key t
 
 ## Usage
 
-`index` says which page it stands at, and `onTurn` that a person has turned it to another one. Not everyone can drag, so there are buttons that turn it too, and a [`Status`](../Status/README.md) says where it stands:
+`index` is the page it stands at, and a signal in it takes the one that a person turns to. Not everyone can drag, so there are buttons that turn it too, and a [`Status`](../Status/README.md) says where it stands:
 
 ```ts
 import { signal } from 'nanoviews/store'
@@ -31,7 +31,6 @@ export const PlantPhotos = component$(({ photos }: PlantPhotosProps) => {
       Carousel({
         class: styles.photos,
         index: $index,
-        onTurn: $index,
         'aria-label': 'Photos'
       })(
         ...photos.map(({ src, alt }) => (
@@ -83,8 +82,8 @@ Each child is a page.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `index` | `Signalish<number>` | required | The page it stands at, from 0. As it changes, the carousel goes there. |
-| `onTurn` | `(index: number) => void` | required | A person turns it to another page. Take that in `index`, or it goes back. |
+| `index` | `Signalish<number>` | required | The page it stands at, from 0. As it changes, the carousel goes there. A signal takes the page that a person turns to by itself. |
+| `onIndexChange` | `(index: number) => void` | | A person turns it to another page. An `index` that is only read, such as one in the address, needs it: take the page in that, or the carousel goes back. |
 
 All other props go to the `<div>`, `class` and `ref` too. It is a `group`, so give it a name, by `aria-label` or `aria-labelledby`.
 
@@ -134,7 +133,6 @@ export const PhotoLoop = component$(({ photos }: PhotoLoopProps) => {
       LoopCarousel({
         class: styles.photos,
         index: $index,
-        onTurn: $index,
         'aria-label': 'Photos'
       })(
         ...photos.map(({ src, alt }) => (
@@ -164,7 +162,7 @@ export const PhotoLoop = component$(({ photos }: PhotoLoopProps) => {
 })
 ```
 
-- `index` and `onTurn` count the pages as they come: on from the last one `onTurn` says 0.
+- `index` counts the pages as they come: on from the last one it is 0.
 - No page is copied. Each goes from one side to the other while nobody sees it, so it keeps its state and its `id`, and Tab and a screen reader go through the pages in their order.
 - It goes to a new `index` by the short way round.
 - Of two pages a swipe, a wheel or an arrow brings the other one from the side that it points to, and a new `index` from the next side. One page turns nowhere.
@@ -256,7 +254,6 @@ export const PhotoViewer = component$(({ photos, $open, onClose }: PhotoViewerPr
       Carousel({
         class: styles.photos,
         index: $index,
-        onTurn: $index,
         'aria-label': 'Photos'
       })(
         ...photos.map(({ src, alt }) => (

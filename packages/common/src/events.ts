@@ -25,6 +25,40 @@ export function refuseEvent(event: RefusableEvent) {
 }
 
 /**
+ * A handler for an event that the consumer of a component hears first: a `preventDefault` there stops what the
+ * component does by itself, as it stops the browser.
+ * @param handler - The consumer's own handler.
+ * @param act - What the component does.
+ * @returns The handler to put on the element.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function unlessPrevented<E extends Pick<Event, 'defaultPrevented'>>(
+  handler: ((event: E) => void) | undefined,
+  act: (event: E) => void
+) {
+  return (event: E) => {
+    handler?.(event)
+
+    if (!event.defaultPrevented) {
+      act(event)
+    }
+  }
+}
+
+/**
+ * Tell of a value that a script has given a field, as the browser does of one that a person has: by `input` and then
+ * by `change`.
+ * @param field - The field.
+ */
+export function tellChange(field: HTMLInputElement) {
+  for (const type of ['input', 'change']) {
+    field.dispatchEvent(new Event(type, {
+      bubbles: true
+    }))
+  }
+}
+
+/**
  * Whether a key is a shortcut, one with Alt, Ctrl or Meta: with them an arrow goes back in the history,
  * and a letter is a command.
  * @param event - The event of the key.

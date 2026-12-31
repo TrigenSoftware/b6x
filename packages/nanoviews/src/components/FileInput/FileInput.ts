@@ -7,6 +7,7 @@ import {
   component$,
   input
 } from 'nanoviews'
+import { unlessPrevented } from '@b6x/common'
 import {
   chooseFiles,
   dragFiles,
@@ -60,20 +61,14 @@ export const FileInput = /* @__PURE__ */ component$(({
       ...props,
       type: 'file',
       onClickCapture: onBusy($busy, onClickCapture),
-      onClick(event) {
-        onClick?.(event)
-        startChoice(event.target, event)
-      },
+      onClick: unlessPrevented(onClick, event => startChoice(event.currentTarget)),
       onChange(event) {
-        chooseFiles(event.target, event, $busy(), $get(maxSize), onChange, onRefuse)
+        chooseFiles(event.currentTarget, event, $busy(), $get(maxSize), onChange, onRefuse)
       },
-      onDragOver(event) {
-        onDragOver?.(event)
-        dragFiles(event.target, event, $busy())
-      },
+      onDragOver: unlessPrevented(onDragOver, event => dragFiles(event.currentTarget, event, $busy())),
       onDrop(event) {
         onDrop?.(event)
-        dropFiles(event.target, event)
+        dropFiles(event.currentTarget, event)
       },
       'aria-disabled': $busy
     })

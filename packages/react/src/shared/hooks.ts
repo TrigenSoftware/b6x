@@ -1,8 +1,24 @@
 import {
+  type Ref,
   useCallback,
+  useImperativeHandle,
   useLayoutEffect,
   useRef
 } from 'react'
+
+/**
+ * A ref of the component's own on an element that its consumer may have too: an element has one `ref`, so the
+ * consumer's gets the same element by this.
+ * @param ref - The consumer's.
+ * @returns The one for the element.
+ */
+export function useSharedRef<T>(ref: Ref<T> | undefined) {
+  const ownRef = useRef<T>(null)
+
+  useImperativeHandle(ref, () => ownRef.current!, [])
+
+  return ownRef
+}
 
 /**
  * Subscribe to what tells of no change: `useSyncExternalStore` reads it again after each render.

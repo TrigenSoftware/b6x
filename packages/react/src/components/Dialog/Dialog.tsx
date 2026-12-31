@@ -2,16 +2,17 @@ import {
   type JSX,
   type ComponentPropsWithRef,
   type ElementType,
-  type MouseEvent,
   type SyntheticEvent,
-  useImperativeHandle,
   useLayoutEffect,
   useReducer,
   useRef,
   useState
 } from 'react'
 import clsx from 'clsx'
-import { requestClose } from '@b6x/common'
+import {
+  requestClose,
+  unlessPrevented
+} from '@b6x/common'
 import {
   cancelDialog,
   closeDialog,
@@ -23,6 +24,8 @@ import {
   watchHandle
 } from '@b6x/common/components/Dialog'
 import styles from '@b6x/common/components/Dialog/Dialog.module.css'
+import type { AsElementProps } from '../../shared/types.ts'
+import { useSharedRef } from '../../shared/hooks.ts'
 
 export interface DialogProps extends Omit<ComponentPropsWithRef<'dialog'>, 'open' | 'closedby' | 'autoFocus'> {
   /**
@@ -67,7 +70,7 @@ export function Dialog({
   ref,
   className,
   open,
-  closedby = 'closerequest',
+  closedby,
   autoFocus,
   onCancel,
   onClose,
@@ -77,36 +80,10 @@ export function Dialog({
   children,
   ...props
 }: DialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
+  const dialogRef = useSharedRef(ref)
   const backdropRef = useRef(false)
   const [shown, setShown] = useState(false)
   const [closes, onClosed] = useReducer((count: number) => count + 1, 0)
-  const onCloseCallback = (event: SyntheticEvent<HTMLDialogElement>) => {
-    const { currentTarget: dialog } = event
-
-    // In React the event of a dialog inside this one comes here too. One that finds the dialog open
-    // is late: it has been opened again since
-    if (event.target === dialog && !dialog.open) {
-      onClose?.(event)
-      onClosed()
-    }
-  }
-  const onMouseDownCallback = (event: MouseEvent<HTMLDialogElement>) => {
-    onMouseDown?.(event)
-    backdropRef.current = isOnBackdrop(event.currentTarget, event)
-  }
-  const onClickCallback = (event: MouseEvent<HTMLDialogElement>) => {
-    onClick?.(event)
-
-    // Not the end of a selection dragged out of the dialog, nor the second press of a double one on
-    // what opened it. The browser's own `any` takes the latter, and Safari has none
-    if (closedby === 'any' && backdropRef.current && isOnBackdrop(event.currentTarget, event) && event.detail < 2) {
-      requestClose(event.currentTarget)
-    }
-  }
-
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => dialogRef.current!, [])
 
   // After every close too: one that closed itself while its owner keeps it open comes back
   useLayoutEffect(() => {
@@ -119,20 +96,20 @@ export function Dialog({
     }
 
     setShown(dialog.open)
-  }, [open, closes])
+  }, [dialogRef, open, closes])
 
   useLayoutEffect(() => {
     if (shown && !autoFocus) {
       focusDialog(dialogRef.current!)
     }
-  }, [shown, autoFocus])
+  }, [dialogRef, shown, autoFocus])
 
   // Taken out of the page open, it would take focus along
   useLayoutEffect(() => {
     const dialog = dialogRef.current!
 
     return () => closeDialog(dialog)
-  }, [])
+  }, [dialogRef])
 
   return (
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a press on the backdrop closes it, and so does Escape
@@ -142,13 +119,29 @@ export function Dialog({
       ref={dialogRef}
       closedby={closedby === 'none' ? closedby : undefined}
       onCancel={event => cancelDialog(event.currentTarget, event, closedby === 'none', onCancel)}
-      onClose={onCloseCallback}
-      onMouseDown={onMouseDownCallback}
-      onClick={onClickCallback}
-      onSubmit={(event) => {
-        onSubmit?.(event)
-        submitDialog(event.currentTarget, event)
+      onClose={(event) => {
+        const { currentTarget: dialog } = event
+
+        // In React the event of a dialog inside this one comes here too. One that finds the dialog open
+        // is late: it has been opened again since
+        if (event.target === dialog && !dialog.open) {
+          onClose?.(event)
+          onClosed()
+        }
       }}
+      onMouseDown={(event) => {
+        onMouseDown?.(event)
+        backdropRef.current = isOnBackdrop(event.currentTarget, event)
+      }}
+      // oxlint-disable-next-line react/refs -- it is read as the dialog is pressed, and not in the render
+      onClick={unlessPrevented(onClick, (event) => {
+        // Not the end of a selection dragged out of the dialog, nor the second press of a double one on
+        // what opened it. The browser's own `any` takes the latter, and Safari has none
+        if (closedby === 'any' && backdropRef.current && isOnBackdrop(event.currentTarget, event) && event.detail < 2) {
+          requestClose(event.currentTarget)
+        }
+      })}
+      onSubmit={unlessPrevented(onSubmit, event => submitDialog(event.currentTarget, event))}
     >
       {shown && children}
     </dialog>
@@ -180,13 +173,9 @@ export function DialogHeader({
   )
 }
 
-export type DialogCloseButtonProps<T extends ElementType> = {
+export type DialogCloseButtonProps<T extends ElementType> = AsElementProps<T, {
   as: T
-} & Omit<ComponentPropsWithRef<T>, 'as'>
-
-interface AnyButtonProps extends ComponentPropsWithRef<'button'> {
-  as: ElementType
-}
+}>
 
 /**
  * A button of a `Dialog`, the one given in `as`, that asks it to close: Close or Cancel. Pressed, it does what
@@ -199,17 +188,11 @@ export function DialogCloseButton({
   onClick,
   children,
   ...props
-}: AnyButtonProps) {
+}: DialogCloseButtonProps<'button'>) {
   return (
     <Component
       {...props}
-      onClick={(event: MouseEvent<HTMLButtonElement>) => {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          requestClose(event.currentTarget)
-        }
-      }}
+      onClick={unlessPrevented(onClick, event => requestClose(event.currentTarget))}
     >
       {children}
     </Component>
@@ -230,13 +213,10 @@ export function DialogHandle({
   children,
   ...props
 }: DialogHandleProps) {
-  const rootRef = useRef<HTMLDivElement>(null)
-
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => rootRef.current!, [])
+  const rootRef = useSharedRef(ref)
 
   // Before the browser draws: with nothing to draw after that, Chrome may be seconds late to hear a finger
-  useLayoutEffect(() => watchHandle(rootRef.current!), [])
+  useLayoutEffect(() => watchHandle(rootRef.current!), [rootRef])
 
   return (
     <div

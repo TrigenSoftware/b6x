@@ -7,6 +7,7 @@ import {
   component$,
   div
 } from 'nanoviews'
+import { unlessPrevented } from '@b6x/common'
 import {
   dragToInput,
   dropToInput
@@ -36,14 +37,8 @@ export const FileDropZone = /* @__PURE__ */ component$(({
 }: FileDropZoneProps, children) => (
   div({
     ...props,
-    onDragEnter(event) {
-      onDragEnter?.(event)
-      dragToInput($get(input), event)
-    },
-    onDragOver(event) {
-      onDragOver?.(event)
-      dragToInput($get(input), event)
-    },
+    onDragEnter: unlessPrevented(onDragEnter, event => dragToInput($get(input), event)),
+    onDragOver: unlessPrevented(onDragOver, event => dragToInput($get(input), event)),
     onDrop(event) {
       onDrop?.(event)
       dropToInput($get(input), event)

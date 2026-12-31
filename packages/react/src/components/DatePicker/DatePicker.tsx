@@ -1,8 +1,5 @@
-import type {
-  KeyboardEvent,
-  MouseEvent,
-  ReactNode
-} from 'react'
+import type { ReactNode } from 'react'
+import { unlessPrevented } from '@b6x/common'
 import {
   openCalendar,
   pressDateKey
@@ -38,18 +35,6 @@ export function DatePicker({
   children,
   ...props
 }: DatePickerProps) {
-  const onClickCallback = (event: MouseEvent<HTMLInputElement>) => {
-    onClick?.(event)
-
-    if (!event.defaultPrevented) {
-      openCalendar(event.currentTarget)
-    }
-  }
-  const onKeyDownCallback = (event: KeyboardEvent<HTMLInputElement>) => {
-    onKeyDown?.(event)
-    pressDateKey(event.currentTarget, event)
-  }
-
   return (
     <span
       className={clsx(styles.root, className)}
@@ -59,8 +44,8 @@ export function DatePicker({
       {children}
       <DateInput
         {...props}
-        onClick={onClickCallback}
-        onKeyDown={onKeyDownCallback}
+        onClick={unlessPrevented(onClick, event => openCalendar(event.currentTarget))}
+        onKeyDown={unlessPrevented(onKeyDown, event => pressDateKey(event.currentTarget, event))}
       />
     </span>
   )

@@ -1,13 +1,13 @@
 import {
   type ComponentPropsWithRef,
-  useEffect,
-  useImperativeHandle,
-  useRef
+  useEffect
 } from 'react'
+import { unlessPrevented } from '@b6x/common'
 import {
   pressToolbarKey,
   watchToolbar
 } from '@b6x/common/components/Toolbar'
+import { useSharedRef } from '../../shared/hooks.ts'
 
 export type ToolbarProps = Omit<ComponentPropsWithRef<'div'>, 'role' | 'tabIndex'>
 
@@ -24,21 +24,15 @@ export function Toolbar({
   children,
   ...props
 }: ToolbarProps) {
-  const toolbarRef = useRef<HTMLDivElement>(null)
+  const toolbarRef = useSharedRef(ref)
 
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => toolbarRef.current!, [])
-
-  useEffect(() => watchToolbar(toolbarRef.current!), [])
+  useEffect(() => watchToolbar(toolbarRef.current!), [toolbarRef])
 
   return (
     <div
       {...props}
       ref={toolbarRef}
-      onKeyDown={(event) => {
-        onKeyDown?.(event)
-        pressToolbarKey(event)
-      }}
+      onKeyDown={unlessPrevented(onKeyDown, pressToolbarKey)}
       role='toolbar'
       // Firefox has a stop of Tab on what scrolls
       tabIndex={-1}

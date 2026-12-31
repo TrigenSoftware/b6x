@@ -2,7 +2,10 @@ import type {
   KeyEvent,
   RefusableEvent
 } from '../../events.types.ts'
-import { isShortcut } from '../../events.ts'
+import {
+  isShortcut,
+  tellChange
+} from '../../events.ts'
 
 const WEEK = 7
 // The days an arrow moves the day by, as in a calendar whose weeks go from left to right
@@ -63,11 +66,7 @@ function moveDay(field: HTMLInputElement, days: number) {
     field.stepDown(-days)
   }
 
-  for (const type of ['input', 'change']) {
-    field.dispatchEvent(new Event(type, {
-      bubbles: true
-    }))
-  }
+  tellChange(field)
 }
 
 /**
@@ -82,10 +81,6 @@ export function pressDateKey(field: HTMLInputElement, event: KeyEvent & Refusabl
   const days = STEPS[key]
   const isUpright = key === 'ArrowUp' || key === 'ArrowDown'
   const isHeld = isShortcut(event)
-
-  if (event.defaultPrevented) {
-    return
-  }
 
   if (key === 'Escape') {
     if (closeCalendar(field)) {

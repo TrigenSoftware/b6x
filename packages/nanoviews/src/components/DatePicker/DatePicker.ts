@@ -2,6 +2,7 @@ import {
   component$,
   span
 } from 'nanoviews'
+import { unlessPrevented } from '@b6x/common'
 import {
   openCalendar,
   pressDateKey
@@ -38,17 +39,8 @@ export const DatePicker = /* @__PURE__ */ component$(({
     ...children,
     DateInput({
       ...props,
-      onClick(event) {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          openCalendar(event.target)
-        }
-      },
-      onKeyDown(event) {
-        onKeyDown?.(event)
-        pressDateKey(event.target, event)
-      }
+      onClick: unlessPrevented(onClick, event => openCalendar(event.currentTarget)),
+      onKeyDown: unlessPrevented(onKeyDown, event => pressDateKey(event.currentTarget, event))
     })
   )
 ))

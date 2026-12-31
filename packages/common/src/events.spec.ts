@@ -25,7 +25,9 @@ import {
   keepFocus,
   keepFocusAround,
   refuseEvent,
-  requestClose
+  requestClose,
+  tellChange,
+  unlessPrevented
 } from './events.ts'
 
 describe('common', () => {
@@ -54,6 +56,54 @@ describe('common', () => {
 
         expect(onTargetClick).not.toHaveBeenCalled()
         expect(onParentClick).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('unlessPrevented', () => {
+      it('should do its own after the handler of the consumer', () => {
+        const calls: string[] = []
+        const event = new Event('click', {
+          cancelable: true
+        })
+
+        unlessPrevented(() => calls.push('consumer'), () => calls.push('component'))(event)
+
+        expect(calls).toEqual(['consumer', 'component'])
+      })
+
+      it('should do its own without a handler of the consumer', () => {
+        const act = vi.fn()
+        const event = new Event('click')
+
+        unlessPrevented(undefined, act)(event)
+
+        expect(act).toHaveBeenCalledExactlyOnceWith(event)
+      })
+
+      it('should do nothing of its own once the event is prevented', () => {
+        const act = vi.fn()
+
+        unlessPrevented((event: Event) => event.preventDefault(), act)(new Event('click', {
+          cancelable: true
+        }))
+
+        expect(act).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('tellChange', () => {
+      it('should tell of a new value as the browser does, what is around the field too', () => {
+        const form = document.createElement('form')
+        const field = form.appendChild(document.createElement('input'))
+        const types: string[] = []
+
+        for (const type of ['change', 'input']) {
+          form.addEventListener(type, () => types.push(type))
+        }
+
+        tellChange(field)
+
+        expect(types).toEqual(['input', 'change'])
       })
     })
 

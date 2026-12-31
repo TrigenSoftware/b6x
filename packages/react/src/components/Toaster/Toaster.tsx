@@ -2,15 +2,13 @@ import {
   type JSX,
   type ComponentPropsWithRef,
   type ElementType,
-  type MouseEvent,
   createContext,
   use,
   useCallback,
-  useImperativeHandle,
-  useLayoutEffect,
-  useRef
+  useLayoutEffect
 } from 'react'
 import clsx from 'clsx'
+import { unlessPrevented } from '@b6x/common'
 import {
   type ToastWay,
   hideToast,
@@ -19,7 +17,11 @@ import {
   watchToast
 } from '@b6x/common/components/Toaster'
 import styles from '@b6x/common/components/Toaster/Toaster.module.css'
-import { useLatestCallback } from '../../shared/hooks.ts'
+import type { AsElementProps } from '../../shared/types.ts'
+import {
+  useLatestCallback,
+  useSharedRef
+} from '../../shared/hooks.ts'
 
 const ToasterDurationContext = /* @__PURE__ */ createContext<number | undefined>(undefined)
 const ToastContext = /* @__PURE__ */ createContext<((way: ToastWay) => void) | null>(null)
@@ -47,12 +49,9 @@ export function Toaster({
   children,
   ...props
 }: ToasterProps) {
-  const rootRef = useRef<HTMLElement>(null)
+  const rootRef = useSharedRef(ref)
 
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => rootRef.current!, [])
-
-  useLayoutEffect(() => showToaster(rootRef.current!), [])
+  useLayoutEffect(() => showToaster(rootRef.current!), [rootRef])
 
   return (
     <section
@@ -104,24 +103,21 @@ export function Toast({
 }: ToastProps) {
   const toasterDuration = use(ToasterDurationContext)
   const time = duration ?? toasterDuration
-  const rootRef = useRef<HTMLDivElement>(null)
+  const rootRef = useSharedRef(ref)
   const onCloseCallback = useLatestCallback(onClose)
   const hide = useCallback((way: ToastWay) => {
     hideToast(rootRef.current!, way, onCloseCallback)
-  }, [onCloseCallback])
-
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => rootRef.current!, [])
+  }, [rootRef, onCloseCallback])
 
   // Before the browser draws: with nothing to draw after that, Chrome may be seconds late to hear a finger
-  useLayoutEffect(() => watchToast(rootRef.current!, hide, time), [hide, time])
+  useLayoutEffect(() => watchToast(rootRef.current!, hide, time), [rootRef, hide, time])
 
   // Its owner may take it out of the page at any time, and it would take focus along
   useLayoutEffect(() => {
     const toast = rootRef.current!
 
     return () => leaveToast(toast)
-  }, [])
+  }, [rootRef])
 
   return (
     <div
@@ -137,13 +133,9 @@ export function Toast({
   )
 }
 
-export type ToastButtonProps<T extends ElementType> = {
+export type ToastButtonProps<T extends ElementType> = AsElementProps<T, {
   as: T
-} & Omit<ComponentPropsWithRef<T>, 'as'>
-
-interface AnyButtonProps extends ComponentPropsWithRef<'button'> {
-  as: ElementType
-}
+}>
 
 /**
  * A button of a `Toast`, the one given in `as`: what to do about the message, such as Undo, or its Close.
@@ -156,19 +148,13 @@ export function ToastButton({
   onClick,
   children,
   ...props
-}: AnyButtonProps) {
+}: ToastButtonProps<'button'>) {
   const hide = use(ToastContext)!
 
   return (
     <Component
       {...props}
-      onClick={(event: MouseEvent<HTMLButtonElement>) => {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          hide('')
-        }
-      }}
+      onClick={unlessPrevented(onClick, () => hide(''))}
     >
       {children}
     </Component>

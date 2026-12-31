@@ -23,7 +23,10 @@ interface BaseButtonProps extends BusyProps {
   end?: ReactNode
 }
 
-export type ButtonProps<T extends ElementType = 'button'> = AsElementProps<T, BaseButtonProps>
+/**
+ * With own props of a component that renders a `Button`, `P`.
+ */
+export type ButtonProps<T extends ElementType = 'button', P = object> = AsElementProps<T, BaseButtonProps & P>
 
 /**
  * A button that submits no form unless its `type` says so, or with `as` a link styled as one.

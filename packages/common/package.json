@@ -30,6 +30,7 @@
   "exports": {
     "./package.json": "./package.json",
     ".": "./src/index.ts",
+    "./*.css": "./src/*.css",
     "./components/*": "./src/components/*/index.ts",
     "./components/*.css": "./src/components/*.css"
   },
@@ -40,6 +41,7 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
+      "./*.css": "./dist/*.css",
       "./components/*": {
         "types": "./dist/components/*/index.d.ts",
         "default": "./dist/components/*/index.js"

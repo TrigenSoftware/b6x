@@ -1,6 +1,7 @@
 import { refuseEvent } from '../../events.ts'
 import { isKeyTaken } from '../../focus.ts'
 import { startMotion } from '../../motion.ts'
+import { clamp } from '../../numbers.ts'
 import {
   SLOP,
   watchDoublePress,
@@ -51,10 +52,6 @@ export interface ZoomOptions {
   doublePressZoom?: number
 }
 
-function clamp(value: number, min: number, max: number) {
-  return Math.min(Math.max(value, min), max)
-}
-
 // The picture along one side of the area, taken by a point, or by the middle of the area. It answers how
 // far the middle of the picture goes from where it is, so many times larger, as that point goes
 function getSide(areaStart: number, areaSize: number, start: number, size: number, from = areaStart + areaSize / 2) {
@@ -75,9 +72,7 @@ function getSide(areaStart: number, areaSize: number, start: number, size: numbe
 }
 
 // A mouse moves what is larger than the area by the point it has taken it at
-function watchDrag(area: HTMLElement) {
-  const controller = new AbortController()
-  const { signal } = controller
+function watchDrag(area: HTMLElement, signal: AbortSignal) {
   let held: [x: number, y: number] | undefined
   // Whether it was larger as the mouse has taken it
   let zoomed = false
@@ -133,8 +128,6 @@ function watchDrag(area: HTMLElement) {
     capture: true,
     signal
   })
-
-  return () => controller.abort()
 }
 
 /**
@@ -260,14 +253,14 @@ export function watchZoom(area: HTMLElement, getOptions: () => ZoomOptions) {
   }, {
     threshold: [GLIMPSE, 0.5]
   })
-  const stopPinch = watchPinch(area, grab)
-  const stopPress = watchDoublePress(area, ({ clientX, clientY }) => {
+
+  watchPinch(area, grab, signal)
+  watchDoublePress(area, ({ clientX, clientY }) => {
     const { doublePressZoom = NEAR } = getOptions()
 
     zoomBy(zoom === 1 ? doublePressZoom : 0, clientX, clientY)
-  })
-  const stopDrag = watchDrag(area)
-
+  }, signal)
+  watchDrag(area, signal)
   // Not the box inside of its scrollbars, which come as it is zoomed
   sizes.observe(area, {
     box: 'border-box'
@@ -315,9 +308,6 @@ export function watchZoom(area: HTMLElement, getOptions: () => ZoomOptions) {
   return () => {
     sizes.disconnect()
     sight.disconnect()
-    stopPinch()
-    stopPress()
-    stopDrag()
     controller.abort()
   }
 }

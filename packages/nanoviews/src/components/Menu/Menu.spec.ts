@@ -33,7 +33,6 @@ import {
   type MenuItemProps,
   type MenuListProps,
   type MenuProps,
-  type MenuTriggerProps,
   Menu,
   MenuItem,
   MenuList,
@@ -203,6 +202,35 @@ describe('nanoviews', () => {
         await userEvent.click(getButton())
 
         expect(isOpen()).toBe(false)
+      })
+
+      it('should leave alone the keys that are prevented', async () => {
+        render(() => (
+          Menu()(
+            MenuTrigger({
+              as: Button,
+              onKeyDown: event => event.preventDefault()
+            })(
+              'Basil'
+            ),
+            MenuList({
+              onKeyDown: event => event.preventDefault()
+            })(
+              MenuItem()('Water'),
+              MenuItem()('Share')
+            )
+          )
+        ))
+        getButton().focus()
+        await userEvent.keyboard('{ArrowDown}')
+
+        expect(isOpen()).toBe(false)
+
+        await userEvent.click(getButton())
+        await userEvent.keyboard('{End}{Tab}')
+
+        expect(isOpen()).toBe(true)
+        expect(getItem('Water')).toHaveFocus()
       })
 
       it('should open on the chosen one of choices alone', async () => {
@@ -715,8 +743,11 @@ describe('nanoviews', () => {
       })
 
       it('should take only what works', () => {
-        expectTypeOf<MenuTriggerProps<typeof Button>['busy']>().toEqualTypeOf<ButtonProps['busy']>()
-        expectTypeOf<MenuTriggerProps<typeof Button>['id']>().toEqualTypeOf<undefined>()
+        type TriggerProps = Parameters<typeof MenuTrigger<typeof Button>>[0]
+
+        expectTypeOf<TriggerProps['busy']>().toEqualTypeOf<ButtonProps['busy']>()
+        expectTypeOf<TriggerProps['id']>().toEqualTypeOf<undefined>()
+        expectTypeOf<object>().not.toExtend<Pick<TriggerProps, 'as'>>()
         expectTypeOf<MenuListProps>().not.toHaveProperty('open')
         expectTypeOf<MenuListProps['aria-labelledby']>().toEqualTypeOf<undefined>()
         expectTypeOf<MenuItemProps['tabIndex']>().toEqualTypeOf<undefined>()

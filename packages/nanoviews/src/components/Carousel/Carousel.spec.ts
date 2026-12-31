@@ -22,7 +22,7 @@ describe('nanoviews', () => {
       const plants = ['Basil', 'Mint', 'Thyme']
 
       it('should stand at the page of its index, and go to another one with it', () => {
-        const onTurn = vi.fn()
+        const onIndexChange = vi.fn()
         const $index = signal(2)
 
         render(Carousel({
@@ -30,7 +30,7 @@ describe('nanoviews', () => {
             inlineSize: '300px'
           },
           index: $index,
-          onTurn
+          onIndexChange
         })(
           ...plants.map(plant => p()(plant))
         ))
@@ -40,15 +40,15 @@ describe('nanoviews', () => {
         $index(1)
 
         expect(screen.getByRole('group').scrollLeft).toBe(300)
-        expect(onTurn).not.toHaveBeenCalled()
+        expect(onIndexChange).not.toHaveBeenCalled()
       })
 
       it('should tell of the page that a person turns it to', () => {
-        const onTurn = vi.fn()
+        const onIndexChange = vi.fn()
 
         render(Carousel({
           index: 1,
-          onTurn
+          onIndexChange
         })(
           ...plants.map(plant => p()(plant))
         ))
@@ -56,14 +56,32 @@ describe('nanoviews', () => {
           key: 'ArrowRight'
         })
 
-        expect(onTurn).toHaveBeenCalledExactlyOnceWith(2)
+        expect(onIndexChange).toHaveBeenCalledExactlyOnceWith(2)
+      })
+
+      it('should write that page to a signal by itself', () => {
+        const $index = signal(1)
+
+        render(Carousel({
+          style: {
+            inlineSize: '300px'
+          },
+          index: $index
+        })(
+          ...plants.map(plant => p()(plant))
+        ))
+        fireEvent.keyDown(screen.getByRole('group'), {
+          key: 'ArrowRight'
+        })
+
+        expect($index()).toBe(2)
+        expect(screen.getByRole('group').scrollLeft).toBe(600)
       })
 
       it('should be reached by Tab, for its keys', () => {
         render(Carousel({
           'aria-label': 'Herbs',
-          index: 0,
-          onTurn() {}
+          index: 0
         })(
           ...plants.map(plant => p()(plant))
         ))
@@ -80,8 +98,7 @@ describe('nanoviews', () => {
           class: 'custom',
           ref: $carousel,
           id: 'herbs',
-          index: 0,
-          onTurn() {}
+          index: 0
         })(
           ...plants.map(plant => p()(plant))
         ))
@@ -92,10 +109,10 @@ describe('nanoviews', () => {
       })
 
       it('should hear no key once it has gone', () => {
-        const onTurn = vi.fn()
+        const onIndexChange = vi.fn()
         const { unmount } = render(Carousel({
           index: 0,
-          onTurn
+          onIndexChange
         })(
           ...plants.map(plant => p()(plant))
         ))
@@ -108,20 +125,18 @@ describe('nanoviews', () => {
         })
         element.remove()
 
-        expect(onTurn).not.toHaveBeenCalled()
+        expect(onIndexChange).not.toHaveBeenCalled()
       })
 
       describe('LoopCarousel', () => {
         it('should have the first page after the last one, and the last before the first', () => {
-          const onTurn = vi.fn()
           const $index = signal(2)
 
           render(LoopCarousel({
             style: {
               inlineSize: '300px'
             },
-            index: $index,
-            onTurn
+            index: $index
           })(
             ...plants.map(plant => p()(plant))
           ))
@@ -136,10 +151,7 @@ describe('nanoviews', () => {
             key: 'ArrowRight'
           })
 
-          expect(onTurn).toHaveBeenLastCalledWith(0)
-
-          $index(0)
-
+          expect($index()).toBe(0)
           expect(getAside('Basil')).toBe(0)
           expect(getAside('Thyme')).toBe(-300)
 
@@ -147,7 +159,7 @@ describe('nanoviews', () => {
             key: 'ArrowLeft'
           })
 
-          expect(onTurn).toHaveBeenLastCalledWith(2)
+          expect($index()).toBe(2)
         })
 
         it('should pass its props on', () => {
@@ -157,8 +169,7 @@ describe('nanoviews', () => {
             class: 'custom',
             ref: $carousel,
             'aria-label': 'Herbs',
-            index: 0,
-            onTurn() {}
+            index: 0
           })(
             ...plants.map(plant => p()(plant))
           ))

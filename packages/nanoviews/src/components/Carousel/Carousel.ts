@@ -13,10 +13,12 @@ import {
   watchCarousel
 } from '@b6x/common/components/Carousel'
 import styles from '@b6x/common/components/Carousel/Carousel.module.css'
+import { setterOf } from '../../shared/state.ts'
 
 export interface CarouselProps extends Attributes<'div'> {
   /**
-   * The page it stands at, from 0. It goes to another one as this changes.
+   * The page it stands at, from 0. It goes to another one as this changes. A signal takes the page that a
+   * person turns it to by itself.
    */
   index: Signalish<number>
   /**
@@ -24,10 +26,10 @@ export interface CarouselProps extends Attributes<'div'> {
    */
   'data-loop'?: never
   /**
-   * A person turns it to another page, by a finger, a wheel or a key. It goes back from one that `index`
-   * does not become.
+   * A person turns it to another page, by a finger, a wheel or a key. An `index` that is only read, such as
+   * one in the address, needs it: the carousel goes back from a page that `index` does not become.
    */
-  onTurn(index: number): void
+  onIndexChange?(index: number): void
 }
 
 interface CarouselRootProps extends CarouselProps {
@@ -42,14 +44,14 @@ const CarouselRoot = /* @__PURE__ */ component$(({
   ref,
   index,
   loop,
-  onTurn,
+  onIndexChange,
   ...props
 }: CarouselRootProps, children) => {
   let root: HTMLElement
   let turn: (index: number) => void
 
   effect$(() => {
-    const [turnTo, stop] = watchCarousel(root, onTurn, loop)
+    const [turnTo, stop] = watchCarousel(root, setterOf(index, onIndexChange), loop)
 
     turn = turnTo
 
@@ -94,8 +96,8 @@ export const Carousel = /* @__PURE__ */ component$((props: CarouselProps, childr
 
 /**
  * A `Carousel` whose last page is followed by the first one, whatever turns it. No page is copied: each goes from
- * one side to the other while nobody sees it. `index` and `onTurn` count the pages as they come, and a new `index`
- * is gone to by the short way round.
+ * one side to the other while nobody sees it. `index` counts the pages as they come, and a new one is gone to by
+ * the short way round.
  */
 export const LoopCarousel = /* @__PURE__ */ component$((props: CarouselProps, children) => (
   CarouselRoot({

@@ -43,7 +43,7 @@ export function pressMenuTriggerKey(event: KeyEvent & FocusingEvent) {
   const start = STARTS[event.key]
 
   // A busy button refuses it as it does a press
-  if (start && !event.defaultPrevented && !isShortcut(event) && (event.target as Element).ariaDisabled !== 'true') {
+  if (start && !isShortcut(event) && (event.target as Element).ariaDisabled !== 'true') {
     event.preventDefault()
 
     return start
@@ -80,7 +80,7 @@ export function pressMenuKey(event: KeyEvent & FocusingEvent) {
   const { key } = event
   const target = event.target as HTMLElement
 
-  if (event.defaultPrevented || isShortcut(event)) {
+  if (isShortcut(event)) {
     return false
   }
 

@@ -82,13 +82,13 @@ const PARTS = [
   ['history', 'History', 31]
 ] as const
 const meta: Meta<{
-  onSelect(value: string): void
+  onValueChange(value: string): void
 }> = {
   title: 'Components/Tabs',
   args: {
-    onSelect: fn()
+    onValueChange: fn()
   },
-  render: ({ onSelect }) => {
+  render: ({ onValueChange }) => {
     const $tab = signal('notes')
 
     return (
@@ -96,10 +96,7 @@ const meta: Meta<{
         style()(STYLES),
         Tabs({
           value: $tab,
-          onSelect(value) {
-            onSelect(value)
-            $tab(value)
-          }
+          onValueChange
         })(
           TabList({
             class: 'tabs',
@@ -156,7 +153,7 @@ export const Default: Story = {}
 
 /** As an application draws it: a line under the selected tab, a count, and a row that scrolls in a narrow place */
 export const Line: Story = {
-  render: ({ onSelect }) => {
+  render: ({ onValueChange }) => {
     const $tab = signal('photos')
 
     return (
@@ -164,10 +161,7 @@ export const Line: Story = {
         style()(STYLES),
         Tabs({
           value: $tab,
-          onSelect(value) {
-            onSelect(value)
-            $tab(value)
-          }
+          onValueChange
         })(
           TabList({
             class: 'line',
@@ -197,7 +191,7 @@ export const Line: Story = {
 
 /** The tabs in a column: the arrows up and down go from one to the other */
 export const Column: Story = {
-  render: ({ onSelect }) => {
+  render: ({ onValueChange }) => {
     const $tab = signal('photos')
 
     return (
@@ -205,10 +199,7 @@ export const Column: Story = {
         style()(STYLES),
         Tabs({
           value: $tab,
-          onSelect(value) {
-            onSelect(value)
-            $tab(value)
-          }
+          onValueChange
         })(
           div({
             class: 'column'

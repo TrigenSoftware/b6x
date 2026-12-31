@@ -1,6 +1,7 @@
 import {
   type Accessor,
   type Signalish,
+  DependencyNotFound,
   $get,
   inject,
   is,
@@ -16,6 +17,7 @@ import {
   useId,
   if_
 } from 'nanoviews'
+import { unlessPrevented } from '@b6x/common'
 import {
   hideOnSubmit,
   keepCaret,
@@ -39,13 +41,13 @@ import {
 import { VisuallyHidden } from '../VisuallyHidden/index.ts'
 
 interface PasswordGroupState extends Pick<PasswordGroupProps, 'id' | 'busy' | 'disabled' | 'aria-describedby' | 'aria-invalid'> {
-  $shown?: Accessor<boolean | undefined>
-  onToggle?(): void
-  contains?(target: EventTarget | null): boolean
+  $shown: Accessor<boolean | undefined>
+  onToggle(): void
+  contains(target: EventTarget | null): boolean
 }
 
 function PasswordGroup$(): PasswordGroupState {
-  return {}
+  throw new DependencyNotFound('PasswordGroup$')
 }
 
 export interface PasswordGroupProps extends Omit<InputGroupProps, 'as' | 'end' | 'id' | 'onBlur' | 'onFocusOut' | keyof BusyProps>, BusyProps {
@@ -197,7 +199,7 @@ export const PasswordInput = /* @__PURE__ */ component$(({
       ...group,
       type: when($shown, 'text', 'password'),
       onFocusOut(event) {
-        if (!contains?.(event.relatedTarget)) {
+        if (!contains(event.relatedTarget)) {
           onBlur?.(event)
         }
       },
@@ -261,13 +263,7 @@ export const PasswordToggle = /* @__PURE__ */ component$(({
       ...props,
       busy,
       disabled,
-      onClick(event) {
-        onClick?.(event)
-
-        if (!event.defaultPrevented) {
-          onToggle?.()
-        }
-      },
+      onClick: unlessPrevented(onClick, onToggle),
       'aria-label': when($shown, hideLabel, showLabel),
       'aria-controls': id
     })(

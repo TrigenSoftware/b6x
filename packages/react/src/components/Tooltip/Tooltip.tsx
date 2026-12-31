@@ -2,14 +2,15 @@ import {
   type ComponentPropsWithRef,
   type RefObject,
   useEffect,
-  useImperativeHandle,
-  useRef,
   useSyncExternalStore
 } from 'react'
 import clsx from 'clsx'
 import { watchTooltip } from '@b6x/common/components/Tooltip'
 import styles from '@b6x/common/components/Tooltip/Tooltip.module.css'
-import { subscribeToNothing } from '../../shared/hooks.ts'
+import {
+  subscribeToNothing,
+  useSharedRef
+} from '../../shared/hooks.ts'
 
 export interface TooltipProps extends Omit<ComponentPropsWithRef<'div'>, 'popover'> {
   /**
@@ -46,18 +47,15 @@ export function Tooltip({
   children,
   ...props
 }: TooltipProps) {
-  const tooltipRef = useRef<HTMLDivElement>(null)
+  const tooltipRef = useSharedRef(ref)
   // It is there after the first render, and may become another element, such as a link. A ref tells of neither
   const control = useSyncExternalStore(subscribeToNothing, () => anchor.current, getServerControl)
-
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => tooltipRef.current!, [])
 
   useEffect(() => {
     if (control) {
       return watchTooltip(tooltipRef.current!, control, delay)
     }
-  }, [control, delay])
+  }, [tooltipRef, control, delay])
 
   return (
     <div

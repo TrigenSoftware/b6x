@@ -178,6 +178,15 @@ describe('react', () => {
         expect(getPhoto()).not.toHaveAttribute('data-dragover')
       })
 
+      it('should leave files over it to a handler that prevents that', () => {
+        render(
+          <Photo onDragOver={event => event.preventDefault()}/>
+        )
+        drag('dragover', basil)
+
+        expect(getPhoto()).not.toHaveAttribute('data-dragover')
+      })
+
       describe('pressed', () => {
         // The chooser itself stays closed
         function onDocumentClick(event: Event) {

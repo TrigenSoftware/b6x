@@ -18,7 +18,7 @@ export function PlantTabs() {
   return (
     <Tabs
       value={tab}
-      onSelect={setTab}
+      onValueChange={setTab}
     >
       <TabList
         className={styles.tabs}
@@ -63,7 +63,7 @@ The panels that are not selected stay in the page, hidden, with what was done in
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `value` | `string` | required | The `value` of the tab that is selected, and of its panel. |
-| `onSelect` | `(value: string) => void` | required | A person selects another tab. |
+| `onValueChange` | `(value: string) => void` | required | A person selects another tab. |
 | `id` | `string` | made by itself | What the ids of the tabs and the panels derive from. |
 
 ### TabList

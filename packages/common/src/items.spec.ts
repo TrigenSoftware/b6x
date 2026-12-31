@@ -13,8 +13,6 @@ import {
 import {
   focusByKey,
   focusFirst,
-  getNextItem,
-  getPreviousItem,
   pressItemKey
 } from './items.ts'
 
@@ -28,30 +26,6 @@ describe('common', () => {
   describe('items', () => {
     afterEach(() => {
       document.body.replaceChildren()
-    })
-
-    describe('getNextItem', () => {
-      it('should go to the one after it, and from the last to the first', () => {
-        expect(getNextItem(ITEMS, 'basil')).toBe('dill')
-        expect(getNextItem(ITEMS, 'mint')).toBe('basil')
-      })
-
-      it('should go to the first from none of them', () => {
-        expect(getNextItem(ITEMS, null)).toBe('basil')
-        expect(getNextItem([], null)).toBe(undefined)
-      })
-    })
-
-    describe('getPreviousItem', () => {
-      it('should go to the one before it, and from the first to the last', () => {
-        expect(getPreviousItem(ITEMS, 'dill')).toBe('basil')
-        expect(getPreviousItem(ITEMS, 'basil')).toBe('mint')
-      })
-
-      it('should go to the last from none of them', () => {
-        expect(getPreviousItem(ITEMS, null)).toBe('mint')
-        expect(getPreviousItem([], null)).toBe(undefined)
-      })
     })
 
     describe('focusFirst', () => {

@@ -27,12 +27,12 @@ describe('react', () => {
       }
 
       it('should stand at the page of its index, and go to another one with it', () => {
-        const onTurn = vi.fn()
+        const onIndexChange = vi.fn()
         const { rerender } = render(
           <Carousel
             style={style}
             index={2}
-            onTurn={onTurn}
+            onIndexChange={onIndexChange}
           >
             {pages}
           </Carousel>
@@ -44,22 +44,22 @@ describe('react', () => {
           <Carousel
             style={style}
             index={1}
-            onTurn={onTurn}
+            onIndexChange={onIndexChange}
           >
             {pages}
           </Carousel>
         )
 
         expect(screen.getByRole('group').scrollLeft).toBe(300)
-        expect(onTurn).not.toHaveBeenCalled()
+        expect(onIndexChange).not.toHaveBeenCalled()
       })
 
       it('should tell of the page that a person turns it to, by the handler of the last render', () => {
-        const onTurn = vi.fn()
+        const onIndexChange = vi.fn()
         const { rerender } = render(
           <Carousel
             index={1}
-            onTurn={index => onTurn('first', index)}
+            onIndexChange={index => onIndexChange('first', index)}
           >
             {pages}
           </Carousel>
@@ -68,7 +68,7 @@ describe('react', () => {
         rerender(
           <Carousel
             index={1}
-            onTurn={index => onTurn('last', index)}
+            onIndexChange={index => onIndexChange('last', index)}
           >
             {pages}
           </Carousel>
@@ -77,7 +77,7 @@ describe('react', () => {
           key: 'ArrowRight'
         })
 
-        expect(onTurn).toHaveBeenCalledExactlyOnceWith('last', 2)
+        expect(onIndexChange).toHaveBeenCalledExactlyOnceWith('last', 2)
       })
 
       it('should be reached by Tab, for its keys', () => {
@@ -85,7 +85,7 @@ describe('react', () => {
           <Carousel
             aria-label='Herbs'
             index={0}
-            onTurn={() => {}}
+            onIndexChange={() => {}}
           >
             {pages}
           </Carousel>
@@ -105,7 +105,7 @@ describe('react', () => {
             className='custom'
             id='herbs'
             index={0}
-            onTurn={() => {}}
+            onIndexChange={() => {}}
           >
             {pages}
           </Carousel>
@@ -117,11 +117,11 @@ describe('react', () => {
       })
 
       it('should hear no key once it has gone', () => {
-        const onTurn = vi.fn()
+        const onIndexChange = vi.fn()
         const { unmount } = render(
           <Carousel
             index={0}
-            onTurn={onTurn}
+            onIndexChange={onIndexChange}
           >
             {pages}
           </Carousel>
@@ -135,17 +135,17 @@ describe('react', () => {
         })
         element.remove()
 
-        expect(onTurn).not.toHaveBeenCalled()
+        expect(onIndexChange).not.toHaveBeenCalled()
       })
 
       describe('LoopCarousel', () => {
         it('should have the first page after the last one, and the last before the first', () => {
-          const onTurn = vi.fn()
+          const onIndexChange = vi.fn()
           const { rerender } = render(
             <LoopCarousel
               style={style}
               index={2}
-              onTurn={onTurn}
+              onIndexChange={onIndexChange}
             >
               {pages}
             </LoopCarousel>
@@ -160,13 +160,13 @@ describe('react', () => {
             key: 'ArrowRight'
           })
 
-          expect(onTurn).toHaveBeenLastCalledWith(0)
+          expect(onIndexChange).toHaveBeenLastCalledWith(0)
 
           rerender(
             <LoopCarousel
               style={style}
               index={0}
-              onTurn={onTurn}
+              onIndexChange={onIndexChange}
             >
               {pages}
             </LoopCarousel>
@@ -179,7 +179,7 @@ describe('react', () => {
             key: 'ArrowLeft'
           })
 
-          expect(onTurn).toHaveBeenLastCalledWith(2)
+          expect(onIndexChange).toHaveBeenLastCalledWith(2)
         })
 
         it('should pass its props on', () => {
@@ -191,7 +191,7 @@ describe('react', () => {
               className='custom'
               aria-label='Herbs'
               index={0}
-              onTurn={() => {}}
+              onIndexChange={() => {}}
             >
               {pages}
             </LoopCarousel>

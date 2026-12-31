@@ -15,7 +15,10 @@ import {
   polymorphic$,
   if_
 } from 'nanoviews'
-import { requestClose } from '@b6x/common'
+import {
+  requestClose,
+  unlessPrevented
+} from '@b6x/common'
 import {
   cancelDialog,
   closeDialog,
@@ -128,19 +131,14 @@ export const Dialog = /* @__PURE__ */ component$(({
         onMouseDown?.(event)
         backdrop = isOnBackdrop(element, event)
       },
-      onClick(event) {
-        onClick?.(event)
-
+      onClick: unlessPrevented(onClick, (event) => {
         // Not the end of a selection dragged out of the dialog, nor the second press of a double one
         // on what opened it. The browser's own `any` takes the latter, and Safari has none
         if ($get(closedBy) === 'any' && backdrop && isOnBackdrop(element, event) && event.detail < 2) {
           requestClose(element)
         }
-      },
-      onSubmit(event) {
-        onSubmit?.(event)
-        submitDialog(element, event)
-      }
+      }),
+      onSubmit: unlessPrevented(onSubmit, event => submitDialog(element, event))
     })(
       if_($shown)(() => fragment(...children))
     )
@@ -182,13 +180,7 @@ export const DialogCloseButton = /* @__PURE__ */ polymorphic$(({
 }: DialogCloseButtonProps, children) => (
   as({
     ...props,
-    onClick(event) {
-      onClick?.(event)
-
-      if (!event.defaultPrevented) {
-        requestClose(event.currentTarget)
-      }
-    }
+    onClick: unlessPrevented(onClick, event => requestClose(event.currentTarget))
   })(
     ...children
   )

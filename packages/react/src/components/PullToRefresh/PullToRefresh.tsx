@@ -1,13 +1,12 @@
 import {
   type ComponentPropsWithRef,
   useEffectEvent,
-  useImperativeHandle,
-  useLayoutEffect,
-  useRef
+  useLayoutEffect
 } from 'react'
 import clsx from 'clsx'
 import { watchPullToRefresh } from '@b6x/common/components/PullToRefresh'
 import styles from '@b6x/common/components/PullToRefresh/PullToRefresh.module.css'
+import { useSharedRef } from '../../shared/hooks.ts'
 
 export interface PullToRefreshProps extends ComponentPropsWithRef<'div'> {
   /**
@@ -46,18 +45,15 @@ export function PullToRefresh({
   children,
   ...props
 }: PullToRefreshProps) {
-  const rootRef = useRef<HTMLDivElement>(null)
+  const rootRef = useSharedRef(ref)
   const onRefreshCallback = useEffectEvent(onRefresh)
-
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => rootRef.current!, [])
 
   // Before the browser draws: with nothing to draw after that, Chrome may be seconds late to hear a finger
   useLayoutEffect(() => {
     if (!refreshing) {
       return watchPullToRefresh(rootRef.current!, onRefreshCallback)
     }
-  }, [refreshing])
+  }, [rootRef, refreshing])
 
   return (
     <div

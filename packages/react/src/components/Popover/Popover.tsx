@@ -4,9 +4,7 @@ import {
   type ToggleEvent,
   useEffect,
   useEffectEvent,
-  useImperativeHandle,
   useLayoutEffect,
-  useRef,
   useState
 } from 'react'
 import clsx from 'clsx'
@@ -17,6 +15,7 @@ import {
   watchPopover
 } from '@b6x/common/components/Popover'
 import styles from '@b6x/common/components/Popover/Popover.module.css'
+import { useSharedRef } from '../../shared/hooks.ts'
 
 export interface PopoverProps extends Omit<ComponentPropsWithRef<'div'>, 'popover' | 'inert' | 'onCancel' | 'onClose'> {
   /**
@@ -62,28 +61,17 @@ export function Popover({
   children,
   ...props
 }: PopoverProps) {
-  const popoverRef = useRef<HTMLDivElement>(null)
+  const popoverRef = useSharedRef(ref)
   const [shown, setShown] = useState(false)
   // With nobody to hear, Escape is not taken from the others
   const watched = open && Boolean(onCancel)
-  const onToggleCallback = (event: ToggleEvent<HTMLDivElement>) => {
-    onToggle?.(event)
-
-    // In React the event of a popover or of a `<details>` inside this one comes here too
-    if (event.target === event.currentTarget && event.newState === 'closed') {
-      onClose?.(event)
-    }
-  }
   const onCancelCallback = useEffectEvent((event: Event) => onCancel?.(event))
-
-  // The element has one ref, and it is taken: the consumer's gets the same element
-  useImperativeHandle(ref, () => popoverRef.current!, [])
 
   useLayoutEffect(() => {
     if (watched) {
       return watchPopover(popoverRef.current!, () => anchor.current, onCancelCallback)
     }
-  }, [watched, anchor])
+  }, [popoverRef, watched, anchor])
 
   useLayoutEffect(() => {
     const popover = popoverRef.current!
@@ -95,7 +83,7 @@ export function Popover({
     }
 
     setShown(popover.matches(':popover-open'))
-  }, [open, anchor])
+  }, [popoverRef, open, anchor])
 
   // After each render, as a ref tells of no change. An anchor that comes after it in the page, or is around it, had
   // no element in the layout effect of their first render, and one may become another element, such as a link
@@ -111,7 +99,7 @@ export function Popover({
     const popover = popoverRef.current!
 
     return () => leavePopover(popover)
-  }, [])
+  }, [popoverRef])
 
   return (
     <div
@@ -121,7 +109,14 @@ export function Popover({
       {...props}
       ref={popoverRef}
       popover='manual'
-      onToggle={onToggleCallback}
+      onToggle={(event) => {
+        onToggle?.(event)
+
+        // In React the event of a popover or of a `<details>` inside this one comes here too
+        if (event.target === event.currentTarget && event.newState === 'closed') {
+          onClose?.(event)
+        }
+      }}
     >
       {shown && children}
     </div>

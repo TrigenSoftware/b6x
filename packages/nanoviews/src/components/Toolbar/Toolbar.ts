@@ -4,6 +4,7 @@ import {
   div,
   effect$
 } from 'nanoviews'
+import { unlessPrevented } from '@b6x/common'
 import {
   pressToolbarKey,
   watchToolbar
@@ -38,10 +39,7 @@ export const Toolbar = /* @__PURE__ */ component$(({
         },
         ref
       ],
-      onKeyDown(event) {
-        onKeyDown?.(event)
-        pressToolbarKey(event)
-      },
+      onKeyDown: unlessPrevented(onKeyDown, pressToolbarKey),
       role: 'toolbar',
       // Firefox has a stop of Tab on what scrolls
       tabIndex: -1

@@ -11,7 +11,6 @@ export interface RefusableEvent {
  */
 export interface KeyEvent {
   key: string
-  defaultPrevented: boolean
   altKey: boolean
   ctrlKey: boolean
   metaKey: boolean

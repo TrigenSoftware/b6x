@@ -2,6 +2,7 @@ import type {
   ComponentPropsWithRef,
   RefObject
 } from 'react'
+import { unlessPrevented } from '@b6x/common'
 import {
   dragToInput,
   dropToInput
@@ -33,14 +34,8 @@ export function FileDropZone({
   return (
     <div
       {...props}
-      onDragEnter={(event) => {
-        onDragEnter?.(event)
-        dragToInput(input.current, event)
-      }}
-      onDragOver={(event) => {
-        onDragOver?.(event)
-        dragToInput(input.current, event)
-      }}
+      onDragEnter={unlessPrevented(onDragEnter, event => dragToInput(input.current, event))}
+      onDragOver={unlessPrevented(onDragOver, event => dragToInput(input.current, event))}
       onDrop={(event) => {
         onDrop?.(event)
         dropToInput(input.current, event)

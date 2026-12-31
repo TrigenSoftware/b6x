@@ -2,7 +2,10 @@ import type {
   FocusingEvent,
   KeyEvent
 } from '../../events.types.ts'
-import { isShortcut } from '../../events.ts'
+import {
+  isShortcut,
+  tellChange
+} from '../../events.ts'
 import { getArrows } from '../../items.ts'
 
 const MILLISECONDS = 1000
@@ -170,9 +173,11 @@ export function watchAudio(audio: HTMLMediaElement, onChange: (state: AudioState
 /**
  * Do what a press of the button of a player does: it plays the recording, pauses it, or, after a failure,
  * loads it again, to go on from the same place.
- * @param audio - What plays it.
+ * @param id - The id of the player.
  */
-export async function pressAudioButton(audio: HTMLMediaElement) {
+export async function pressAudioButton(id: string) {
+  const audio = document.getElementById(id) as HTMLMediaElement
+
   if (hasFailed(audio)) {
     const { currentTime } = audio
 
@@ -208,11 +213,12 @@ function goTo(audio: HTMLMediaElement, time: number) {
 /**
  * Go where the position of a player is moved. As the recording plays it follows a hand a few times a second,
  * and comes to the last place in any case.
- * @param audio - What plays it.
+ * @param id - The id of the player.
  * @param value - The value of the position.
  * @returns The state of the recording there.
  */
-export function seekAudio(audio: HTMLMediaElement, value: number) {
+export function seekAudio(id: string, value: number) {
+  const audio = document.getElementById(id) as HTMLMediaElement
   const time = value / MILLISECONDS
 
   if (seeks?.has(audio)) {
@@ -242,15 +248,10 @@ export function pressPositionKey(event: KeyEvent & FocusingEvent, step: number) 
     ArrowUp: length
   }
 
-  if (event.key in steps && !event.defaultPrevented && !isShortcut(event)) {
+  if (event.key in steps && !isShortcut(event)) {
     event.preventDefault()
     // The browser holds it to the ends
     range.valueAsNumber += steps[event.key]
-
-    for (const type of ['input', 'change']) {
-      range.dispatchEvent(new Event(type, {
-        bubbles: true
-      }))
-    }
+    tellChange(range)
   }
 }

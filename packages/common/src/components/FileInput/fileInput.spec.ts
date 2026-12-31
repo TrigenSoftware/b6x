@@ -52,7 +52,7 @@ function choose(...files: File[]) {
 }
 
 function press() {
-  startChoice(getInput(), new MouseEvent('click'))
+  startChoice(getInput())
 }
 
 describe('common', () => {
@@ -126,19 +126,6 @@ describe('common', () => {
             getInput().dispatchEvent(new Event('cancel'))
 
             expect(getFiles()).toEqual([])
-          })
-
-          it('should do nothing when the press is prevented', () => {
-            const event = new MouseEvent('click', {
-              cancelable: true
-            })
-
-            appendInput()
-            choose(basil)
-            event.preventDefault()
-            startChoice(getInput(), event)
-
-            expect(getFiles()).toEqual([basil])
           })
         })
 
@@ -263,16 +250,6 @@ describe('common', () => {
             dragFiles(getInput(), event, false)
 
             expect(event.defaultPrevented).toBe(false)
-            expect(getInput()).not.toHaveAttribute('data-dragover')
-          })
-
-          it('should do nothing when the event is prevented', () => {
-            const event = createDrag('dragover', transferFiles(basil))
-
-            appendInput()
-            event.preventDefault()
-            dragFiles(getInput(), event, false)
-
             expect(getInput()).not.toHaveAttribute('data-dragover')
           })
         })

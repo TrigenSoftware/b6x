@@ -52,7 +52,7 @@ const PLANTS = [
   'Mint'
 ]
 
-interface PlantsProps extends ComboboxProps, Pick<ComboboxInputProps, 'busy' | 'readOnly' | 'onClick'>, Pick<ComboboxPopoverProps, 'onClose'> {
+interface PlantsProps extends ComboboxProps, Pick<ComboboxInputProps, 'busy' | 'readOnly' | 'onClick' | 'onKeyDown'>, Pick<ComboboxPopoverProps, 'onClose'> {
   plants?: Signalish<string[]>
   searching?: Signalish<boolean>
   onChoose?: ButtonProps['onClick']
@@ -176,6 +176,16 @@ describe('nanoviews', () => {
           onClick: event => event.preventDefault()
         }))
         await userEvent.click(getField())
+
+        expect(isOpen()).toBe(false)
+      })
+
+      it('should stay closed at a key that is prevented', async () => {
+        render(Plants({
+          onKeyDown: event => event.preventDefault()
+        }))
+        getField().focus()
+        await userEvent.keyboard('{ArrowDown}')
 
         expect(isOpen()).toBe(false)
       })

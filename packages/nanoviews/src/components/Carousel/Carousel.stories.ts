@@ -131,7 +131,7 @@ const meta: Meta<{
   dir?: 'rtl'
   'aria-label': string
   index: number
-  onTurn(index: number): void
+  onIndexChange(index: number): void
 }> = {
   title: 'Components/Carousel',
   parameters: {
@@ -141,22 +141,14 @@ const meta: Meta<{
     class: 'row',
     'aria-label': 'Photos of herbs',
     index: 0,
-    onTurn: fn()
+    onIndexChange: fn()
   },
-  render: ({
-    index: $index,
-    onTurn,
-    ...props
-  }) => (
+  render: ({ index: $index, ...props }) => (
     fragment(
       style()(PHOTOS_ROW + PEEKING),
       Carousel({
         ...props,
-        index: $index,
-        onTurn(next) {
-          onTurn(next)
-          $index(next)
-        }
+        index: $index
       })(
         ...PHOTOS.map(photo => img(photo))
       ),
@@ -210,20 +202,12 @@ export const Loop: Story = {
   args: {
     class: 'row peeking'
   },
-  render: ({
-    index: $index,
-    onTurn,
-    ...props
-  }) => (
+  render: ({ index: $index, ...props }) => (
     fragment(
       style()(PHOTOS_ROW + PEEKING),
       LoopCarousel({
         ...props,
-        index: $index,
-        onTurn(next) {
-          onTurn(next)
-          $index(next)
-        }
+        index: $index
       })(
         ...PHOTOS.map(photo => img(photo))
       ),
@@ -253,7 +237,7 @@ export const PhotoViewer: Story = {
   parameters: {
     layout: 'fullscreen'
   },
-  render: ({ onTurn }) => {
+  render: ({ onIndexChange }) => {
     const $open = signal(true)
     const $index = signal(0)
 
@@ -310,10 +294,7 @@ export const PhotoViewer: Story = {
           Carousel({
             class: 'photos',
             index: $index,
-            onTurn(next) {
-              onTurn(next)
-              $index(next)
-            },
+            onIndexChange,
             'aria-label': 'Photos'
           })(
             ...PHOTOS.map(photo => (
