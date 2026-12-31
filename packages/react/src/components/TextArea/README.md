@@ -34,7 +34,7 @@ import { useTextState } from '@b6x/react/hooks'
 const LIMIT = 280
 
 export function ShortNote() {
-  const [note, , noteProps] = useTextState('')
+  const [noteProps, note] = useTextState('')
 
   return (
     <>

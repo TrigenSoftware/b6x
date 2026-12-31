@@ -99,7 +99,7 @@ export const Disabled: Story = {
 /** The group takes what is about it as a whole from its form, and the input the value. Sent, the password hides */
 export const InForm: Story = {
   render: function Render(props) {
-    const [password, , passwordProps] = useTextState('horse')
+    const [passwordProps, password] = useTextState('horse')
     const invalid = password.length < MIN_LENGTH
 
     return (

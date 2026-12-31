@@ -33,7 +33,7 @@ import { useNumberState } from '@b6x/react/hooks'
 
 export function PotSize() {
   // `undefined` while there is no number in the field
-  const [size, , sizeProps] = useNumberState(12)
+  const [sizeProps, size] = useNumberState(12)
 
   return (
     <>

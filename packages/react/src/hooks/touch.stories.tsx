@@ -53,7 +53,7 @@ const meta = {
   },
   render: function Render({ onLongPress }) {
     const cardRef = useRef<HTMLDivElement>(null)
-    const [, setSelected, selectedProps] = useCheckboxState(false)
+    const [selectedProps, , setSelected] = useCheckboxState(false)
 
     useLongPress(cardRef, () => {
       setSelected(true)

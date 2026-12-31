@@ -32,7 +32,7 @@ import { Checkbox } from '@b6x/react/components/Checkbox'
 import { useCheckboxState } from '@b6x/react/hooks'
 
 export function Reminders() {
-  const [reminded, , remindedProps] = useCheckboxState(false)
+  const [remindedProps, reminded] = useCheckboxState(false)
 
   return (
     <>
@@ -55,7 +55,7 @@ import { useCheckboxGroupState } from '@b6x/react/hooks'
 const PHOTOS = ['Basil', 'Mint', 'Thyme']
 
 export function PhotoChoice() {
-  const [chosen, setChosen, getPhotoProps] = useCheckboxGroupState([])
+  const [getPhotoProps, chosen, setChosen] = useCheckboxGroupState([])
   const all = chosen.length === PHOTOS.length
 
   return (

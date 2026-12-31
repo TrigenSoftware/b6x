@@ -34,7 +34,7 @@ import { Select } from '@b6x/react/components/Select'
 import { useTextState } from '@b6x/react/hooks'
 
 export function PlantPlace() {
-  const [place, , placeProps] = useTextState('kitchen')
+  const [placeProps, place] = useTextState('kitchen')
 
   return (
     <>

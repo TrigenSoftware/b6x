@@ -78,7 +78,7 @@ describe('react', () => {
 
       it('should take the props of the state of a number', async () => {
         function NumberVolume() {
-          const [volume, , volumeProps] = useNumberState(50)
+          const [volumeProps, volume] = useNumberState(50)
 
           return (
             <>

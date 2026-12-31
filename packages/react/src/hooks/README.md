@@ -19,7 +19,7 @@ Hooks for the controls, for the components of your own and for the whole applica
 
 ## The state of a control
 
-A control takes its native props, `value` or `checked` and `onChange`. For a state of its own, outside of any form library, there is a hook for each kind of value. It gives what `useState` does, and then the props of the control:
+A control takes its native props, `value` or `checked` and `onChange`. For a state of its own, outside of any form library, there is a hook for each kind of value. It gives the props of the control, and then what `useState` does:
 
 ```tsx
 import { Button } from '@b6x/react/components/Button'
@@ -34,8 +34,8 @@ interface PlantFilterProps {
 }
 
 export function PlantFilter({ onFilter }: PlantFilterProps) {
-  const [search, setSearch, searchProps] = useTextState('')
-  const [light, , getLightProps] = useRadioState<Light>('sun')
+  const [searchProps, search, setSearch] = useTextState('')
+  const [getLightProps, light] = useRadioState<Light>('sun')
 
   return (
     <>
@@ -65,13 +65,13 @@ export function PlantFilter({ onFilter }: PlantFilterProps) {
 }
 ```
 
-| Hook | `initial` | The value | The props |
+| Hook | `initial` | The props | The value |
 |------|-----------|-----------|-----------|
-| `useTextState(initial)` | `string` | `string` | `value`, `onChange` |
-| `useNumberState(initial?)` | `number` | `number \| undefined` | `type`, `value`, `onChange` |
-| `useCheckboxState(initial)` | `boolean` | `boolean` | `checked`, `onChange` |
-| `useCheckboxGroupState(initial)` | `string[]` | `string[]` | `getProps(value)`, which gives `value`, `checked`, `onChange` |
-| `useRadioState(initial?)` | `string` | `string`, or `undefined` while none is chosen | `getProps(value)`, which gives `value`, `checked`, `onChange` |
+| `useTextState(initial)` | `string` | `value`, `onChange` | `string` |
+| `useNumberState(initial?)` | `number` | `type`, `value`, `onChange` | `number \| undefined` |
+| `useCheckboxState(initial)` | `boolean` | `checked`, `onChange` | `boolean` |
+| `useCheckboxGroupState(initial)` | `string[]` | `getProps(value)`, which gives `value`, `checked`, `onChange` | `string[]` |
+| `useRadioState(initial?)` | `string` | `getProps(value)`, which gives `value`, `checked`, `onChange` | `string`, or `undefined` while none is chosen |
 
 `initial` is the value it starts with, or a function that gives it, as in `useState`. The setter is the one of `useState` too: it takes a value, or a function of the one before.
 
@@ -92,7 +92,7 @@ interface PlantNameProps {
 }
 
 export function PlantName({ taken }: PlantNameProps) {
-  const [name, , nameProps] = useTextState('')
+  const [nameProps, name] = useTextState('')
   const [left, setLeft] = useState(false)
   const refused = left && taken.includes(name)
 
@@ -125,7 +125,7 @@ import { TextInput } from '@b6x/react/components/TextInput'
 import { useNumberState } from '@b6x/react/hooks'
 
 export function WateringDays() {
-  const [days, setDays, daysProps] = useNumberState()
+  const [daysProps, days, setDays] = useNumberState()
 
   return (
     <>
@@ -157,7 +157,7 @@ interface GiveAwayProps {
 }
 
 export function GiveAway({ onGiveAway }: GiveAwayProps) {
-  const [agreed, , agreedProps] = useCheckboxState(false)
+  const [agreedProps, agreed] = useCheckboxState(false)
 
   return (
     <>
@@ -191,7 +191,7 @@ interface PlantsToWaterProps {
 }
 
 export function PlantsToWater({ plants, onWater }: PlantsToWaterProps) {
-  const [chosen, , getPlantProps] = useCheckboxGroupState([])
+  const [getPlantProps, chosen] = useCheckboxGroupState([])
 
   return (
     <fieldset>
@@ -446,7 +446,7 @@ interface PlantCardProps {
 
 export function PlantCard({ href, name }: PlantCardProps) {
   const cardRef = useRef<HTMLLIElement>(null)
-  const [selected, setSelected, selectedProps] = useCheckboxState(false)
+  const [selectedProps, selected, setSelected] = useCheckboxState(false)
 
   // One that is selected leaves the finger to the phone
   useLongPress(cardRef, selected ? undefined : () => setSelected(true))

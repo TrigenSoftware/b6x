@@ -82,8 +82,8 @@ import { useCheckboxState } from '@b6x/react/hooks'
 
 /** The letters that a person asks for, in a `Form` */
 export function LettersField() {
-  const [plants, , plantsProps] = useCheckboxState(false)
-  const [news, , newsProps] = useCheckboxState(false)
+  const [plantsProps, plants] = useCheckboxState(false)
+  const [newsProps, news] = useCheckboxState(false)
   const invalid = !plants && !news
 
   return (
@@ -170,7 +170,7 @@ interface PlantFormProps {
 }
 
 export function PlantForm({ onSave }: PlantFormProps) {
-  const [name, , nameProps] = useTextState('')
+  const [nameProps, name] = useTextState('')
   const [saving, setSaving] = useState(false)
   const [result, setResult] = useState('')
   const onSubmit = async (event: SubmitEvent) => {

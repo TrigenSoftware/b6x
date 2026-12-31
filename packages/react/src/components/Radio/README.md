@@ -43,7 +43,7 @@ import { useRadioState } from '@b6x/react/hooks'
 const SIZES = ['Small', 'Medium', 'Large'] as const
 
 export function PotSize() {
-  const [size, , getSizeProps] = useRadioState<typeof SIZES[number]>('Small')
+  const [getSizeProps, size] = useRadioState<typeof SIZES[number]>('Small')
 
   return (
     <>

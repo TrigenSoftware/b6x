@@ -33,7 +33,7 @@ describe('react', () => {
     describe('state', () => {
       describe('useTextState', () => {
         function Search() {
-          const [search, setSearch, searchProps] = useTextState('b')
+          const [searchProps, search, setSearch] = useTextState('b')
 
           return (
             <>
@@ -81,7 +81,7 @@ describe('react', () => {
 
         it('should hold the text of a text area', async () => {
           const Note = () => {
-            const [note, , noteProps] = useTextState('')
+            const [noteProps, note] = useTextState('')
 
             return (
               <>
@@ -106,7 +106,7 @@ describe('react', () => {
 
         it('should hold the option of a select', async () => {
           const Sort = () => {
-            const [sort, , sortProps] = useTextState('new')
+            const [sortProps, sort] = useTextState('new')
 
             return (
               <>
@@ -135,13 +135,13 @@ describe('react', () => {
         it('should start with what a function gives', () => {
           const { result } = renderHook(() => useTextState(() => 'b6x'))
 
-          expect(result.current[0]).toBe('b6x')
+          expect(result.current[1]).toBe('b6x')
         })
       })
 
       describe('useNumberState', () => {
         function Amount({ initial }: { initial?: number }) {
-          const [amount, setAmount, amountProps] = useNumberState(initial)
+          const [amountProps, amount, setAmount] = useNumberState(initial)
 
           return (
             <>
@@ -210,7 +210,7 @@ describe('react', () => {
       describe('useCheckboxState', () => {
         it('should hold whether a checkbox is ticked', async () => {
           const Terms = () => {
-            const [agreed, setAgreed, agreedProps] = useCheckboxState(false)
+            const [agreedProps, agreed, setAgreed] = useCheckboxState(false)
 
             return (
               <>
@@ -252,7 +252,7 @@ describe('react', () => {
 
       describe('useCheckboxGroupState', () => {
         function Sizes({ initial = [] }: { initial?: Size[] }) {
-          const [chosen, setChosen, getSizeProps] = useCheckboxGroupState<Size>(initial)
+          const [getSizeProps, chosen, setChosen] = useCheckboxGroupState<Size>(initial)
 
           return (
             <>
@@ -325,15 +325,15 @@ describe('react', () => {
           const { result: text } = renderHook(() => useCheckboxGroupState(['S']))
           const { result: size } = renderHook(() => useCheckboxGroupState<Size>([]))
 
-          expectTypeOf(text.current[0]).toEqualTypeOf<string[]>()
-          expectTypeOf(size.current[0]).toEqualTypeOf<Size[]>()
-          expectTypeOf(size.current[2]).parameter(0).toEqualTypeOf<Size>()
+          expectTypeOf(text.current[1]).toEqualTypeOf<string[]>()
+          expectTypeOf(size.current[1]).toEqualTypeOf<Size[]>()
+          expectTypeOf(size.current[0]).parameter(0).toEqualTypeOf<Size>()
         })
       })
 
       describe('useRadioState', () => {
         function Sizes({ initial }: { initial?: Size }) {
-          const [size, , getSizeProps] = useRadioState<Size>(initial)
+          const [getSizeProps, size] = useRadioState<Size>(initial)
 
           return (
             <>
@@ -384,10 +384,10 @@ describe('react', () => {
         it('should choose by its setter', () => {
           const { result } = renderHook(() => useRadioState<Size>('S'))
 
-          act(() => result.current[1]('L'))
+          act(() => result.current[2]('L'))
 
-          expect(result.current[2]('L').checked).toBe(true)
-          expect(result.current[2]('S').checked).toBe(false)
+          expect(result.current[0]('L').checked).toBe(true)
+          expect(result.current[0]('S').checked).toBe(false)
         })
 
         it('should be typed by the values of the group', () => {
@@ -395,10 +395,10 @@ describe('react', () => {
           const { result: size } = renderHook(() => useRadioState<Size>('S'))
           const { result: none } = renderHook(() => useRadioState<Size>())
 
-          expectTypeOf(text.current[0]).toEqualTypeOf<string>()
-          expectTypeOf(size.current[0]).toEqualTypeOf<Size>()
-          expectTypeOf(size.current[2]).parameter(0).toEqualTypeOf<Size>()
-          expectTypeOf(none.current[0]).toEqualTypeOf<Size | undefined>()
+          expectTypeOf(text.current[1]).toEqualTypeOf<string>()
+          expectTypeOf(size.current[1]).toEqualTypeOf<Size>()
+          expectTypeOf(size.current[0]).parameter(0).toEqualTypeOf<Size>()
+          expectTypeOf(none.current[1]).toEqualTypeOf<Size | undefined>()
         })
       })
     })

@@ -30,7 +30,7 @@ import { RangeInput } from '@b6x/react/components/RangeInput'
 import { useNumberState } from '@b6x/react/hooks'
 
 export function WaterAmount() {
-  const [litres, , litresProps] = useNumberState(0.5)
+  const [litresProps, litres] = useNumberState(0.5)
 
   return (
     <>

@@ -111,7 +111,7 @@ export const Label: Story = {
 export const Clear: Story = {
   render: function Render() {
     const fieldRef = useRef<HTMLInputElement>(null)
-    const [search, setSearch, searchProps] = useTextState('tomato')
+    const [searchProps, search, setSearch] = useTextState('tomato')
 
     return (
       <InputGroup

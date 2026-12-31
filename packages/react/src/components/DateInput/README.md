@@ -36,7 +36,7 @@ import { DateInput } from '@b6x/react/components/DateInput'
 import { useTextState } from '@b6x/react/hooks'
 
 export function WaterAt() {
-  const [time, , timeProps] = useTextState('08:00')
+  const [timeProps, time] = useTextState('08:00')
 
   return (
     <>

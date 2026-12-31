@@ -180,8 +180,8 @@ export const WithRefusal: Story = {
 /** One question for a few controls: its hint and its message are read with each of them */
 export const Fieldset: Story = {
   render: function Render(props) {
-    const [plants, , plantsProps] = useCheckboxState(false)
-    const [news, , newsProps] = useCheckboxState(false)
+    const [plantsProps, plants] = useCheckboxState(false)
+    const [newsProps, news] = useCheckboxState(false)
 
     return (
       <Form {...props}>
@@ -244,7 +244,7 @@ export const FieldsInFieldset: Story = {
 export const WithInputGroup: Story = {
   render: function Render(props) {
     const fieldRef = useRef<HTMLInputElement>(null)
-    const [city, setCity, cityProps] = useTextState('Lisbon')
+    const [cityProps, city, setCity] = useTextState('Lisbon')
 
     return (
       <Form {...props}>
