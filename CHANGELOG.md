@@ -3,6 +3,39 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.0](https://github.com/TrigenSoftware/b6x/compare/v2.1.0...v3.0.0) (2026-12-31)
+
+### ⚠ BREAKING CHANGES
+
+* **common,react,nanoviews:** `onTurn` of `Carousel` and `LoopCarousel` is `onIndexChange`, and `onSelect` of
+  `Tabs` is `onValueChange`.
+* **react:** `useTextState`, `useNumberState` and `useCheckboxState` return `[props, value,
+  setValue]`, and `useCheckboxGroupState` and `useRadioState` return `[getProps, value, setValue]`.
+  What gives the props was the last of the three.
+* **common,react,nanoviews:** a `preventDefault` in the `onClick` of a `Dialog` keeps it open at a press on the
+  backdrop.
+* **common,react,nanoviews:** in Nanoviews `MenuTriggerProps` and `ToastButtonProps` take no type argument.
+* **common,react,nanoviews:** in Nanoviews a signal in `index` of a `Carousel` or in `value` of `Tabs` takes the
+  new one before the callback hears of it. An owner that may refuse it gives the value by a function,
+  as in `index: () => $index()`.
+* **common,react,nanoviews:** the functions of `@b6x/common` that answer an event no longer ask whether it is
+  prevented, which `unlessPrevented` does. `getNextItem` and `getPreviousItem` are gone, and the
+  styles of a list are in `items.module.css`, in place of `Menu.module.css` and a part of
+  `Combobox.module.css`.
+
+### Features
+
+* **common,react,nanoviews:** add `getFileKey`, which tells one chosen file from another ([aa4968f](https://github.com/TrigenSoftware/b6x/commit/aa4968f2c370455d43ccbcf264c64ef86fd7d29f))
+* **common,react,nanoviews:** add `onOpen` to `Popover`, which tells that its contents are in it, and let `startFocus` start focus in a popover ([7c278f1](https://github.com/TrigenSoftware/b6x/commit/7c278f12adc67a28f1cfa13f8e12d4657a5a78b2))
+* **common,react,nanoviews:** name the callback of a value after it, `onIndexChange` of a `Carousel` and `onValueChange` of `Tabs`, and let a signal in the value take the new one by itself in Nanoviews ([aaec224](https://github.com/TrigenSoftware/b6x/commit/aaec224da7c87eabe0e59fb63b8d74a7d31ce875))
+* **react:** add `usePropState`, which holds a value and the callback of its change by the name of the value ([72aa3a5](https://github.com/TrigenSoftware/b6x/commit/72aa3a557c2221a10bf4e5f0b1c8bf5fa47442c0))
+* **react:** return the props of a control first from the hooks of its state ([ce35ea7](https://github.com/TrigenSoftware/b6x/commit/ce35ea76644d3402aaef138b58aad8d66b433cd8))
+
+### Bug Fixes
+
+* **common,react,nanoviews:** ask an open `Dialog` to close as a breakpoint hides what it stands in, and leave focus in the control at a press on a button in its `FormMessage` or `FormHint` ([b218d66](https://github.com/TrigenSoftware/b6x/commit/b218d660d262f1dc53d4acf661cbeb777fa18b23))
+* **nanoviews:** require nanoviews 2.1.7, with which a `Menu` opens at its button and a `Combobox` opens at all in a `show_` that has hidden them before ([824cca2](https://github.com/TrigenSoftware/b6x/commit/824cca249f874e65c4e270e44ef030cdfc985fa1))
+
 ## [2.1.0](https://github.com/TrigenSoftware/b6x/compare/v2.0.0...v2.1.0) (2026-12-30)
 
 ### Features
