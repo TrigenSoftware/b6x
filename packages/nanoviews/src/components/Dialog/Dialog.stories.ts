@@ -6,9 +6,11 @@ import { fn } from 'storybook/test'
 import {
   $get,
   is,
-  signal
+  signal,
+  toggleOf
 } from 'nanoviews/store'
 import {
+  div,
   effect$,
   fieldset,
   form,
@@ -31,6 +33,9 @@ import {
   DialogHeader
 } from './Dialog.ts'
 
+const SHELVES = Array.from({
+  length: 40
+}, (_, index) => `Shelf ${index + 1}`)
 // The motion is the application's: the first styles of its way in, and `data-hiding` for its way out
 const FADE = `
   .fade,
@@ -529,6 +534,63 @@ export const Loading: Story = {
             }
           })(
             'Save'
+          )
+        )
+      )
+    )
+  },
+  parameters: {
+    controls: {
+      exclude: ['closedBy', 'open']
+    }
+  }
+}
+
+/** A long list to choose from: it opens at the shelf that is chosen, under a finger too */
+export const ManyItems: Story = {
+  render: ({ onClose }) => {
+    const $open = signal(true)
+    const $shelf = signal('Shelf 35')
+
+    return (
+      fragment(
+        Button({
+          'aria-haspopup': 'dialog',
+          onClick() {
+            $open(true)
+          }
+        })(
+          $shelf
+        ),
+        Dialog({
+          open: $open,
+          onClose() {
+            onClose()
+            $open(false)
+          },
+          'aria-labelledby': 'shelf-title'
+        })(
+          h2({
+            id: 'shelf-title'
+          })(
+            'Where basil stands'
+          ),
+          ...SHELVES.map(name => (
+            div()(
+              label()(
+                Radio({
+                  name: 'shelf',
+                  checked: toggleOf($shelf, name)
+                }),
+                ' ',
+                name
+              )
+            )
+          )),
+          DialogCloseButton({
+            as: Button
+          })(
+            'Done'
           )
         )
       )

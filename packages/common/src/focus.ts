@@ -232,19 +232,37 @@ export function isTouch() {
   return matchMedia('(pointer: coarse)').matches
 }
 
+// Whether a dialog starts with an element under a finger. Focus stays on the dialog then, as a field would raise the
+// on-screen keyboard over it. Only a checked radio takes it: that raises none, and a long list opens at what is chosen
+function startUnderFinger(element: HTMLElement, options?: FocusOptions) {
+  const isStart = element.tabIndex >= 0 && isUsable(element)
+
+  if (isStart && element.matches('[type=radio]:checked')) {
+    element.focus({
+      ...options,
+      // An iPhone would draw the ring after a tap too
+      focusVisible: false
+    })
+  }
+
+  return isStart
+}
+
 /**
  * Take focus from a dialog itself, or from a popover that starts as one does, to what it starts with: the first
  * control below its header, and one in the header, where Close stands, only when there is none below. While that is
  * on its way, `aria-busy`, focus waits for it on the dialog, and goes to nothing below it. Under a finger it stays
- * there: a field would raise the on-screen keyboard over the dialog.
+ * there, unless that is a checked radio.
  * @param overlay - The open dialog or popover. When focus is elsewhere, as its contents have taken it, nothing
  * happens.
  * @param options - Those of `focus()`.
  */
 export function focusDialog(overlay: HTMLElement, options?: FocusOptions) {
-  if (document.activeElement !== overlay || isTouch()) {
+  if (document.activeElement !== overlay) {
     return
   }
+
+  const start = isTouch() ? startUnderFinger : tryFocus
 
   // First below its header, then anywhere. By `:scope` the header is its own: it may stand in that of another
   for (const place of [':not([data-part=header], :scope [data-part=header] *)', '']) {
@@ -268,7 +286,7 @@ export function focusDialog(overlay: HTMLElement, options?: FocusOptions) {
         return
       }
 
-      if (tryFocus(element, options)) {
+      if (start(element, options)) {
         return
       }
     }

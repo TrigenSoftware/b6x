@@ -357,13 +357,83 @@ describe('common', () => {
         expect(get('first')).toHaveFocus()
       })
 
-      it('should leave focus on the dialog under a finger', () => {
-        stubFinger()
-        show('<input>')
+      describe('under a finger', () => {
+        const ROOMS = `
+          <input type="radio" name="room">
+          <input id="checked" type="radio" name="room" checked>
+        `
+        const LONG_LIST = `<div style="block-size: 200vh"></div>${ROOMS}`
 
-        focusDialog(get('dialog'))
+        beforeEach(() => stubFinger())
 
-        expect(get('dialog')).toHaveFocus()
+        it('should leave focus on the dialog', () => {
+          show(`<input>${ROOMS}`)
+
+          focusDialog(get('dialog'))
+
+          expect(get('dialog')).toHaveFocus()
+        })
+
+        it('should focus the checked radio of a group', () => {
+          show(ROOMS)
+
+          focusDialog(get('dialog'))
+
+          expect(get('checked')).toHaveFocus()
+        })
+
+        it('should draw no ring round it', () => {
+          show(ROOMS)
+
+          focusDialog(get('dialog'))
+
+          expect(get('checked').matches(':focus-visible')).toBe(false)
+        })
+
+        it('should bring it into view in a long list', () => {
+          show(LONG_LIST)
+
+          focusDialog(get('dialog'))
+
+          expect(get('dialog').scrollTop).toBeGreaterThan(0)
+        })
+
+        it('should scroll nothing to it when asked so', () => {
+          show(LONG_LIST)
+
+          focusDialog(get('dialog'), {
+            preventScroll: true
+          })
+
+          expect(get('checked')).toHaveFocus()
+          expect(get('dialog').scrollTop).toBe(0)
+        })
+
+        it('should leave focus on the dialog when no radio is checked', () => {
+          show('<input type="radio" name="room">')
+
+          focusDialog(get('dialog'))
+
+          expect(get('dialog')).toHaveFocus()
+        })
+
+        it('should pass over what takes no focus', () => {
+          show(`<h2 tabindex="-1"></h2><button disabled></button><button hidden></button>${ROOMS}`)
+
+          focusDialog(get('dialog'))
+
+          expect(get('checked')).toHaveFocus()
+        })
+
+        it('should wait for a list that is on its way', async () => {
+          show('<p id="part" aria-busy="true"></p>')
+
+          focusDialog(get('dialog'))
+          get('part').outerHTML = ROOMS
+          await Promise.resolve()
+
+          expect(get('checked')).toHaveFocus()
+        })
       })
 
       it('should wait for what takes the place of a busy part', async () => {

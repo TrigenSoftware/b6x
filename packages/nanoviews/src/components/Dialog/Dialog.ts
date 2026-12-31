@@ -44,7 +44,7 @@ export interface DialogProps extends Omit<Attributes<'dialog'>, 'open' | 'closed
   closedBy?: Signalish<'any' | 'closerequest' | 'none' | undefined>
   /**
    * Focus starts on the dialog itself. Without it, on the control with `autoFocus`, or else on the
-   * first one, and under a finger on the dialog, so that a field does not raise the keyboard.
+   * first one: under a finger only if that is a checked radio, so that a field does not raise the keyboard.
    */
   autoFocus?: Signalish<boolean | undefined>
   /**

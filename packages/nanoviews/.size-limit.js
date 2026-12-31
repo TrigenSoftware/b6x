@@ -4,7 +4,7 @@ import {
 } from '../../scripts/size-limit.js'
 
 export default [
-  limitEntry('Root', 'index', '1.15 kB'),
+  limitEntry('Root', 'index', '1.2 kB'),
   limitEntry('Hooks', 'hooks/index', '1.2 kB'),
   limitEntry('onLongPress', 'custom-events/onLongPress', '700 B'),
   limitComponent('Button', '450 B'),
@@ -23,8 +23,8 @@ export default [
   limitComponent('PasswordGroup', '1.45 kB'),
   limitComponent('VisuallyHidden', '300 B'),
   limitComponent('Status', '300 B'),
-  limitComponent('Dialog', '1.65 kB', '{ Dialog }'),
-  limitEntry('Dialog with its parts', 'components/Dialog/index', '2.5 kB'),
+  limitComponent('Dialog', '1.7 kB', '{ Dialog }'),
+  limitEntry('Dialog with its parts', 'components/Dialog/index', '2.6 kB'),
   limitComponent('Popover', '1.35 kB'),
   limitComponent('Menu', '2.3 kB'),
   limitComponent('Combobox', '3.15 kB'),

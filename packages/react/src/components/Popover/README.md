@@ -105,7 +105,7 @@ Safari before 26.6 counts the room down to the end of the page and not of the wi
 - A press on its words or its padding gives focus to the popover itself. It is no stop of Tab, so one that scrolls and has no control in it takes `tabIndex={0}`, for the keys to scroll it.
 - As it closes, focus that is in it goes back to what had it, or else to the anchor. Under a finger a field does not get it, as the on-screen keyboard would come with it. Where the person goes on typing, as after an emoji, the application gives focus to the field itself.
 
-A popover that is a dialog of its own, with `role='dialog'`, starts focus in itself. `onOpen` tells its owner when the contents are there, and `startFocus` goes by the rules of a [`Dialog`](../Dialog/README.md#focus): focus starts on the first control, in a group of radios on the checked one, and waits for a part that is `aria-busy`. Under a finger it starts on the popover itself, so that a field does not raise the on-screen keyboard.
+A popover that is a dialog of its own, with `role='dialog'`, starts focus in itself. `onOpen` tells its owner when the contents are there, and `startFocus` goes by the rules of a [`Dialog`](../Dialog/README.md#focus): focus starts on the first control, in a group of radios on the checked one, and waits for a part that is `aria-busy`. Under a finger it starts on the popover itself, so that a field does not raise the on-screen keyboard, or on a checked radio, which raises none: a long list opens at what is chosen.
 
 ```tsx
 import { useRef, useState } from 'react'
@@ -137,13 +137,7 @@ export function RoomPicker({ rooms, room, onRoomChange }: RoomPickerProps) {
       <Popover
         open={open}
         anchor={buttonRef}
-        onOpen={(popover) => {
-          startFocus(popover)
-          // Under a finger focus is on the popover, and a long list would stay at its start
-          popover.querySelector('label:has(:checked)')?.scrollIntoView({
-            block: 'nearest'
-          })
-        }}
+        onOpen={startFocus}
         onCancel={() => setOpen(false)}
         role='dialog'
         aria-label='Room'
@@ -164,7 +158,7 @@ export function RoomPicker({ rooms, room, onRoomChange }: RoomPickerProps) {
 }
 ```
 
-- With no list to scroll `onOpen={startFocus}` is all it takes.
+- Under a search field a list stays at its start, as focus starts on the field, and under a finger on the popover. The [`WithSearch` story](Popover.stories.tsx) scrolls to what is chosen after `startFocus`: `popover.querySelector('label:has(:checked)')?.scrollIntoView({ block: 'nearest' })`.
 - As the popover turns back on its way out, `onOpen` comes once more, with no `onClose` before it.
 - `autoFocus` on a control starts focus there, under a finger too, and a field with it raises the on-screen keyboard. It goes without `startFocus`, which would take focus from it.
 

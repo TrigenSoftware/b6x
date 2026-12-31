@@ -98,7 +98,7 @@ A question that waits for an answer is the same dialog with `role='alertdialog'`
 |------|------|---------|-------------|
 | `open` | `Signalish<boolean>` | required | Whether it is open. One that closes itself while this stays `true` comes back. |
 | `closedBy` | `Signalish<'any' \| 'closerequest' \| 'none'>` | `'closerequest'` | What closes it besides its owner, see [Closing](#closing). |
-| `autoFocus` | `Signalish<boolean>` | `false` | Focus starts on the dialog itself, with a mouse and a keyboard too, and not on the first control in it. |
+| `autoFocus` | `Signalish<boolean>` | `false` | Focus starts on the dialog itself, and not on the first control in it. |
 | `onCancel` | `(event: Event) => void` | | It is asked to close. With `event.preventDefault()` it stays. |
 | `onClose` | `(event: Event) => void` | | It has closed, its way out included, whoever closed it. Focus is back by then. |
 
@@ -141,7 +141,9 @@ A `<form method='dialog'>` in it closes it once it is sent, by its way out too, 
 ## Focus
 
 - With a mouse and a keyboard focus starts on the first control below the `DialogHeader`, and in it only where there is none below. In a group of radios that is the checked one. `autoFocus: true` on another control starts it there, and on the dialog itself starts it on the dialog.
-- Under a finger focus starts on the dialog, so that a field does not raise the on-screen keyboard over half of it. So a field in a dialog takes no `autoFocus`: the keyboard would come with it. A button brings none: with `autoFocus: true` on its Cancel a question starts there under a finger too.
+- Under a finger focus starts on the dialog, so that a field does not raise the on-screen keyboard over half of it. A checked radio raises none: a dialog that would start on one does so under a finger too, with no focus ring, and a long list opens at what is chosen.
+- A field in a dialog takes no `autoFocus`: under a finger the keyboard would come with it. A button brings none: with `autoFocus: true` on its Cancel a question starts there under a finger too.
+- What takes focus is scrolled into view, and long words over it go out of sight. With `autoFocus: true` on the dialog itself it opens at their start.
 - While a part of the dialog is loading, mark it `aria-busy`: focus waits on the dialog for what it starts with, and does not go to a control below that part. Take the mark off once the part has come, as focus waits for as long as it is there. A [`SwapPlaceholder`](../Swap/README.md) stays in the page, so the mark goes on the `Swap`: `Swap({ 'aria-busy': () => !$rooms() })`.
 - As it closes, focus goes back to what opened it. Under a finger a field does not get it back, as the keyboard would come again: the dialog around takes it, if there is one.
 - To send focus elsewhere after that, such as to the plant that has just been added, call its `focus()` in `onClose`: focus is back by then, and the page in reach. A dialog taken out of the page while it is open has no `onClose`, as when a plant is deleted on its own page: what takes the place of that page takes focus itself.

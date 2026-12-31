@@ -40,7 +40,7 @@ export interface DialogProps extends Omit<ComponentPropsWithRef<'dialog'>, 'open
   closedby?: 'any' | 'closerequest' | 'none'
   /**
    * Focus starts on the dialog itself. Without it, on the control with `autoFocus`, or else on the
-   * first one, and under a finger on the dialog, so that a field does not raise the keyboard.
+   * first one: under a finger only if that is a checked radio, so that a field does not raise the keyboard.
    */
   autoFocus?: boolean
   /**

@@ -22,6 +22,9 @@ import {
   DialogHeader
 } from './Dialog.tsx'
 
+const SHELVES = Array.from({
+  length: 40
+}, (_, index) => `Shelf ${index + 1}`)
 // The motion is the application's: the first styles of its way in, and `data-hiding` for its way out
 const FADE = `
   .fade,
@@ -427,6 +430,54 @@ export const Loading: Story = {
             <TextInput id='move-note'/>
           </p>
           <Button onClick={() => setOpen(false)}>Save</Button>
+        </Dialog>
+      </>
+    )
+  },
+  parameters: {
+    controls: {
+      exclude: ['closedby', 'open']
+    }
+  }
+}
+
+/** A long list to choose from: it opens at the shelf that is chosen, under a finger too */
+export const ManyItems: Story = {
+  render: function Render({ onClose }) {
+    const [open, setOpen] = useState(true)
+    const [shelf, setShelf] = useState('Shelf 35')
+
+    return (
+      <>
+        <Button
+          aria-haspopup='dialog'
+          onClick={() => setOpen(true)}
+        >
+          {shelf}
+        </Button>
+        <Dialog
+          open={open}
+          onClose={(event) => {
+            onClose?.(event)
+            setOpen(false)
+          }}
+          aria-labelledby='shelf-title'
+        >
+          <h2 id='shelf-title'>Where basil stands</h2>
+          {SHELVES.map(name => (
+            <div key={name}>
+              <label>
+                <Radio
+                  name='shelf'
+                  checked={name === shelf}
+                  onChange={() => setShelf(name)}
+                />
+                {' '}
+                {name}
+              </label>
+            </div>
+          ))}
+          <DialogCloseButton as={Button}>Done</DialogCloseButton>
         </Dialog>
       </>
     )
