@@ -31,6 +31,11 @@ export interface PopoverProps extends Omit<ComponentPropsWithRef<'div'>, 'popove
    */
   'data-hiding'?: never
   /**
+   * It has opened, with its contents in it, or has turned back on its way out. `startFocus` here starts focus in
+   * it, as in a dialog.
+   */
+  onOpen?(popover: HTMLDivElement): void
+  /**
    * It is asked to close, by Escape, the back gesture, a press outside, focus that goes outside or a
    * breakpoint that hides its anchor: its owner closes it, or it stays. A finger outside presses what
    * is under it too, unless the event is prevented.
@@ -55,6 +60,7 @@ export function Popover({
   className,
   open,
   anchor,
+  onOpen,
   onCancel,
   onClose,
   onToggle,
@@ -65,6 +71,7 @@ export function Popover({
   const [shown, setShown] = useState(false)
   // With nobody to hear, Escape is not taken from the others
   const watched = open && Boolean(onCancel)
+  const onOpenCallback = useEffectEvent(() => onOpen?.(popoverRef.current!))
   const onCancelCallback = useEffectEvent((event: Event) => onCancel?.(event))
 
   useLayoutEffect(() => {
@@ -84,6 +91,13 @@ export function Popover({
 
     setShown(popover.matches(':popover-open'))
   }, [popoverRef, open, anchor])
+
+  // The contents come a render after it opens. As it turns back they are there, and no `toggle` tells of that
+  useLayoutEffect(() => {
+    if (open && shown) {
+      onOpenCallback()
+    }
+  }, [open, shown])
 
   // After each render, as a ref tells of no change. An anchor that comes after it in the page, or is around it, had
   // no element in the layout effect of their first render, and one may become another element, such as a link

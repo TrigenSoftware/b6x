@@ -7,12 +7,15 @@ import {
   useState
 } from 'react'
 import { fn } from 'storybook/test'
+import { startFocus } from '../../index.ts'
 import { Button } from '../Button/index.ts'
 import { Checkbox } from '../Checkbox/index.ts'
 import {
   Dialog,
   DialogCloseButton
 } from '../Dialog/index.ts'
+import { Radio } from '../Radio/index.ts'
+import { TextInput } from '../TextInput/index.ts'
 import {
   type PopoverProps,
   Popover
@@ -55,6 +58,24 @@ const TOP = `
     position-area: block-start;
   }
 `
+const ROOMS = [
+  'Attic',
+  'Balcony',
+  'Bathroom',
+  'Bedroom',
+  'Cellar',
+  'Dining room',
+  'Greenhouse',
+  'Hall',
+  'Kitchen',
+  'Living room',
+  'Nursery',
+  'Office',
+  'Porch',
+  'Study',
+  'Terrace',
+  'Winter garden'
+]
 
 function PopoverRender({
   open: initialOpen,
@@ -123,6 +144,7 @@ const meta = {
     anchor: {
       current: null
     },
+    onOpen: fn(),
     onCancel: fn(),
     onClose: fn()
   },
@@ -187,6 +209,84 @@ export const InDialog: Story = {
           <h2 id='plants-title'>Choose plants</h2>
           <PopoverRender {...props}/>
         </Dialog>
+      </>
+    )
+  }
+}
+
+/**
+ * A dialog to choose in: focus starts on the search, and under a finger on the popover itself, with the on-screen
+ * keyboard down. The room that is chosen is in view
+ */
+export const WithSearch: Story = {
+  render: function Render({
+    open: initialOpen,
+    onOpen,
+    onCancel,
+    ...props
+  }) {
+    const [open, setOpen] = useState(initialOpen)
+    const [search, setSearch] = useState('')
+    const [room, setRoom] = useState('Winter garden')
+    const buttonRef = useRef<HTMLButtonElement>(null)
+
+    return (
+      <>
+        <Button
+          ref={buttonRef}
+          onClick={() => setOpen(!open)}
+          aria-haspopup='dialog'
+          aria-expanded={open}
+          aria-controls='rooms'
+        >
+          {room}
+        </Button>
+        <Popover
+          {...props}
+          id='rooms'
+          open={open}
+          anchor={buttonRef}
+          onOpen={(popover) => {
+            onOpen?.(popover)
+            startFocus(popover)
+            popover.querySelector('label:has(:checked)')?.scrollIntoView({
+              block: 'nearest'
+            })
+          }}
+          onCancel={(event) => {
+            onCancel?.(event)
+            setOpen(false)
+          }}
+          role='dialog'
+          aria-label='Room'
+        >
+          <TextInput
+            type='search'
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+            aria-label='Find a room'
+          />
+          <div
+            style={{
+              maxBlockSize: 160,
+              overflow: 'auto'
+            }}
+          >
+            {ROOMS.filter(name => name.toLowerCase().includes(search.toLowerCase())).map(name => (
+              <div key={name}>
+                <label>
+                  <Radio
+                    name='room'
+                    checked={name === room}
+                    onChange={() => setRoom(name)}
+                  />
+                  {' '}
+                  {name}
+                </label>
+              </div>
+            ))}
+          </div>
+        </Popover>
       </>
     )
   }

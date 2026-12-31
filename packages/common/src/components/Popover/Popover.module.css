@@ -23,6 +23,15 @@
 }
 
 /**
+ * Focus may start on the popover itself, as under a finger or while its contents are on their way: a place to
+ * start from, not a control. One that is a stop of Tab, for the keys to scroll it, keeps the ring
+ */
+
+:where(.root[tabindex='-1']) {
+  outline: none;
+}
+
+/**
  * Out of `:where()`, as it holds whatever the application writes: a `display` of the application's
  * would show a closed popover too, and a transition of `all` with `allow-discrete` would bring it
  * back, empty, once it has left

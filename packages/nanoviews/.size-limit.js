@@ -25,7 +25,7 @@ export default [
   limitComponent('Status', '300 B'),
   limitComponent('Dialog', '1.65 kB', '{ Dialog }'),
   limitEntry('Dialog with its parts', 'components/Dialog/index', '2.5 kB'),
-  limitComponent('Popover', '1.3 kB'),
+  limitComponent('Popover', '1.35 kB'),
   limitComponent('Menu', '2.3 kB'),
   limitComponent('Combobox', '3.15 kB'),
   limitComponent('Tooltip', '900 B'),

@@ -44,6 +44,24 @@ describe('common', () => {
         expect(get('row').offsetHeight).toBe(20)
       })
 
+      it('should draw no ring round a Popover itself, but for one that is a stop of Tab', () => {
+        const { root } = stylesheets['./Popover/Popover.module.css']
+
+        append(`<div id="popover" class="${root}" popover="manual" tabindex="-1"></div>`)
+
+        const popover = get('popover')
+
+        popover.showPopover()
+        popover.focus()
+
+        expect(popover.matches(':focus-visible')).toBe(true)
+        expect(getComputedStyle(popover).outlineStyle).toBe('none')
+
+        popover.tabIndex = 0
+
+        expect(getComputedStyle(popover).outlineStyle).toBe('auto')
+      })
+
       it('should let `hidden` hide a group in a list of items', () => {
         const { list } = stylesheets['../items.module.css']
 

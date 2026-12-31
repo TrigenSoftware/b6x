@@ -16,6 +16,7 @@ import {
   screen,
   waitFor
 } from '@testing-library/react'
+import { startFocus } from '../../index.ts'
 import { Dialog } from '../Dialog/index.ts'
 import {
   type PopoverProps,
@@ -499,6 +500,73 @@ describe('react', () => {
         await open()
 
         expect(screen.getByRole('textbox')).toHaveFocus()
+      })
+
+      it('should tell that it has opened once its contents are in it', async () => {
+        const onOpen = vi.fn((popover: HTMLElement) => popover.textContent)
+
+        render(
+          <Owner onOpen={onOpen}>Basil</Owner>
+        )
+
+        expect(onOpen).not.toHaveBeenCalled()
+
+        const popover = await open()
+
+        expect(onOpen).toHaveBeenCalledExactlyOnceWith(popover)
+        expect(onOpen).toHaveReturnedWith('Basil')
+      })
+
+      it('should tell it of one that is open from the start', () => {
+        const onOpen = vi.fn((popover: HTMLElement) => popover.textContent)
+
+        render(
+          <Popover
+            open
+            anchor={{
+              current: null
+            }}
+            onOpen={onOpen}
+          >
+            Basil
+          </Popover>
+        )
+
+        expect(onOpen).toHaveBeenCalledOnce()
+        expect(onOpen).toHaveReturnedWith('Basil')
+      })
+
+      it('should start focus in it by `startFocus`, as it turns back on its way out too', async () => {
+        const style = document.createElement('style')
+
+        style.textContent = TRANSITION
+        document.head.append(style)
+        render(
+          <Owner
+            className='fading'
+            onOpen={startFocus}
+          >
+            <p>Basil</p>
+            <input/>
+          </Owner>
+        )
+
+        const popover = await open()
+        const field = screen.getByRole('textbox')
+
+        expect(field).toHaveFocus()
+
+        screen.getByText('Filter').click()
+        await waitFor(() => expect(popover).toHaveAttribute('data-hiding'))
+
+        expect(screen.getByText('Filter')).toHaveFocus()
+
+        screen.getByText('Filter').click()
+        await waitFor(() => expect(popover).not.toHaveAttribute('data-hiding'))
+
+        expect(field).toHaveFocus()
+
+        style.remove()
       })
 
       it('should close under a dialog that it opens, which gives focus back to its opener', async () => {

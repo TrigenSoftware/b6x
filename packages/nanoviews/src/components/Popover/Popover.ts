@@ -1,7 +1,8 @@
 import {
   type Signalish,
   $get,
-  signal
+  signal,
+  untracked
 } from 'nanoviews/store'
 import {
   type Attributes,
@@ -33,6 +34,11 @@ export interface PopoverProps extends Omit<Attributes<'div'>, 'popover' | 'inert
    */
   'data-hiding'?: never
   /**
+   * It has opened, with its contents in it, or has turned back on its way out. `startFocus` here starts focus in
+   * it, as in a dialog.
+   */
+  onOpen?(popover: HTMLDivElement): void
+  /**
    * It is asked to close, by Escape, the back gesture, a press outside, focus that goes outside or a
    * breakpoint that hides its anchor: its owner closes it, or it stays. A finger outside presses what
    * is under it too, unless the event is prevented.
@@ -57,6 +63,7 @@ export const Popover = /* @__PURE__ */ component$(({
   ref,
   open,
   anchor,
+  onOpen,
   onCancel,
   onClose,
   onToggle,
@@ -69,6 +76,15 @@ export const Popover = /* @__PURE__ */ component$(({
     // With nobody to hear, Escape is not taken from the others
     if (onCancel && $get(open)) {
       return watchPopover(element, () => $get(anchor), onCancel)
+    }
+  })
+
+  // Before the next one, to hear of `$shown` as that shows the popover: the contents, which have listened since
+  // before that, are there first. `open` is read last, to be heard of after the next one: a popover that turns back,
+  // of which no `toggle` tells, takes no focus until that has run
+  effect$(() => {
+    if ($shown() && $get(open)) {
+      untracked(() => onOpen?.(element))
     }
   })
 

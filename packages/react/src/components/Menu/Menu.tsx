@@ -5,7 +5,6 @@ import {
   type RefObject,
   createContext,
   use,
-  useEffect,
   useImperativeHandle,
   useRef,
   useState
@@ -149,7 +148,7 @@ export function MenuTrigger({
       onKeyDown={unlessPrevented(onKeyDown, (event) => {
         const start = pressMenuTriggerKey(event)
 
-        if (start) {
+        if (start && !open) {
           setOpen(true, start)
         }
       })}
@@ -162,34 +161,12 @@ export function MenuTrigger({
   )
 }
 
-export interface MenuListProps extends Omit<PopoverProps, 'id' | 'open' | 'anchor' | 'role' | 'tabIndex' | 'onCancel' | 'aria-label' | 'aria-labelledby'> {
+export interface MenuListProps extends Omit<PopoverProps, 'id' | 'open' | 'anchor' | 'role' | 'tabIndex' | 'onOpen' | 'onCancel' | 'aria-label' | 'aria-labelledby'> {
   /**
    * Its button names it.
    */
   'aria-label'?: never
   'aria-labelledby'?: never
-}
-
-// Comes with the items, so that they are there as it gives focus to one
-function MenuContents({ children }: Pick<MenuProps, 'children'>) {
-  const {
-    id,
-    startRef,
-    open
-  } = use(MenuContext)!
-
-  // Not in the layout effect: a menu that turns back from its way out takes no focus until its own
-  // effect has run, after those in it
-  useEffect(() => {
-    if (open) {
-      focusMenu(id, startRef.current)
-    } else {
-      // The next to open it may be its owner, and that is on the first
-      startRef.current = 'first'
-    }
-  }, [id, startRef, open])
-
-  return children
 }
 
 /**
@@ -208,6 +185,7 @@ export function MenuList({
   const {
     id,
     triggerRef,
+    startRef,
     open,
     setOpen
   } = use(MenuContext)!
@@ -220,6 +198,11 @@ export function MenuList({
       id={getMenuId(id)}
       open={open}
       anchor={triggerRef}
+      onOpen={() => {
+        focusMenu(id, startRef.current)
+        // The next to open it may be its owner, and that is on the first
+        startRef.current = 'first'
+      }}
       onCancel={(event) => {
         // As on a phone: a finger outside closes the menu and presses nothing there
         event.preventDefault()
@@ -233,9 +216,7 @@ export function MenuList({
       role='menu'
       aria-labelledby={id}
     >
-      <MenuContents>
-        {children}
-      </MenuContents>
+      {children}
     </Popover>
   )
 }

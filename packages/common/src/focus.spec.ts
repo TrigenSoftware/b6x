@@ -491,6 +491,17 @@ describe('common', () => {
         expect(scrollY).toBe(0)
       })
 
+      it('should take it to the first control of a popover', () => {
+        append('<div id="popover" popover="manual" tabindex="-1"><input id="first"></div>')
+
+        const popover = get('popover')
+
+        popover.showPopover()
+        startFocus(popover)
+
+        expect(get('first')).toHaveFocus()
+      })
+
       it('should leave focus alone when the dialog is not open', () => {
         const dialog = show('<input>')
 

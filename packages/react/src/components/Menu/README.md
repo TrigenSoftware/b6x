@@ -154,7 +154,7 @@ All other props are those of the component in `as` and go to it, but for `id`, `
 
 ### MenuList
 
-It is a [`Popover`](../Popover/README.md) and takes its props, such as `onClose`, but for those that the menu gives it: `id`, `open`, `anchor`, `role`, `tabIndex`, `onCancel` and its name, which is that of the button.
+It is a [`Popover`](../Popover/README.md) and takes its props, such as `onClose`, but for those that the menu gives it: `id`, `open`, `anchor`, `role`, `tabIndex`, `onOpen`, `onCancel` and its name, which is that of the button.
 
 ### MenuItem
 

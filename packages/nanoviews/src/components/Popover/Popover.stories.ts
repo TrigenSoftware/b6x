@@ -5,7 +5,9 @@ import type {
 import { fn } from 'storybook/test'
 import {
   $get,
-  signal
+  computed,
+  signal,
+  toggleOf
 } from 'nanoviews/store'
 import {
   component$,
@@ -13,14 +15,18 @@ import {
   fragment,
   h2,
   label,
-  style
+  style,
+  for_
 } from 'nanoviews'
+import { startFocus } from '../../index.ts'
 import { Button } from '../Button/index.ts'
 import { Checkbox } from '../Checkbox/index.ts'
 import {
   Dialog,
   DialogCloseButton
 } from '../Dialog/index.ts'
+import { Radio } from '../Radio/index.ts'
+import { TextInput } from '../TextInput/index.ts'
 import {
   type PopoverProps,
   Popover
@@ -63,6 +69,24 @@ const TOP = `
     position-area: block-start;
   }
 `
+const ROOMS = [
+  'Attic',
+  'Balcony',
+  'Bathroom',
+  'Bedroom',
+  'Cellar',
+  'Dining room',
+  'Greenhouse',
+  'Hall',
+  'Kitchen',
+  'Living room',
+  'Nursery',
+  'Office',
+  'Porch',
+  'Study',
+  'Terrace',
+  'Winter garden'
+]
 const PopoverRender = component$(({
   open,
   onCancel,
@@ -119,6 +143,7 @@ const PopoverRender = component$(({
 const meta: Meta<{
   class?: string
   open: boolean
+  onOpen(popover: HTMLElement): void
   onCancel(event: Event): void
   onClose(event: ToggleEvent): void
 }> = {
@@ -128,6 +153,7 @@ const meta: Meta<{
   },
   args: {
     open: true,
+    onOpen: fn(),
     onCancel: fn(),
     onClose: fn()
   },
@@ -199,6 +225,85 @@ export const InDialog: Story = {
             'Choose plants'
           ),
           PopoverRender(props)
+        )
+      )
+    )
+  }
+}
+
+/**
+ * A dialog to choose in: focus starts on the search, and under a finger on the popover itself, with the on-screen
+ * keyboard down. The room that is chosen is in view
+ */
+export const WithSearch: Story = {
+  render: ({
+    open,
+    onOpen,
+    onCancel,
+    ...props
+  }) => {
+    const $open = signal($get(open))
+    const $search = signal('')
+    const $room = signal('Winter garden')
+    const $rooms = computed(() => ROOMS.filter(name => name.toLowerCase().includes($search().toLowerCase())))
+    const $button = signal<HTMLButtonElement | null>(null)
+
+    return (
+      fragment(
+        Button({
+          ref: $button,
+          onClick() {
+            $open(!$open())
+          },
+          'aria-haspopup': 'dialog',
+          'aria-expanded': $open,
+          'aria-controls': 'rooms'
+        })(
+          $room
+        ),
+        Popover({
+          ...props,
+          id: 'rooms',
+          open: $open,
+          anchor: $button,
+          onOpen(popover) {
+            onOpen(popover)
+            startFocus(popover)
+            popover.querySelector('label:has(:checked)')?.scrollIntoView({
+              block: 'nearest'
+            })
+          },
+          onCancel(event) {
+            onCancel(event)
+            $open(false)
+          },
+          role: 'dialog',
+          'aria-label': 'Room'
+        })(
+          TextInput({
+            type: 'search',
+            value: $search,
+            'aria-label': 'Find a room'
+          }),
+          div({
+            style: {
+              maxBlockSize: '160px',
+              overflow: 'auto'
+            }
+          })(
+            for_($rooms, name => name)((_$name, _$index, name) => (
+              div()(
+                label()(
+                  Radio({
+                    name: 'room',
+                    checked: toggleOf($room, name)
+                  }),
+                  ' ',
+                  name
+                )
+              )
+            ))
+          )
         )
       )
     )

@@ -60,6 +60,7 @@ Its children are in the page only while it is open. What they show is needed unt
 |------|------|---------|-------------|
 | `open` | `boolean` | required | Whether it is open. Only its owner closes it. |
 | `anchor` | `RefObject<HTMLElement \| null>` | required | What it stands by, such as the button that opens it. |
+| `onOpen` | `(popover: HTMLDivElement) => void` | | It has opened, with its contents in it, or has turned back on its way out, see [Focus](#focus). |
 | `onCancel` | `(event: Event) => void` | | It is asked to close, see [Closing](#closing). Its owner closes it, or it stays. |
 | `onClose` | `(event: ToggleEvent<HTMLDivElement>) => void` | | It has closed, its way out included: what it showed may go. |
 
@@ -100,9 +101,72 @@ Safari before 26.6 counts the room down to the end of the page and not of the wi
 
 ## Focus
 
-- Focus stays where it is as it opens, unless a control in it has `autoFocus`.
+- Focus stays where it is as it opens, unless its owner starts it in the popover, see below.
 - A press on its words or its padding gives focus to the popover itself. It is no stop of Tab, so one that scrolls and has no control in it takes `tabIndex={0}`, for the keys to scroll it.
 - As it closes, focus that is in it goes back to what had it, or else to the anchor. Under a finger a field does not get it, as the on-screen keyboard would come with it. Where the person goes on typing, as after an emoji, the application gives focus to the field itself.
+
+A popover that is a dialog of its own, with `role='dialog'`, starts focus in itself. `onOpen` tells its owner when the contents are there, and `startFocus` goes by the rules of a [`Dialog`](../Dialog/README.md#focus): focus starts on the first control, in a group of radios on the checked one, and waits for a part that is `aria-busy`. Under a finger it starts on the popover itself, so that a field does not raise the on-screen keyboard.
+
+```tsx
+import { useRef, useState } from 'react'
+import { startFocus } from '@b6x/react'
+import { Button } from '@b6x/react/components/Button'
+import { Popover } from '@b6x/react/components/Popover'
+import { Radio } from '@b6x/react/components/Radio'
+
+interface RoomPickerProps {
+  rooms: string[]
+  room: string
+  onRoomChange(room: string): void
+}
+
+export function RoomPicker({ rooms, room, onRoomChange }: RoomPickerProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <Button
+        ref={buttonRef}
+        onClick={() => setOpen(!open)}
+        aria-haspopup='dialog'
+        aria-expanded={open}
+      >
+        {room}
+      </Button>
+      <Popover
+        open={open}
+        anchor={buttonRef}
+        onOpen={(popover) => {
+          startFocus(popover)
+          // Under a finger focus is on the popover, and a long list would stay at its start
+          popover.querySelector('label:has(:checked)')?.scrollIntoView({
+            block: 'nearest'
+          })
+        }}
+        onCancel={() => setOpen(false)}
+        role='dialog'
+        aria-label='Room'
+      >
+        {rooms.map(name => (
+          <label key={name}>
+            <Radio
+              name='room'
+              checked={name === room}
+              onChange={() => onRoomChange(name)}
+            />
+            {name}
+          </label>
+        ))}
+      </Popover>
+    </>
+  )
+}
+```
+
+- With no list to scroll `onOpen={startFocus}` is all it takes.
+- As the popover turns back on its way out, `onOpen` comes once more, with no `onClose` before it.
+- `autoFocus` on a control starts focus there, under a finger too, and a field with it raises the on-screen keyboard. It goes without `startFocus`, which would take focus from it.
 
 ## Motion
 
@@ -129,7 +193,7 @@ A way in by `@starting-style` plays twice in Safari 27, which starts it again at
 
 ## Styles
 
-It brings its place. The look is that of the browser until the application draws its own.
+It brings its place, and takes off the ring round the popover itself, which is a place to start from and not a control, unless it is a stop of Tab. The look is that of the browser until the application draws its own.
 
 In one that is a grid the rows stand at its start, as Safari before 27 would stretch them over the whole window. A row that is to fill a popover with a height of its own is `1fr`.
 

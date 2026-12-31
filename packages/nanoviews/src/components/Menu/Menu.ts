@@ -9,7 +9,6 @@ import {
   type PolymorphicProps,
   component$,
   context$,
-  effect$,
   fragment,
   polymorphic$,
   useId
@@ -125,29 +124,13 @@ export const MenuTrigger = /* @__PURE__ */ polymorphic$(({
   )
 })
 
-export interface MenuListProps extends Omit<PopoverProps, 'id' | 'open' | 'anchor' | 'role' | 'tabIndex' | 'onCancel' | 'aria-label' | 'aria-labelledby'> {
+export interface MenuListProps extends Omit<PopoverProps, 'id' | 'open' | 'anchor' | 'role' | 'tabIndex' | 'onOpen' | 'onCancel' | 'aria-label' | 'aria-labelledby'> {
   /**
    * Its button names it.
    */
   'aria-label'?: never
   'aria-labelledby'?: never
 }
-
-// Comes with the items, so that they are there as it gives focus to one
-const MenuContents = /* @__PURE__ */ component$((_props, children) => {
-  const {
-    id,
-    $open
-  } = inject(Menu$)
-
-  effect$(() => {
-    if ($open()) {
-      focusMenu(id, 'first')
-    }
-  })
-
-  return fragment(...children)
-})
 
 /**
  * The menu itself, a `Popover` of `MenuItem`s at its button. The arrows go through them and round, and
@@ -175,6 +158,9 @@ export const MenuList = /* @__PURE__ */ component$(({
       id: getMenuId(id),
       open: $open,
       anchor: $trigger,
+      onOpen() {
+        focusMenu(id, 'first')
+      },
       onCancel(event) {
         // As on a phone: a finger outside closes the menu and presses nothing there
         event.preventDefault()
@@ -188,9 +174,7 @@ export const MenuList = /* @__PURE__ */ component$(({
       role: 'menu',
       'aria-labelledby': id
     })(
-      MenuContents()(
-        ...children
-      )
+      ...children
     )
   )
 })
