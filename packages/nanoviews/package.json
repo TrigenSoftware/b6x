@@ -88,7 +88,7 @@
     "storybook:https": "storybook dev -p 6006 --no-open --https --ssl-cert .storybook/certs/cert.pem --ssl-key .storybook/certs/key.pem"
   },
   "peerDependencies": {
-    "nanoviews": ">=2.1.5"
+    "nanoviews": ">=2.1.7"
   },
   "dependencies": {
     "@b6x/common": "workspace:^"
@@ -104,7 +104,7 @@
     "@vitest/browser": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "nanoviews": "^2.1.6",
+    "nanoviews": "^2.1.7",
     "playwright": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

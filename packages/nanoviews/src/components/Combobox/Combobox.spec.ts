@@ -24,7 +24,8 @@ import {
   form,
   fragment,
   for_,
-  if_
+  if_,
+  show_
 } from 'nanoviews'
 import type { ButtonProps } from '../Button/index.ts'
 import {
@@ -591,6 +592,17 @@ describe('nanoviews', () => {
         expect(location.hash).toBe('#basil')
 
         history.replaceState(null, '', ' ')
+      })
+
+      it('should open in a `show_` that has hidden it', async () => {
+        const $shown = signal(true)
+
+        render(() => show_($shown, () => Plants()))
+        $shown(false)
+        $shown(true)
+        await userEvent.click(getField())
+
+        expect(isOpen()).toBe(true)
       })
 
       it('should give its elements to the refs', () => {

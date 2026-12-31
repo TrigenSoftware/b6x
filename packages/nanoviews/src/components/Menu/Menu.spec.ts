@@ -26,6 +26,7 @@ import {
   p,
   style,
   if_,
+  show_,
   swap_
 } from 'nanoviews'
 // Before the button, so that its styles load after those of an item, which are to win all the same
@@ -740,6 +741,35 @@ describe('nanoviews', () => {
         await userEvent.keyboard('{Escape}')
 
         expect(getButton()).toHaveFocus()
+      })
+
+      it('should open at its button in a `show_` that has hidden it', async () => {
+        const $shown = signal(true)
+
+        render(() => (
+          show_($shown, () => (
+            Menu()(
+              MenuTrigger({
+                as: Button,
+                style: {
+                  position: 'fixed',
+                  insetBlockStart: '100px',
+                  insetInlineStart: '300px'
+                }
+              })(
+                'Basil'
+              ),
+              MenuList()(
+                MenuItem()('Water')
+              )
+            )
+          ))
+        ))
+        $shown(false)
+        $shown(true)
+        await userEvent.click(getButton())
+
+        expect(getMenu().getBoundingClientRect().left).toBe(300)
       })
 
       it('should take only what works', () => {
