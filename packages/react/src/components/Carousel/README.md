@@ -244,7 +244,7 @@ export function PhotoViewer({ photos, open, onClose }: PhotoViewerProps) {
         onIndexChange={setIndex}
         aria-label='Photos'
       >
-        {photos.map(({ src, alt }) => (
+        {photos.map(({ src, alt }, page) => (
           <ZoomArea
             key={src}
             onClick={onPhotoClick}
@@ -252,7 +252,8 @@ export function PhotoViewer({ photos, open, onClose }: PhotoViewerProps) {
             <img
               src={src}
               alt={alt}
-              loading='lazy'
+              loading={Math.abs(page - index) > 1 ? 'lazy' : 'eager'}
+              decoding='sync'
             />
           </ZoomArea>
         ))}
@@ -311,6 +312,8 @@ export function PhotoViewer({ photos, open, onClose }: PhotoViewerProps) {
   transition: scale 200ms, translate 200ms;
 }
 ```
+
+The photos beside the one in view load ahead, and the others wait. With `lazy` on all of them Firefox and Safari 18 start to load a photo only once it is in view, and its page comes empty. `decoding='sync'` draws a photo together with its page. Without it Safari may show the page first and the photo in it a moment later, above all in a `LoopCarousel`.
 
 A press on the dark around a photo lands on the `ZoomArea` itself, and the application decides what it does. Here one of a mouse asks the viewer to close, as Escape does. A tap does not, as it may be the first of a double one, which zooms the photo from there too. The event itself does not tell them apart: on an iPhone the `pointerType` of a tap is `mouse`.
 
