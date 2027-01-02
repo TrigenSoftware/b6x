@@ -271,11 +271,10 @@ export const PhotoViewer = component$(({ photos, $open, onClose }: PhotoViewerPr
             }
           })(
             img({
-              // Before `src`, or Safari takes no notice of it
-              loading: () => (Math.abs(page - $index()) > 1 ? 'lazy' : 'eager'),
-              decoding: 'sync',
               src,
-              alt
+              alt,
+              loading: () => (Math.abs(page - $index()) > 1 ? 'lazy' : 'eager'),
+              decoding: 'sync'
             })
           )
         ))
